@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projekt Elbe – Unser Fahrplan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+  :root {
+    --navy: #14304A; --cream: #F6F1E4; --paper: #FBFBF8; --red: #B8432F;
+    --gold: #D9A441; --water: #3E7CA8; --deep: #1F4E6E; --soft: #43556A; --mist: #E4EDF3;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--cream); color: var(--navy); }
+  body { font-family: 'Nunito Sans', Verdana, sans-serif; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 18px 28px 20px; min-height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 12px; }
+  .eyebrow { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--red); margin: 0 0 4px; }
+  h1, h2 { font-family: 'Domine', Georgia, serif; margin: 0; }
+  h1 { font-size: clamp(28px, 3vw, 42px); }
+  button { font: 700 17px 'Nunito Sans', Verdana, sans-serif; border-radius: 12px; padding: 10px 18px; cursor: pointer;
+           border: 3px solid var(--navy); background: var(--navy); color: var(--cream); transition: transform .1s, background-color .2s; }
+  button:hover { transform: translateY(-1px); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+  button.ghost { background: transparent; color: var(--navy); }
+  button:disabled { opacity: .35; cursor: default; transform: none; }
+
+  .scene { position: relative; }
+  .scene svg { display: block; width: 100%; height: auto; max-height: 58vh; border-radius: 18px; border: 4px solid var(--navy); background: #DCE9F2; }
+  .sign { cursor: pointer; }
+  .sign .panel { fill: var(--paper); stroke: var(--navy); stroke-width: 3; transition: stroke .3s, fill .3s; }
+  .sign .badge { fill: var(--paper); stroke: var(--navy); stroke-width: 3; transition: fill .3s; }
+  .sign .no { fill: var(--navy); font: 700 20px 'Nunito Sans', Verdana, sans-serif; }
+  .sign .lbl { fill: var(--navy); font: 700 21px 'Nunito Sans', Verdana, sans-serif; }
+  .sign.done .badge { fill: var(--navy); }
+  .sign.done .no { fill: var(--cream); }
+  .sign.current .badge { fill: var(--red); stroke: var(--red); }
+  .sign.current .no { fill: var(--paper); }
+  .sign.current .panel { stroke: var(--red); fill: #FBE6BE; }
+  .sign.arrived .panel { animation: anlegen .6s ease-out 2; }
+  @keyframes anlegen { 50% { stroke-width: 7; } }
+  .flow { animation: flow 2.2s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -40; } }
+  .cloud { animation: drift 90s linear infinite; }
+  .cloud.slow { animation-duration: 140s; }
+  @keyframes drift { from { transform: translateX(-300px); } to { transform: translateX(1700px); } }
+  #ship { cursor: pointer; }
+  .geo { font: 700 20px 'Nunito Sans', Verdana, sans-serif; paint-order: stroke; stroke-width: 5; stroke-linejoin: round; }
+
+  .card { margin-top: 14px; background: var(--paper); border: 4px solid var(--navy); border-radius: 18px; padding: 18px 24px; display: grid; grid-template-columns: 1fr auto; gap: 8px 32px; flex: 1; align-content: start; }
+  .card h2 { font-size: clamp(26px, 2.4vw, 36px); }
+  .detail { font-size: 20px; color: var(--soft); margin: 6px 0 0; }
+  .extras { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .chip { border: 2px solid var(--navy); border-radius: 999px; padding: 6px 14px; font-size: 17px; background: var(--mist); }
+  .chip b { color: var(--red); margin-right: 6px; }
+  .chip span { color: var(--soft); }
+  .timer { text-align: center; min-width: 230px; }
+  .time { font-family: 'Domine', Georgia, serif; font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .bar { height: 10px; border-radius: 5px; background: var(--mist); border: 2px solid var(--navy); overflow: hidden; margin: 6px 0 10px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--water); transition: width .25s linear; }
+  .timer .btns { display: flex; gap: 8px; justify-content: center; }
+  .timer button { font-size: 15px; padding: 7px 12px; }
+  .alarm { grid-column: 1 / -1; display: none; background: var(--red); color: var(--paper); border-radius: 12px; padding: 10px 16px; font: 700 24px 'Domine', Georgia, serif; }
+  .alarm.show { display: block; animation: blink .8s ease-in-out 3; }
+  @keyframes blink { 50% { opacity: .35; } }
+
+  .controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .steps { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .steps button { background: transparent; color: var(--navy); font-size: 15px; padding: 7px 12px; }
+  .steps button.on { background: var(--red); border-color: var(--red); color: var(--paper); }
+  .steps button.done { background: var(--mist); }
+  .hint { text-align: center; font-size: 14px; color: var(--soft); margin-top: 10px; }
+
+  .big { font-size: 20px; padding: 12px 22px; background: var(--red); border-color: var(--red); }
+  .figure { grid-column: 1 / -1; margin: 4px 0 0; }
+  .figure.side { grid-column: 2; grid-row: 1 / span 4; width: min(600px, 44vw); margin: 0; }
+  .card.with-side .extras { grid-column: 1; align-items: flex-start; flex-direction: column; }
+  .figure svg { display: block; width: 100%; height: auto; max-height: 34vh; border: 3px solid var(--navy); border-radius: 14px; background: #EFE7D6; }
+  .figure figcaption { font-size: 17px; color: var(--soft); margin-top: 8px; }
+  .overlay { position: fixed; inset: 0; background: rgba(20, 48, 74, .78); display: grid; place-items: center; z-index: 10; padding: 2vh 2vw; }
+  .overlay[hidden] { display: none; }
+  .dialog { position: relative; background: var(--cream); border: 4px solid var(--navy); border-radius: 22px; width: min(1180px, 96vw); max-height: 94vh; overflow: auto; padding: 26px 34px 30px; }
+  .dialog .close { position: absolute; top: 16px; right: 16px; font-size: 15px; padding: 7px 12px; }
+  .dialog h2 { font-size: clamp(26px, 2.6vw, 38px); margin: 4px 90px 18px 0; line-height: 1.2; }
+  .dialog .figure svg { max-height: 78vh; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .answers button { background: var(--paper); color: var(--navy); text-align: left; font-size: clamp(18px, 1.7vw, 24px); padding: 16px 18px; display: flex; gap: 14px; align-items: center; min-height: 78px; }
+  .answers button .letter { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: var(--cream); font-size: 18px; }
+  .answers button.right { background: #2F6B4F; border-color: #2F6B4F; color: var(--paper); }
+  .answers button.wrong { background: var(--red); border-color: var(--red); color: var(--paper); }
+  .answers button.right .letter, .answers button.wrong .letter { background: var(--paper); color: var(--navy); }
+  .answers button:disabled { opacity: 1; cursor: default; }
+  .answers button.dim { opacity: .45; }
+  .verdict { margin-left: auto; font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+  .explain { font-size: 20px; margin: 18px 0 0; padding: 14px 18px; background: var(--mist); border-left: 6px solid var(--water); border-radius: 8px; }
+  .qnav { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 12px; }
+  .qdots { display: flex; gap: 6px; }
+  .qdots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--navy); }
+  .qdots i.ok { background: #2F6B4F; border-color: #2F6B4F; }
+  .qdots i.no { background: var(--red); border-color: var(--red); }
+  .qdots i.now { background: var(--gold); }
+  .score { font-family: 'Domine', Georgia, serif; font-size: 72px; font-weight: 700; color: var(--red); margin: 10px 0; }
+  @media (max-width: 760px) { .answers { grid-template-columns: 1fr; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flow, .cloud, .sign.arrived .panel, .alarm.show { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Projekt Elbe</p>
+      <h1>Unser Fahrplan</h1>
+    </div>
+    <button class="ghost" id="fs" type="button">Vollbild</button>
+  </header>
+
+  <div class="scene">
+    <svg id="map" viewBox="0 0 1600 560" role="img" aria-label="Die Elbe von der Quelle bis zur Nordsee mit vier Anlegestellen und einem Raddampfer">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#CFE1EE"/><stop offset="1" stop-color="#F3F0E4"/>
+        </linearGradient>
+        <clipPath id="wheelclip"><path d="M740 860 A190 190 0 0 1 1120 860 Z"/></clipPath>
+      </defs>
+      <rect width="1600" height="230" fill="url(#sky)"/>
+      <g class="cloud"><ellipse cx="200" cy="70" rx="70" ry="22" fill="#FBFBF8" opacity=".9"/><ellipse cx="250" cy="58" rx="50" ry="22" fill="#FBFBF8" opacity=".9"/></g>
+      <g class="cloud slow"><ellipse cx="700" cy="110" rx="90" ry="24" fill="#FBFBF8" opacity=".8"/><ellipse cx="760" cy="96" rx="55" ry="22" fill="#FBFBF8" opacity=".8"/></g>
+      <!-- Land -->
+      <rect y="200" width="1600" height="360" fill="#D9E2C8"/>
+      <path d="M0 230 C 200 190, 380 215, 560 205 S 900 185, 1100 210 S 1400 195, 1600 205 L1600 240 L0 240 Z" fill="#C5D3B2"/>
+      <!-- Riesengebirge -->
+      <path d="M0 250 L0 150 L70 105 L130 150 L190 95 L265 160 L320 140 L390 250 Z" fill="#8FA3B5"/>
+      <path d="M52 117 L70 105 L88 117 L76 122 Z M172 107 L190 95 L210 110 L196 114 Z" fill="#FBFBF8"/>
+
+      <!-- Elbsandsteingebirge -->
+      <path transform="translate(18 266)" fill="#C8A47A" d="M0 0 V-34 Q6 -42 12 -34 V0 Z M16 0 V-52 Q24 -62 32 -52 V0 Z M36 0 V-40 Q42 -48 48 -40 V0 Z M52 0 V-60 Q60 -70 68 -60 V0 Z M72 0 V-30 Q78 -38 84 -30 V0 Z"/>
+      <!-- Dresden im Canaletto-Blick: v.l.n.r. Kunstakademie, Kreuzkirche, Frauenkirche, Ständehaus, Hausmannsturm, Hofkirche, Semperoper, davor Augustusbrücke -->
+      <g transform="translate(290 254)" aria-label="Dresden im Canaletto-Blick">
+        <g fill="#8FA3B5">
+          <rect x="52" y="-98" width="10" height="64"/><path d="M51 -98 Q57 -110 63 -98 Z"/><rect x="56" y="-118" width="2" height="14"/>
+          <rect x="172" y="-114" width="14" height="80"/><rect x="174" y="-126" width="10" height="12"/><circle cx="179" cy="-130" r="5"/><path d="M176 -132 L179 -156 L182 -132 Z"/>
+        </g>
+        <g fill="#5F7489">
+          <rect x="0" y="-26" width="186" height="26"/>
+          <rect x="2" y="-52" width="50" height="26"/>
+          <rect x="18" y="-62" width="20" height="10"/>
+          <rect x="66" y="-86" width="8" height="60"/><rect x="112" y="-86" width="8" height="60"/>
+          <rect x="70" y="-74" width="46" height="48"/>
+          <path d="M68 -74 C 68 -118, 82 -128, 93 -132 C 104 -128, 118 -118, 118 -74 Z"/>
+          <rect x="88" y="-148" width="10" height="18"/><path d="M86 -148 Q93 -160 100 -148 Z"/>
+          <rect x="92" y="-172" width="2" height="16"/><rect x="88" y="-166" width="10" height="2"/>
+          <rect x="120" y="-50" width="52" height="24"/>
+          <rect x="150" y="-104" width="12" height="56"/><path d="M148 -104 Q156 -116 164 -104 Z"/><rect x="155" y="-126" width="2" height="16"/><circle cx="156" cy="-128" r="3"/>
+          <rect x="186" y="-54" width="46" height="54"/><path d="M186 -54 L209 -64 L232 -54 Z"/>
+          <rect x="207" y="-112" width="16" height="60"/><rect x="209" y="-126" width="12" height="14"/><rect x="211" y="-136" width="8" height="10"/><path d="M212 -136 L215 -154 L218 -136 Z"/>
+          <path d="M234 0 V-42 H268 V0 Z M234 -42 Q251 -62 268 -42 Z"/>
+        </g>
+        <path d="M16 -62 C 18 -90, 38 -90, 40 -62 Z" fill="#A9BFD1" stroke="#5F7489" stroke-width="2"/>
+        <path d="M22 -64 Q24 -82 28 -86 M34 -64 Q32 -82 28 -86" stroke="#5F7489" stroke-width="1.5" fill="none"/>
+        <rect x="27" y="-98" width="2" height="12" fill="#5F7489"/><circle cx="28" cy="-100" r="3" fill="#5F7489"/>
+        <g fill="#8FA3B5">
+          <rect x="8" y="-46" width="6" height="10"/><rect x="20" y="-46" width="6" height="10"/><rect x="32" y="-46" width="6" height="10"/><rect x="40" y="-46" width="6" height="10"/>
+          <rect x="80" y="-64" width="7" height="14"/><rect x="99" y="-64" width="7" height="14"/><rect x="126" y="-44" width="6" height="10"/><rect x="138" y="-44" width="6" height="10"/>
+          <rect x="192" y="-44" width="6" height="12"/><rect x="220" y="-44" width="6" height="12"/><rect x="240" y="-34" width="6" height="12"/><rect x="256" y="-34" width="6" height="12"/>
+          <rect x="4" y="-20" width="178" height="4"/>
+        </g>
+        <path d="M140 2 V-20 H276 V2 Z" fill="#9AABBC"/>
+        <path d="M144 2 A11 11 0 0 1 166 2 Z M170 2 A11 11 0 0 1 192 2 Z M196 2 A11 11 0 0 1 218 2 Z M222 2 A11 11 0 0 1 244 2 Z M248 2 A11 11 0 0 1 270 2 Z" fill="#3E7CA8"/>
+        <rect x="140" y="-22" width="136" height="4" fill="#5F7489"/>
+        <text class="geo" x="134" y="-182" text-anchor="middle" fill="#14304A" stroke="#E8EDE0">Dresden</text>
+      </g>
+      <!-- Magdeburg -->
+      <g transform="translate(745 286)" fill="#7C8FA3" aria-label="Magdeburg">
+        <rect x="0" y="-40" width="105" height="40"/><path d="M30 -40 L67 -60 L105 -40 Z"/>
+        <rect x="6" y="-100" width="14" height="100"/><rect x="26" y="-100" width="14" height="100"/>
+        <path d="M5 -100 L13 -140 L21 -100 Z"/><path d="M25 -100 L33 -140 L41 -100 Z"/>
+        <rect x="82" y="-70" width="10" height="30"/><path d="M80 -70 L87 -86 L94 -70 Z"/>
+        <text class="geo" x="52" y="-152" text-anchor="middle" fill="#14304A" stroke="#E8EDE0">Magdeburg</text>
+      </g>
+      <!-- Hamburg -->
+      <g transform="translate(1160 247)" fill="#7C8FA3" aria-label="Hamburg">
+        <rect x="0" y="-36" width="92" height="36" fill="#6F8296"/>
+        <path d="M0 -36 L0 -62 Q12 -80 24 -66 Q36 -86 50 -70 Q64 -88 78 -68 Q86 -76 92 -64 L92 -36 Z" fill="#A9BFD1" stroke="#6F8296" stroke-width="2"/>
+        <rect x="96" y="-24" width="70" height="24"/>
+        <rect x="112" y="-96" width="14" height="96"/><rect x="114" y="-108" width="10" height="12"/><circle cx="119" cy="-112" r="6"/><path d="M116 -114 L119 -138 L122 -114 Z"/>
+        <path d="M152 0 V-84 M128 -84 H188 M182 -84 V-50 M152 -84 L164 -98 L176 -84" stroke="#7C8FA3" stroke-width="4" fill="none"/>
+        <text class="geo" x="92" y="-150" text-anchor="middle" fill="#14304A" stroke="#E8EDE0">Hamburg</text>
+      </g>
+      <!-- Fluss -->
+      <path id="riverbank" d="M30 300 C150 260 230 380 360 350 S560 250 700 300 S900 400 1040 340 S1260 250 1380 300 S1520 330 1600 320" fill="none" stroke="#2F6B8F" stroke-width="58" stroke-linecap="round"/>
+      <path id="river" d="M30 300 C150 260 230 380 360 350 S560 250 700 300 S900 400 1040 340 S1260 250 1380 300 S1520 330 1600 320" fill="none" stroke="#3E7CA8" stroke-width="48" stroke-linecap="round"/>
+      <path class="flow" d="M30 300 C150 260 230 380 360 350 S560 250 700 300 S900 400 1040 340 S1260 250 1380 300 S1520 330 1600 320" fill="none" stroke="#A9CBE0" stroke-width="3" stroke-dasharray="14 26" opacity=".8"/>
+      <!-- Nordsee -->
+      <path d="M1430 200 C1480 280 1450 400 1480 560 L1600 560 L1600 200 Z" fill="#1F4E6E"/>
+      <path class="flow" d="M1500 430 h80 M1490 480 h90 M1505 525 h70" stroke="#3E7CA8" stroke-width="4" stroke-dasharray="14 12" stroke-linecap="round"/>
+      <text class="geo" x="1540" y="250" text-anchor="middle" fill="#F6F1E4" stroke="#1F4E6E">Nordsee</text>
+      <text class="geo" x="24" y="368" fill="#14304A" stroke="#D9E2C8">Quelle · Riesengebirge</text>
+      <!-- Bäume -->
+      <g id="trees"></g>
+      <g id="signs"></g>
+      <!-- Dampfer -->
+      <g id="ship" role="button" aria-label="Dampfer – Klick lässt ihn tuten">
+        <path d="M240 296 H1620" stroke="#14304A" stroke-width="10" fill="none"/>
+        <rect x="1000" y="170" width="80" height="172" fill="#14304A"/>
+        <rect x="1000" y="184" width="80" height="30" fill="#B8432F"/>
+        <rect x="230" y="338" width="1400" height="22" rx="4" fill="#14304A"/>
+        <rect x="250" y="356" width="1360" height="286" fill="#FBFBF8" stroke="#14304A" stroke-width="12"/>
+        <g fill="#3E7CA8" stroke="#14304A" stroke-width="10">
+          <rect x="320" y="420" width="150" height="120" rx="16"/><rect x="530" y="420" width="150" height="120" rx="16"/>
+          <rect x="740" y="420" width="150" height="120" rx="16"/><rect x="1180" y="420" width="150" height="120" rx="16"/>
+          <rect x="1390" y="420" width="150" height="120" rx="16"/>
+        </g>
+        <path d="M215 640 V450 M1700 640 V450" stroke="#14304A" stroke-width="12"/>
+        <rect x="135" y="452" width="80" height="26" fill="#FBFBF8" stroke="#14304A" stroke-width="4"/>
+        <rect x="135" y="478" width="80" height="26" fill="#2F6B4F"/>
+        <path d="M1700 452 L1700 508 L1625 480 Z" fill="#B8432F"/>
+        <path d="M200 640 L1760 640 L1650 860 L270 860 Q215 800 200 640 Z" fill="#FBFBF8" stroke="#14304A" stroke-width="12"/>
+        <path d="M255 815 L1672 815 L1650 860 L270 860 Q258 840 255 815 Z" fill="#B8432F"/>
+        <path d="M740 860 A190 190 0 0 1 1120 860 Z" fill="#FBFBF8" stroke="#14304A" stroke-width="12"/>
+        <g clip-path="url(#wheelclip)">
+          <g id="spokes" stroke="#B8432F" stroke-width="16">
+            <path d="M930 690 V1030 M760 860 H1100 M810 740 L1050 980 M1050 740 L810 980 M865 703 L995 1017 M995 703 L865 1017 M773 795 L1087 925 M1087 795 L773 925"/>
+          </g>
+        </g>
+        <circle cx="930" cy="860" r="62" fill="#14304A"/>
+      </g>
+      <g id="smoke"></g>
+    </svg>
+  </div>
+
+  <section class="card" aria-live="polite">
+    <div>
+      <p class="eyebrow" id="cNum">Ablegen</p>
+      <h2 id="cTitle">Leinen los!</h2>
+      <p class="detail" id="cDetail"></p>
+    </div>
+    <div class="timer" id="timer" hidden>
+      <div class="time" id="tTime">40:00</div>
+      <div class="bar"><i id="tBar"></i></div>
+      <div class="btns">
+        <button type="button" id="tStart">Start</button>
+        <button type="button" class="ghost" id="tReset">Zurücksetzen</button>
+      </div>
+    </div>
+    <div class="alarm" id="alarm"></div>
+    <div class="extras" id="extras"></div>
+  </section>
+
+  <div class="controls">
+    <button type="button" class="ghost" id="prev">← Zurück</button>
+    <div class="steps" id="steps"></div>
+    <button type="button" id="next">Weiter →</button>
+  </div>
+  <p class="hint">Pfeiltasten ← → oder Leertaste zum Weiterfahren · Klick auf ein Schild fährt direkt dorthin · Klick auf den Dampfer lässt ihn tuten</p>
+</div>
+
+<div class="overlay" id="ov" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+    <button type="button" class="ghost close" id="ovClose">Schließen ✕</button>
+    <div id="ovBody"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STATIONEN = [
+    { t: 'Elbe früher und heute', b: 'Tilman' },
+    { t: 'Umweltschutz', d: 'Wasserqualität, Plastikmüll', b: 'Tilman' },
+    { t: 'Hochwasser und Trockenheit', b: 'Marika' },
+    { t: 'Nutzung', d: 'Schifffahrt, Industrie, Tourismus', b: 'Paul' },
+    { t: 'Ökosysteme', b: 'Marika' },
+    { t: 'Kunst, Literatur und Musik', b: 'Paul' }
+  ];
+  const ETAPPEN = [
+    { t: 'Einführung', d: 'Einstieg ins Thema Elbe.' },
+    { t: 'Gruppenarbeit', d: 'Erarbeitung in Dreiergruppen – 40 Minuten pro Station.', min: 40, alarm: 'Stationswechsel!' },
+    { t: 'Ergebnissicherung', d: 'In der Gruppe: Lapbook, Leporello oder Plakat – 90 Minuten.', min: 90, alarm: 'Zeit ist um – Ergebnissicherung beenden!' },
+    { t: 'Galeriewalk', d: 'Ergebnisse präsentieren und ansehen.' }
+  ];
+  const QUIZ = [
+    { q: 'Wo entspringt die Elbe?', a: ['Im Harz', 'Im Riesengebirge in Tschechien', 'Im Erzgebirge', 'In den Alpen'], r: 1,
+      e: 'Die Quelle liegt im Riesengebirge in Tschechien, nahe der Grenze zu Polen.' },
+    { q: 'Wie lang ist die Elbe ungefähr?', a: ['rund 300 km', 'rund 550 km', 'rund 1.100 km', 'rund 2.800 km'], r: 2,
+      e: 'Die Elbe ist rund 1.094 km lang. Etwa 727 km davon fließen durch Deutschland.' },
+    { q: 'Wie heißt die Elbe auf Tschechisch?', a: ['Labe', 'Vltava', 'Odra', 'Morava'], r: 0,
+      e: 'Auf Tschechisch heißt sie Labe. Die Vltava ist die Moldau – sie mündet bei Mělník in die Elbe.' },
+    { q: 'Durch welches Gebirge fließt die Elbe in Sachsen kurz nach der Grenze?', a: ['Erzgebirge', 'Fichtelgebirge', 'Zittauer Gebirge', 'Elbsandsteingebirge'], r: 3,
+      e: 'Im Elbsandsteingebirge (Sächsische Schweiz) hat sich die Elbe tief in den Sandstein gegraben – zum Beispiel an der Bastei.' },
+    { q: 'Welche dieser Städte liegt NICHT an der Elbe?', a: ['Dresden', 'Leipzig', 'Magdeburg', 'Hamburg'], r: 1,
+      e: 'Leipzig liegt an der Weißen Elster und der Pleiße. Dresden, Magdeburg und Hamburg liegen an der Elbe.' },
+    { q: 'Wie hoch stieg der Elbpegel in Dresden beim Hochwasser im August 2002?', a: ['4,50 m', '6,20 m', '9,40 m', '15,10 m'], r: 2,
+      e: '9,40 m – der höchste in Dresden je gemessene Wert. Normalerweise liegt der Pegel bei etwa 2 m.' },
+    { q: 'In welches Meer mündet die Elbe?', a: ['Nordsee', 'Ostsee', 'Mittelmeer', 'Schwarzes Meer'], r: 0,
+      e: 'Bei Cuxhaven mündet die Elbe in die Nordsee.' },
+    { q: 'In Dresden fährt die älteste Raddampferflotte der Welt. Wie werden diese Schiffe angetrieben?', a: ['Mit Segeln', 'Mit Schaufelrädern an den Seiten', 'Mit einer Schiffsschraube am Heck', 'Mit Rudern'], r: 1,
+      e: 'Eine Dampfmaschine treibt große Schaufelräder an den Seiten an – genau wie bei unserem Fahrplan-Dampfer.' }
+  ];
+
+  function person(x, body, skin) {
+    return `<g><rect x="${x - 9}" y="440" width="8" height="62" rx="4" fill="#14304A"/><rect x="${x + 1}" y="440" width="8" height="62" rx="4" fill="#14304A"/>
+      <rect x="${x - 24}" y="372" width="48" height="76" rx="20" fill="${body}"/><circle cx="${x}" cy="350" r="20" fill="${skin}"/></g>`;
+  }
+  const GALERIE = `<svg viewBox="0 0 1200 520" role="img" aria-label="Beispiel Galeriewalk: Plakat an der Wand, Lapbook und Leporello auf Tischen, Schülerinnen und Schüler gehen von Station zu Station und kleben Feedback-Zettel">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#14304A"/></marker></defs>
+    <rect width="1200" height="360" fill="#EFE7D6"/><rect y="360" width="1200" height="160" fill="#D9C7A6"/><rect y="352" width="1200" height="10" fill="#C2AE8B"/>
+    <!-- Plakat -->
+    <rect x="60" y="64" width="280" height="250" fill="#FBFBF8" stroke="#14304A" stroke-width="4"/>
+    <rect x="52" y="56" width="34" height="14" fill="#E8D9A8" transform="rotate(-20 69 63)"/><rect x="316" y="56" width="34" height="14" fill="#E8D9A8" transform="rotate(20 333 63)"/>
+    <text x="200" y="100" text-anchor="middle" font-family="Domine, Georgia, serif" font-size="22" font-weight="700" fill="#14304A">Hochwasser &amp;</text>
+    <text x="200" y="126" text-anchor="middle" font-family="Domine, Georgia, serif" font-size="22" font-weight="700" fill="#14304A">Trockenheit</text>
+    <rect x="84" y="142" width="120" height="80" fill="#CFE1EE" stroke="#14304A" stroke-width="2"/>
+    <rect x="96" y="168" width="34" height="30" fill="#B8432F"/><path d="M92 168 L113 152 L134 168 Z" fill="#14304A"/>
+    <path d="M84 192 q15 -8 30 0 t30 0 t30 0 t30 0 V222 H84 Z" fill="#3E7CA8"/>
+    <path d="M222 142 V222 H320" stroke="#14304A" stroke-width="2" fill="none"/>
+    <rect x="232" y="196" width="14" height="26" fill="#3E7CA8"/><rect x="252" y="178" width="14" height="44" fill="#3E7CA8"/><rect x="272" y="150" width="14" height="72" fill="#B8432F"/><rect x="292" y="204" width="14" height="18" fill="#3E7CA8"/>
+    <g fill="#C9D1DA"><rect x="84" y="238" width="232" height="8"/><rect x="84" y="254" width="200" height="8"/><rect x="84" y="270" width="220" height="8"/><rect x="84" y="286" width="150" height="8"/></g>
+    <rect x="292" y="268" width="44" height="44" fill="#F2D46B" transform="rotate(7 314 290)"/><rect x="250" y="292" width="40" height="40" fill="#F2D46B" transform="rotate(-6 270 312)"/>
+    <!-- Tisch Lapbook -->
+    <ellipse cx="590" cy="476" rx="200" ry="14" fill="#C2AE8B"/>
+    <rect x="415" y="346" width="14" height="128" fill="#6B5440"/><rect x="751" y="346" width="14" height="128" fill="#6B5440"/>
+    <path d="M520 150 L440 170 L440 320 L520 330 Z" fill="#C99535" stroke="#14304A" stroke-width="3"/>
+    <path d="M660 150 L740 170 L740 320 L660 330 Z" fill="#C99535" stroke="#14304A" stroke-width="3"/>
+    <rect x="520" y="150" width="140" height="180" fill="#D9A441" stroke="#14304A" stroke-width="3"/>
+    <rect x="530" y="160" width="120" height="30" fill="#FBFBF8" stroke="#14304A" stroke-width="2"/>
+    <text x="590" y="181" text-anchor="middle" font-family="Nunito Sans, Verdana, sans-serif" font-size="16" font-weight="700" fill="#14304A">Ökosysteme</text>
+    <rect x="536" y="202" width="48" height="58" fill="#E4EDF3" stroke="#14304A" stroke-width="2"/><path d="M536 216 H584" stroke="#14304A" stroke-width="2"/>
+    <rect x="594" y="202" width="52" height="36" fill="#FBFBF8" stroke="#14304A" stroke-width="2"/><path d="M594 202 L620 222 L646 202" stroke="#14304A" stroke-width="2" fill="none"/>
+    <rect x="546" y="262" width="20" height="26" fill="#FBFBF8" stroke="#14304A" stroke-width="2"/><rect x="574" y="258" width="20" height="30" fill="#E4EDF3" stroke="#14304A" stroke-width="2"/>
+    <rect x="536" y="278" width="110" height="42" fill="#2F6B4F" stroke="#14304A" stroke-width="2"/>
+    <path d="M450 186 L510 171 L510 211 L450 226 Z" fill="#FBFBF8" stroke="#14304A" stroke-width="2"/>
+    <circle cx="480" cy="268" r="26" fill="#FBFBF8" stroke="#14304A" stroke-width="2"/><path d="M480 242 V294 M454 268 H506" stroke="#14304A" stroke-width="2"/>
+    <path d="M670 168 L730 183 L730 223 L670 208 Z" fill="#E4EDF3" stroke="#14304A" stroke-width="2"/>
+    <path d="M670 222 L730 237 L730 300 L670 285 Z" fill="#FBFBF8" stroke="#14304A" stroke-width="2"/>
+    <path d="M680 240 L720 250 M680 254 L720 264 M680 268 L712 276" stroke="#C9D1DA" stroke-width="5"/>
+    <rect x="400" y="330" width="380" height="18" fill="#8B6A4A"/>
+    <rect x="700" y="318" width="34" height="12" fill="#F2D46B"/>
+    <!-- Tisch Leporello -->
+    <ellipse cx="1000" cy="476" rx="180" ry="14" fill="#C2AE8B"/>
+    <rect x="845" y="346" width="14" height="128" fill="#6B5440"/><rect x="1141" y="346" width="14" height="128" fill="#6B5440"/>
+    <path d="M850 176 L910 188 L910 334 L850 324 Z" fill="#FBFBF8" stroke="#14304A" stroke-width="3"/>
+    <path d="M910 188 L970 176 L970 324 L910 334 Z" fill="#E9E4D6" stroke="#14304A" stroke-width="3"/>
+    <path d="M970 176 L1030 188 L1030 334 L970 324 Z" fill="#FBFBF8" stroke="#14304A" stroke-width="3"/>
+    <path d="M1030 188 L1090 176 L1090 324 L1030 334 Z" fill="#E9E4D6" stroke="#14304A" stroke-width="3"/>
+    <path d="M1090 176 L1150 188 L1150 334 L1090 324 Z" fill="#FBFBF8" stroke="#14304A" stroke-width="3"/>
+    <text x="880" y="214" text-anchor="middle" font-family="Domine, Georgia, serif" font-size="17" font-weight="700" fill="#14304A">Elbe</text>
+    <text x="880" y="240" text-anchor="middle" font-family="Nunito Sans, Verdana, sans-serif" font-size="13" font-weight="700" fill="#B8432F">früher</text>
+    <text x="880" y="258" text-anchor="middle" font-family="Nunito Sans, Verdana, sans-serif" font-size="13" font-weight="700" fill="#B8432F">&amp; heute</text>
+    <rect x="918" y="202" width="44" height="40" fill="#C8B38A"/><rect x="978" y="206" width="44" height="40" fill="#C8B38A"/>
+    <rect x="1038" y="202" width="44" height="40" fill="#CFE1EE"/><rect x="1098" y="206" width="44" height="40" fill="#CFE1EE"/>
+    <text x="940" y="262" text-anchor="middle" font-family="Nunito Sans, Verdana, sans-serif" font-size="13" font-weight="700" fill="#14304A">früher</text>
+    <text x="1000" y="266" text-anchor="middle" font-family="Nunito Sans, Verdana, sans-serif" font-size="13" font-weight="700" fill="#14304A">früher</text>
+    <text x="1060" y="262" text-anchor="middle" font-family="Nunito Sans, Verdana, sans-serif" font-size="13" font-weight="700" fill="#14304A">heute</text>
+    <text x="1120" y="266" text-anchor="middle" font-family="Nunito Sans, Verdana, sans-serif" font-size="13" font-weight="700" fill="#14304A">heute</text>
+    <g stroke="#C9D1DA" stroke-width="4"><path d="M920 280 H958 M920 292 H952 M980 284 H1018 M980 296 H1012 M1040 280 H1078 M1040 292 H1072 M1100 284 H1138 M1100 296 H1132"/></g>
+    <rect x="830" y="330" width="340" height="18" fill="#8B6A4A"/>
+    <!-- Rundgang -->
+    <path d="M120 470 Q 380 520 600 492 Q 820 462 1110 500" stroke="#14304A" stroke-width="4" stroke-dasharray="14 12" fill="none" marker-end="url(#arr)"/>
+    ${person(230, '#3E7CA8', '#E2C4A0')}${person(395, '#B8432F', '#B98B67')}${person(805, '#2F6B4F', '#D8B08C')}${person(1010, '#D9A441', '#8D6748')}
+    <rect x="408" y="392" width="26" height="26" fill="#F2D46B" transform="rotate(-10 421 405)"/>
+    <!-- Beschriftungen -->
+    <g font-family="Nunito Sans, Verdana, sans-serif" font-size="20" font-weight="700" text-anchor="middle">
+      <rect x="140" y="14" width="120" height="36" rx="18" fill="#B8432F"/><text x="200" y="39" fill="#FBFBF8">Plakat</text>
+      <rect x="525" y="100" width="130" height="36" rx="18" fill="#B8432F"/><text x="590" y="125" fill="#FBFBF8">Lapbook</text>
+      <rect x="935" y="126" width="130" height="36" rx="18" fill="#B8432F"/><text x="1000" y="151" fill="#FBFBF8">Leporello</text>
+      <rect x="1060" y="408" width="132" height="32" rx="16" fill="#FBFBF8" stroke="#14304A" stroke-width="2"/><text x="1126" y="430" fill="#14304A" font-size="17">Rundgang</text>
+    </g>
+  </svg>`;
+  const GALERIE_TEXT = 'So könnte der Galeriewalk aussehen: Jede Gruppe stellt ihr Ergebnis aus – als Plakat, Lapbook oder Leporello. Alle gehen von Station zu Station, schauen sich die Ergebnisse an und hinterlassen z. B. Feedback auf Klebezetteln.';
+
+  const START = { t: 'Leinen los!', d: 'Mit „Weiter“ oder der Pfeiltaste → legt der Dampfer ab und fährt zur ersten Etappe.' };
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const river = $('river'), total = river.getTotalLength();
+  const FR = [0.10, 0.39, 0.62, 0.84];
+  const stopL = FR.map(f => f * total);
+  const START_L = 0.035 * total;
+  const ship = $('ship'), spokes = $('spokes'), smokeLayer = $('smoke');
+  const S = 0.11, AX = 980, AY = 845;
+
+  let pos = START_L, cur = -1, dir = 1, anim = null, wheel = 0, sx = 0, sy = 0, sa = 0;
+
+  const pt = L => river.getPointAtLength(Math.max(0, Math.min(total, L)));
+  const slope = L => { const a = pt(L - 8), b = pt(L + 8); const d = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; return Math.max(-14, Math.min(14, d)); };
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+  // Bäume
+  const trees = $('trees');
+  [[110,500],[175,530],[330,520],[420,505],[560,535],[700,515],[790,540],[960,530],[1120,515],[1190,540],[1300,525],[1390,500]].forEach(([x, y], i) => {
+    const s = 0.8 + (i % 3) * 0.15;
+    el('rect', { x: x - 3, y: y - 4, width: 6, height: 16 * s, fill: '#6B5440' }, trees);
+    el('circle', { cx: x, cy: y - 14 * s, r: 16 * s, fill: i % 2 ? '#7E9B6A' : '#6B8B5A' }, trees);
+  });
+
+  // Anlegestellen (Schilder)
+  const signs = [];
+  ETAPPEN.forEach((e, i) => {
+    const p = pt(stopL[i]);
+    const above = i % 2 === 0;
+    const g = el('g', { class: 'sign', tabindex: '0', role: 'button', 'aria-label': `Zu Etappe ${i + 1}: ${e.t}` }, $('signs'));
+    const py = above ? p.y - 178 : p.y + 62;
+    const poleA = above ? py + 60 : py, poleB = above ? p.y - 26 : p.y + 26;
+    el('rect', { x: p.x - 46, y: above ? p.y - 36 : p.y + 24, width: 92, height: 12, rx: 3, fill: '#8B6A4A' }, g);
+    el('line', { x1: p.x, y1: poleA, x2: p.x, y2: poleB, stroke: '#6B5440', 'stroke-width': 6 }, g);
+    const w = 70 + e.t.length * 12.5;
+    el('rect', { class: 'panel', x: p.x - w / 2, y: py, width: w, height: 60, rx: 12 }, g);
+    el('circle', { class: 'badge', cx: p.x - w / 2 + 32, cy: py + 30, r: 19 }, g);
+    const n = el('text', { class: 'no', x: p.x - w / 2 + 32, y: py + 37, 'text-anchor': 'middle' }, g); n.textContent = i + 1;
+    const l = el('text', { class: 'lbl', x: p.x - w / 2 + 62, y: py + 38 }, g); l.textContent = e.t;
+    g.addEventListener('click', () => goTo(i));
+    g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); goTo(i); } });
+    signs.push(g);
+  });
+
+  // Schritt-Knöpfe
+  const stepBtns = ETAPPEN.map((e, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = `${i + 1} · ${e.t}`;
+    b.addEventListener('click', () => goTo(i));
+    $('steps').appendChild(b); return b;
+  });
+
+  // Timer
+  const timers = ETAPPEN.map(e => e.min ? { total: e.min * 60, rem: e.min * 60, run: false, end: 0 } : null);
+  const fmt = s => { s = Math.ceil(s); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+  function renderTimer() {
+    const t = cur >= 0 ? timers[cur] : null;
+    $('timer').hidden = !t;
+    if (!t) return;
+    $('tTime').textContent = fmt(t.rem);
+    $('tBar').style.width = `${(1 - t.rem / t.total) * 100}%`;
+    $('tStart').textContent = t.run ? 'Pause' : (t.rem < t.total && t.rem > 0 ? 'Weiter' : 'Start');
+    $('tStart').disabled = t.rem <= 0;
+  }
+  $('tStart').addEventListener('click', () => {
+    const t = timers[cur]; if (!t) return;
+    audio();
+    if (t.run) { t.run = false; t.rem = Math.max(0, (t.end - Date.now()) / 1000); }
+    else { t.run = true; t.end = Date.now() + t.rem * 1000; hideAlarm(); }
+    renderTimer();
+  });
+  $('tReset').addEventListener('click', () => { const t = timers[cur]; if (!t) return; t.run = false; t.rem = t.total; hideAlarm(); renderTimer(); });
+  setInterval(() => {
+    const now = Date.now();
+    timers.forEach((t, i) => {
+      if (t && t.run) {
+        t.rem = Math.max(0, (t.end - now) / 1000);
+        if (t.rem <= 0) { t.run = false; showAlarm(`Etappe ${i + 1}: ${ETAPPEN[i].alarm}`); horn(2.5); setTimeout(() => horn(2.5), 3600); burst(8); }
+      }
+    });
+    renderTimer();
+  }, 250);
+  function showAlarm(txt) { const a = $('alarm'); a.textContent = txt; a.classList.remove('show'); void a.offsetWidth; a.classList.add('show'); }
+  function hideAlarm() { $('alarm').classList.remove('show'); }
+
+  // Karte unten
+  function renderCard() {
+    const e = cur < 0 ? START : ETAPPEN[cur];
+    $('cNum').textContent = cur < 0 ? 'Ablegen' : `Etappe ${cur + 1} von ${ETAPPEN.length}`;
+    $('cTitle').textContent = e.t;
+    $('cDetail').textContent = e.d;
+    const ex = $('extras'); ex.innerHTML = '';
+    document.querySelectorAll('.figure.side').forEach(f => f.remove());
+    ex.closest('.card').classList.toggle('with-side', cur === 3);
+    const chip = html => { const c = document.createElement('div'); c.className = 'chip'; c.innerHTML = html; ex.appendChild(c); };
+    const btn = (label, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (cls) b.className = cls; b.addEventListener('click', fn); ex.appendChild(b); };
+    if (cur === 0) btn('Quiz starten: Was weißt du über die Elbe?', openQuiz, 'big');
+    if (cur === 1) STATIONEN.forEach((s, i) => chip(`<b>${i + 1}</b>${s.t}${s.d ? ` <span>(${s.d})</span>` : ''} <span>· ${s.b}</span>`));
+    if (cur === 2) { ['Lapbook', 'Leporello', 'Plakat'].forEach(f => chip(f)); btn('Beispiel ansehen', openBild, 'ghost'); }
+    if (cur === 3) {
+      const f = document.createElement('figure'); f.className = 'figure side';
+      f.innerHTML = GALERIE;
+      f.querySelector('svg').style.cursor = 'zoom-in';
+      f.querySelector('svg').addEventListener('click', openBild);
+      ex.closest('.card').appendChild(f);
+      const cap = document.createElement('p'); cap.className = 'detail'; cap.style.fontSize = '17px'; cap.textContent = GALERIE_TEXT; ex.appendChild(cap);
+      btn('Bild groß anzeigen', openBild, 'ghost');
+    }
+    $('prev').disabled = cur < 0;
+    $('next').disabled = cur >= ETAPPEN.length - 1;
+    stepBtns.forEach((b, i) => { b.classList.toggle('on', i === cur); b.classList.toggle('done', i < cur); });
+    renderTimer();
+  }
+  function renderSigns(arrived) {
+    signs.forEach((g, i) => {
+      g.classList.toggle('done', i < cur);
+      g.classList.toggle('current', i === cur && arrived);
+      g.classList.remove('arrived');
+    });
+    if (arrived && cur >= 0) { void signs[cur].getBBox(); signs[cur].classList.add('arrived'); }
+  }
+
+  // Overlay
+  const ov = $('ov'), ovBody = $('ovBody');
+  let lastFocus = null, quiz = null;
+  function openOv(html) { lastFocus = document.activeElement; ovBody.innerHTML = html; ov.hidden = false; $('ovClose').focus(); }
+  function closeOv() { ov.hidden = true; quiz = null; ovBody.innerHTML = ''; if (lastFocus) lastFocus.focus(); }
+  $('ovClose').addEventListener('click', closeOv);
+  ov.addEventListener('click', ev => { if (ev.target === ov) closeOv(); });
+  function openBild() {
+    openOv(`<p class="eyebrow">Beispiel</p><h2 id="ovTitle">So könnte der Galeriewalk aussehen</h2><figure class="figure">${GALERIE}<figcaption>${GALERIE_TEXT}</figcaption></figure>`);
+  }
+
+  function openQuiz() { audio(); quiz = { i: 0, res: [] }; openOv(''); renderQuiz(); }
+  function renderQuiz() {
+    const n = QUIZ.length;
+    if (quiz.i >= n) {
+      const ok = quiz.res.filter(Boolean).length;
+      const msg = ok === n ? 'Volle Fahrt voraus – alles richtig!' : ok >= n * 0.75 ? 'Stark! Ihr kennt die Elbe schon richtig gut.' : ok >= n / 2 ? 'Gute Fahrt – einiges wisst ihr schon.' : 'Noch viel zu entdecken – genau dafür ist unser Projekt da!';
+      ovBody.innerHTML = `<p class="eyebrow">Quiz zur Elbe</p><h2 id="ovTitle">Geschafft!</h2>
+        <div class="score">${ok} von ${n}</div><p class="detail" style="font-size:24px">${msg}</p>
+        <div class="qnav"><button type="button" class="ghost" id="qAgain">Nochmal spielen</button><button type="button" id="qEnd">Zurück zum Fahrplan</button></div>`;
+      $('qAgain').addEventListener('click', () => { quiz = { i: 0, res: [] }; renderQuiz(); });
+      $('qEnd').addEventListener('click', closeOv);
+      $('qEnd').focus();
+      if (ok >= n * 0.75) horn(2);
+      return;
+    }
+    const Q = QUIZ[quiz.i];
+    const dots = QUIZ.map((_, k) => `<i class="${k < quiz.res.length ? (quiz.res[k] ? 'ok' : 'no') : k === quiz.i ? 'now' : ''}"></i>`).join('');
+    ovBody.innerHTML = `<p class="eyebrow">Quiz zur Elbe · Frage ${quiz.i + 1} von ${n}</p><h2 id="ovTitle">${Q.q}</h2>
+      <div class="answers">${Q.a.map((a, k) => `<button type="button" data-k="${k}"><span class="letter">${'ABCD'[k]}</span><span>${a}</span></button>`).join('')}</div>
+      <div id="qExplain" aria-live="polite"></div>
+      <div class="qnav"><div class="qdots" aria-label="Fortschritt">${dots}</div><button type="button" id="qNext" hidden>${quiz.i === n - 1 ? 'Auswertung' : 'Nächste Frage →'}</button></div>`;
+    ovBody.querySelectorAll('.answers button').forEach(b => b.addEventListener('click', () => answer(+b.dataset.k)));
+    $('qNext').addEventListener('click', () => { quiz.i++; renderQuiz(); });
+    ovBody.querySelector('.answers button').focus();
+  }
+  function answer(k) {
+    if (!quiz || quiz.res.length > quiz.i) return;
+    const Q = QUIZ[quiz.i], ok = k === Q.r;
+    quiz.res.push(ok);
+    ovBody.querySelectorAll('.answers button').forEach((b, j) => {
+      b.disabled = true;
+      if (j === Q.r) { b.classList.add('right'); b.insertAdjacentHTML('beforeend', '<span class="verdict">richtig</span>'); }
+      else if (j === k) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend', '<span class="verdict">falsch</span>'); }
+      else b.classList.add('dim');
+    });
+    $('qExplain').innerHTML = `<p class="explain"><b>${ok ? 'Richtig!' : 'Leider nicht.'}</b> ${Q.e}</p>`;
+    $('qNext').hidden = false; $('qNext').focus();
+    if (ok) horn(1.6);
+  }
+
+  // Fahrt
+  function goTo(i) {
+    if (i < -1 || i >= ETAPPEN.length) return;
+    const target = i < 0 ? START_L : stopL[i];
+    cur = i; renderCard(); renderSigns(false);
+    if (Math.abs(target - pos) < 1) { renderSigns(true); return; }
+    dir = target < pos ? -1 : 1;
+    const dur = reduce ? 1 : Math.max(900, Math.min(5200, Math.abs(target - pos) / 280 * 1000));
+    anim = { from: pos, to: target, start: performance.now(), dur, done: () => renderSigns(true) };
+  }
+  const next = () => goTo(cur + 1), prev = () => goTo(cur - 1);
+  $('next').addEventListener('click', next);
+  $('prev').addEventListener('click', prev);
+  document.addEventListener('keydown', ev => {
+    if (!ov.hidden) {
+      if (ev.key === 'Escape') { closeOv(); return; }
+      if (quiz && quiz.res.length === quiz.i) {
+        const k = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 }[ev.key.toLowerCase()];
+        if (k !== undefined) { ev.preventDefault(); answer(k); }
+      }
+      return;
+    }
+    const onCtl = ev.target.closest && ev.target.closest('button, [role="button"]');
+    if (['ArrowRight', 'PageDown'].includes(ev.key) || (ev.key === ' ' && !onCtl)) { ev.preventDefault(); next(); }
+    if (['ArrowLeft', 'PageUp'].includes(ev.key)) { ev.preventDefault(); prev(); }
+  });
+
+  // Dampfer zeichnen
+  function placeShip(now) {
+    const p = pt(pos), moving = !!anim;
+    const bob = reduce ? 0 : Math.sin(now / 600) * (moving ? 1.2 : 2.2);
+    const a = slope(pos) + (reduce ? 0 : Math.sin(now / 900) * (moving ? 0.6 : 1.3));
+    sx = p.x; sy = p.y + bob; sa = a;
+    ship.setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${a.toFixed(2)}) scale(${dir * S} ${S}) translate(${-AX} ${-AY})`);
+    spokes.setAttribute('transform', `rotate(${wheel.toFixed(1)} 930 860)`);
+  }
+  function chimney() {
+    const lx = (1040 - AX) * dir * S, ly = (165 - AY) * S, r = sa * Math.PI / 180;
+    return { x: sx + lx * Math.cos(r) - ly * Math.sin(r), y: sy + lx * Math.sin(r) + ly * Math.cos(r) };
+  }
+
+  // Rauch
+  const puffs = [];
+  function puff(big) {
+    if (reduce) return;
+    const c = chimney();
+    const e = el('circle', { cx: c.x, cy: c.y, r: big ? 9 : 6, fill: '#D9D4C7' }, smokeLayer);
+    puffs.push({ e, x: c.x, y: c.y, r: big ? 9 : 6, life: 0, vx: -dir * (anim ? 26 : 8) + (Math.random() - .5) * 6 });
+  }
+  function burst(n) { for (let k = 0; k < n; k++) setTimeout(() => puff(true), k * 110); }
+  function updateSmoke(dt) {
+    for (let k = puffs.length - 1; k >= 0; k--) {
+      const p = puffs[k]; p.life += dt;
+      p.y -= 22 * dt; p.x += p.vx * dt; p.r += 7 * dt;
+      const o = Math.max(0, 0.85 - p.life / 3);
+      p.e.setAttribute('cx', p.x.toFixed(1)); p.e.setAttribute('cy', p.y.toFixed(1));
+      p.e.setAttribute('r', p.r.toFixed(1)); p.e.setAttribute('opacity', o.toFixed(2));
+      if (o <= 0) { p.e.remove(); puffs.splice(k, 1); }
+    }
+  }
+
+  // Signalhorn
+  let ac;
+  function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} return ac; }
+  function horn(len = 1.6) {
+    const ctx = audio(); if (!ctx) return;
+    const t = ctx.currentTime, out = ctx.createGain(), f = ctx.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.setValueAtTime(400, t); f.frequency.linearRampToValueAtTime(1100, t + 0.25); f.Q.value = 2;
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(0.32, t + 0.18);
+    out.gain.setValueAtTime(0.32, t + len);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.7);
+    // leichtes Beben wie bei einem echten Typhon
+    const lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+    lfo.frequency.value = 5.5; lfoG.gain.value = 0.035; lfo.connect(lfoG); lfoG.connect(out.gain);
+    lfo.start(t); lfo.stop(t + len + 0.8);
+    f.connect(out); out.connect(ctx.destination);
+    [[73.4, 'sawtooth', 0.55], [110, 'sawtooth', 0.4], [146.8, 'square', 0.12], [36.7, 'sine', 0.6]].forEach(([fr, type, vol]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; g.gain.value = vol;
+      o.frequency.setValueAtTime(fr * 0.9, t); o.frequency.exponentialRampToValueAtTime(fr, t + 0.22);
+      o.connect(g); g.connect(f); o.start(t); o.stop(t + len + 0.8);
+    });
+  }
+  ship.addEventListener('click', () => { horn(1.6); burst(6); });
+
+  // Schleife
+  let last = performance.now(), acc = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (anim) {
+      const k = Math.min(1, (now - anim.start) / anim.dur);
+      const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      pos = anim.from + (anim.to - anim.from) * e;
+      wheel += dt * 420 * (0.3 + Math.sin(Math.PI * k));
+      if (k >= 1) { const done = anim.done; anim = null; done && done(); }
+    }
+    placeShip(now);
+    acc += dt * 1000;
+    if (acc > (anim ? 110 : 700)) { acc = 0; puff(false); }
+    updateSmoke(dt);
+    requestAnimationFrame(frame);
+  }
+
+  $('fs').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+  });
+  document.addEventListener('fullscreenchange', () => { $('fs').textContent = document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild'; });
+
+  renderCard();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
