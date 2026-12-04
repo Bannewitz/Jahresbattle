@@ -3135,7 +3135,11 @@ function studentState(i){
   }
   return s;
 }
-function joinLink(){return location.origin+location.pathname+location.search+'#'+S.code;}
+// Online-Adresse der Seite. Wird die Datei direkt vom Rechner geöffnet (file://),
+// zeigt der QR-Code trotzdem auf diese Adresse, damit die Handys beitreten können.
+const ONLINE_URL='https://bannewitz.github.io/Jahresbattle/quizpoker.html';
+const OFFLINE_OPEN=!/^https?:$/.test(location.protocol)&&!LOCAL_TEST;
+function joinLink(){return (OFFLINE_OPEN?ONLINE_URL:location.origin+location.pathname+location.search)+'#'+S.code;}
 function qrSvg(){
   try{const qr=qrcode(0,'M'); qr.addData(joinLink()); qr.make(); return `<div class="qrbox">${qr.createSvgTag({cellSize:6,margin:2,scalable:true})}</div>`;}
   catch(e){return '';}
@@ -3223,7 +3227,6 @@ function renderHostStatus(){
   return `<div class="wrap center" style="margin-top:22vh"><div class="spinner"></div><h2>Raum wird geöffnet …</h2><p class="muted">Das kann ein paar Sekunden dauern.</p></div>`;
 }
 function renderLobby(){
-  const fileWarn=location.protocol==='file:'&&!LOCAL_TEST;
   return `<div class="wrap">
   <header class="top"><div class="logo"><span class="s">♠</span> Quizpoker</div><div class="qcount">Anmeldung</div><div class="grow"></div>
     <button class="btn small" data-act="rules">Regeln</button><button class="btn small" data-act="fs">Vollbild</button>
@@ -3232,7 +3235,7 @@ function renderLobby(){
    <section class="card center"><h2>Macht mit – ein Handy pro Team</h2>
      ${qrSvg()}<div class="bigcode">${esc(S.code)}</div>
      <div class="joinlink">${esc(joinLink())}</div>
-     ${fileWarn?`<div class="warnbox">Achtung: Die Datei ist direkt vom Rechner geöffnet. Der QR-Code funktioniert auf Handys erst, wenn die Seite über GitHub Pages läuft.</div>`:''}
+     ${OFFLINE_OPEN?`<div class="warnbox">Diese Seite ist als Datei vom Rechner geöffnet. Der QR-Code führt die Handys trotzdem zur Online-Version auf GitHub – dort muss dieselbe Version liegen.</div>`:''}
      ${LOCAL_TEST?`<div class="warnbox">Testmodus (?lokal): Nur Tabs in diesem Browser können beitreten.</div>`:''}
    </section>
    <section class="card"><h2>Angemeldete Teams (${n()})</h2>
