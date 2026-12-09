@@ -488,6 +488,318 @@ mark.dmiss{background:var(--ok-bg); color:#1d6b42; font-weight:700; border-radiu
 .learn table.steck{width:100%}
 .ocard .aufbau span.arr{background:none;color:var(--muted);padding:0}
 
+/* =========================================================
+   Lernpfade, Suche, geführte Lektion, Belohnungen
+   ========================================================= */
+span.bar{display:block}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.starbtn{gap:.3rem}
+.hello{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.8rem 1.2rem; margin:.3rem 0 1rem}
+.hello h1{font-size:clamp(1.6rem,4vw,2.2rem)}
+.rewcard{display:flex; align-items:center; gap:.7rem; padding:.6rem .9rem; border:2px solid var(--line); border-radius:var(--r); background:var(--card); text-decoration:none; color:var(--ink); min-width:min(100%,15rem)}
+.rewcard:hover{border-color:var(--accent)}
+.rewcard > span:last-child{display:flex; flex-direction:column; flex:1; min-width:0}
+.rewcard .lp{margin:0}
+.rewcard .bar{margin-top:.3rem}
+.ricon{font-size:1.9rem; line-height:1}
+.ricon.xl{font-size:3.6rem}
+.qform{display:flex; align-items:center; gap:.5rem; background:var(--card); border:3px solid var(--accent); border-radius:18px; padding:.35rem .4rem .35rem .9rem; box-shadow:0 4px 0 var(--accent-bg)}
+.qform input{flex:1; min-width:0; border:0; background:transparent; font-size:1.15rem; padding:.55rem .2rem; outline:none}
+.qform input::-webkit-search-cancel-button{cursor:pointer}
+.qico{font-size:1.3rem}
+.qhints{display:flex; flex-wrap:wrap; gap:.4rem; margin:.6rem 0 .2rem}
+.chip.small{min-height:34px; padding:.15rem .7rem; font-size:.88rem; font-weight:700; color:var(--muted)}
+.qres{display:grid; gap:.8rem; margin-top:.8rem}
+.qres:empty{display:none}
+.ganswer{border-color:var(--gl-line); background:#fffbea}
+.ganswer h3{font-size:1.3rem; margin:.1rem 0}
+.glab{font-size:.85rem; font-weight:700; color:#a07a00}
+.hits{display:grid; gap:.55rem}
+.hh{font-size:1rem; color:var(--muted)}
+.hit{--c:#888; display:grid; grid-template-columns:auto 1fr auto; gap:.8rem; align-items:center; padding:.75rem 1rem; border:2px solid var(--line); border-left:7px solid var(--c); border-radius:var(--r); background:var(--card); text-decoration:none; color:var(--ink)}
+.hit.top{border-color:var(--c); box-shadow:0 3px 0 var(--line)}
+.hit:hover{border-color:var(--c)}
+.hkl{font-weight:700; color:var(--c); font-size:.95rem; white-space:nowrap}
+.hbody{display:flex; flex-direction:column; min-width:0}
+.hbody .lp{margin:0}
+.hgoal{font-size:.88rem; color:var(--muted)}
+.hit .go{font-size:1.5rem; color:var(--muted)}
+.otile2{margin-top:.8rem}
+.kask{margin-top:1rem; border-color:var(--accent); background:var(--accent-bg)}
+.kpick{display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.5rem}
+.kpick .chip{min-width:3rem; font-size:1.05rem}
+.kpick .chip[style]:not(.on){color:var(--c)}
+.kpick .chip.on{background:var(--c,var(--ink)); border-color:var(--c,var(--ink))}
+.resume{display:flex; align-items:center; gap:.9rem; margin-top:1rem; text-decoration:none; color:var(--ink); border-color:var(--ok); background:var(--ok-bg)}
+.resume > span:nth-child(2){display:flex; flex-direction:column; flex:1; min-width:0}
+.resume .lp{margin:0}
+.resume .ricon{width:2.6rem; height:2.6rem; border-radius:50%; background:var(--ok); color:#fff; display:grid; place-items:center; font-size:1.1rem}
+.shead{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.7rem}
+.ptiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr)); gap:.8rem; margin-top:.6rem}
+.ptile{display:flex; gap:.8rem; align-items:flex-start; padding:.9rem 1rem; border:2px solid var(--line); border-radius:var(--r); background:var(--card); text-decoration:none; color:var(--ink); min-width:0}
+.ptile:hover{border-color:var(--accent); transform:translateY(-1px)}
+.ptile.done{border-color:var(--ok); background:linear-gradient(0deg,var(--ok-bg),var(--card) 60%)}
+.picon{font-size:2rem; line-height:1; width:3rem; height:3rem; display:grid; place-items:center; background:var(--accent-bg); border-radius:14px; flex:none}
+.picon.big{font-size:2.6rem; width:4.2rem; height:4.2rem}
+.pbody{display:flex; flex-direction:column; min-width:0; flex:1}
+.pbody b{font-size:1.08rem}
+.pd{font-size:.88rem; color:var(--muted)}
+.pmeta{font-size:.82rem; color:var(--muted); margin-top:.25rem}
+.ptile .bar i{background:var(--ok)}
+details.more{margin-top:1rem; border:2px solid var(--line); border-radius:var(--r); background:var(--card); padding:.2rem 1rem}
+details.more > summary{cursor:pointer; font-weight:700; padding:.6rem 0; min-height:44px; display:flex; align-items:center; gap:.4rem; list-style:none}
+details.more > summary::-webkit-details-marker{display:none}
+details.more > summary::after{content:"▾"; margin-left:auto; color:var(--muted)}
+details.more[open] > summary::after{content:"▴"}
+details.more[open]{padding-bottom:1rem}
+details.more .phase:first-of-type{margin-top:.3rem}
+.phead{display:flex; align-items:center; gap:1rem; margin-bottom:1rem}
+.pprog{display:flex; flex-direction:column; gap:.4rem; margin-bottom:1rem}
+.pprog .btn{align-self:flex-start; margin-top:.3rem}
+.pprog .bar i{background:var(--ok)}
+.trh{font-size:1.1rem; color:var(--muted); margin:1.2rem 0 .3rem}
+.trail{list-style:none; margin:.6rem 0 0; padding:0; position:relative}
+.trail::before{content:""; position:absolute; left:1.35rem; top:.8rem; bottom:.8rem; width:4px; background:var(--line); border-radius:4px}
+.st{position:relative; display:flex; gap:.9rem; align-items:flex-start; padding:.4rem 0}
+.st .node{position:relative; z-index:1; flex:none; width:2.7rem; height:2.7rem; border-radius:50%; display:grid; place-items:center; font-weight:700; background:var(--card); border:3px solid var(--c); color:var(--c); font-size:1.05rem}
+.st.st-fertig .node{background:var(--ok); border-color:var(--ok); color:#fff}
+.st.st-begonnen .node{background:var(--accent-bg)}
+.st.cur .node{box-shadow:0 0 0 5px var(--gl); animation:pulse 1.8s infinite}
+.sbox{flex:1; min-width:0; display:flex; flex-direction:column; gap:.3rem; padding:.7rem .9rem; border:2px solid var(--line); border-radius:var(--r); background:var(--card); text-decoration:none; color:var(--ink)}
+.sbox:hover{border-color:var(--c)}
+.st.cur .sbox{border-color:var(--c); box-shadow:0 3px 0 var(--line)}
+.sbox .btn{align-self:flex-start}
+.smeta{display:flex; flex-wrap:wrap; gap:.3rem .6rem; align-items:center}
+.sstars{color:#e3a400; letter-spacing:.05em; font-size:1rem}
+.sstars .off{color:#d8d1c2}
+.st.later, .st.skip{opacity:.62}
+.lhead{display:flex; flex-wrap:wrap; align-items:center; gap:.3rem .7rem; margin-bottom:.6rem}
+.lhead h1{flex:1 0 100%; font-size:clamp(1.45rem,3.6vw,1.9rem)}
+.lhead .lp{margin:0}
+.stepper{display:flex; gap:.35rem; overflow-x:auto; padding:.2rem .1rem .5rem; margin:0 -.1rem .6rem; scrollbar-width:thin}
+.stp{flex:1 0 auto; min-width:4.6rem; display:flex; flex-direction:column; align-items:center; gap:.1rem; padding:.4rem .5rem; border:2px solid var(--line); border-radius:12px; background:var(--card); text-decoration:none; color:var(--muted); font-size:.82rem; font-weight:700}
+.stp .si{font-size:1.05rem; color:var(--ink); white-space:nowrap}
+.stp.ok{border-color:var(--ok); background:var(--ok-bg); color:var(--ok)}
+.stp.ok .si{color:var(--ok)}
+.stp.on{border-color:var(--ink); background:var(--ink); color:#fff}
+.stp.on .si{color:#fff}
+.stepbody{min-height:30vh}
+.stepnav{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem; margin-top:1.4rem; padding-top:1rem; border-top:2px dashed var(--line)}
+.allv{text-align:center; margin-top:1.2rem}
+.goals.big{font-size:1.12rem; display:grid; gap:.3rem}
+.gotit{display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; margin-top:1rem; border-color:var(--ok); background:var(--ok-bg)}
+.lvintro{display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-bottom:.7rem; color:var(--muted); font-weight:700}
+.tdots{display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.8rem}
+.tdot{width:2.6rem; height:2.6rem; border-radius:50%; border:2px solid var(--line); background:var(--card); font-weight:700; color:var(--muted)}
+.tdot.on{border-color:var(--ink); color:var(--ink); box-shadow:0 0 0 3px var(--gl)}
+.tdot.ok{background:var(--ok); border-color:var(--ok); color:#fff}
+.tnav{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-top:.9rem}
+.tnav .btn:disabled{opacity:.4; cursor:default}
+.cele{display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; margin-top:1rem; border-color:var(--ok); background:var(--ok-bg)}
+.cele > div{flex:1; min-width:12rem}
+.cele .lp{margin:0}
+.ticon{font-size:2rem; line-height:1}
+.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 3px 0 var(--ink),0 0 0 0 rgba(255,193,7,.6)}50%{box-shadow:0 3px 0 var(--ink),0 0 0 8px rgba(255,193,7,0)}}
+.btn.big{font-size:1.2rem; padding:.7rem 1.4rem}
+.testcard p{max-width:44rem}
+.rankbig{display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap}
+.rankbig > div{flex:1; min-width:12rem}
+.rankbig h2{font-size:1.7rem}
+.statrow{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.7rem; margin-top:.9rem}
+.stat{display:flex; flex-direction:column; align-items:center; text-align:center; padding:.8rem}
+.stat b{font-size:1.7rem}
+.stat span{font-size:.85rem; color:var(--muted)}
+.abzs{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,10.5rem),1fr)); gap:.7rem}
+.abz{display:flex; flex-direction:column; align-items:center; text-align:center; gap:.15rem; padding:.8rem .6rem; border:2px dashed var(--line); border-radius:var(--r); color:var(--muted); font-size:.85rem; min-width:0}
+.abz b{color:var(--muted); font-size:.95rem}
+.abz.got{border-style:solid; border-color:#e3a400; background:#fff8e1; color:var(--ink)}
+.abz.got b{color:var(--ink)}
+.bicon{font-size:2.1rem; line-height:1.2; filter:grayscale(1); opacity:.6}
+.abz.got .bicon{filter:none; opacity:1}
+.rtab{border-collapse:collapse; width:100%; max-width:36rem}
+.rtab td{border-bottom:1.5px solid var(--line); padding:.35rem .4rem}
+.rtab td:last-child{text-align:right; font-weight:700; white-space:nowrap}
+.toasts{position:fixed; left:50%; bottom:max(1rem,env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:90; display:flex; flex-direction:column; align-items:center; gap:.5rem; pointer-events:none; width:min(92vw,26rem)}
+.toast{background:var(--ink); color:#fff; border-radius:14px; padding:.55rem 1rem; font-weight:700; box-shadow:0 6px 20px rgba(0,0,0,.25); animation:tin .25s ease-out; transition:opacity .5s, transform .5s}
+.toast.big{display:flex; align-items:center; gap:.7rem; background:#fff8e1; color:var(--ink); border:3px solid #e3a400; padding:.7rem 1.1rem; width:100%}
+.toast.out{opacity:0; transform:translateY(10px)}
+@keyframes tin{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+.burst{position:fixed; left:50%; top:62%; z-index:89; pointer-events:none}
+.burst span{position:absolute; font-size:1.6rem; animation:fly 1.5s var(--d) ease-out forwards; opacity:0}
+@keyframes fly{0%{transform:translate(0,0) scale(.6); opacity:1} 80%{opacity:1} 100%{transform:translate(var(--x),var(--y)) scale(1.2) rotate(40deg); opacity:0}}
+@media (prefers-reduced-motion: reduce){.pulse,.st.cur .node{animation:none}}
+@media (max-width:600px){
+  .qform{padding-left:.6rem} .qform .btn{padding:.4rem .7rem}
+  .stp{min-width:3.6rem; font-size:.72rem; padding:.35rem .3rem}
+  .hit{grid-template-columns:1fr auto} .hkl{grid-column:1/3}
+  .trail::before{left:1.15rem} .st .node{width:2.3rem; height:2.3rem}
+}
+@media (max-width:1150px){ #boardBtn .bl, #fkBtn .bl, #profBtn .bl{display:none} }
+.resume{flex-wrap:wrap}
+.resume > span:nth-child(2){min-width:12rem}
+.resume .btn{margin-left:auto}
+@media (max-width:600px){
+  #boardBtn, #fkBtn{display:none}
+  .stepper{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.25rem; overflow:visible}
+  .stp{min-width:0; padding:.3rem .1rem; border-radius:10px}
+  .stp .si{font-size:.8rem; letter-spacing:-.08em}
+  .stp .sl{font-size:.6rem; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+  .hello .rewcard{width:100%}
+}
+/* ---------- Entdecken ---------- */
+.dpre{margin:0 0 .6rem}
+.dprog{position:sticky; top:4.2rem; z-index:5; padding:.3rem 0; background:var(--bg)}
+.dprog .bar{height:10px; margin:0}
+.dprog .bar i{background:var(--ok); transition:width .5s}
+.dflow{display:grid; gap:1rem; margin-top:.6rem}
+.dlab{font-size:.85rem; font-weight:700; color:var(--muted); margin-bottom:.3rem}
+.dprob{border-color:#d9a514; background:#fffbea}
+.dprob .dlab{color:#a07a00; font-size:1rem}
+.dprob.end{border-color:var(--accent); background:var(--accent-bg)}
+.dprob.end .dlab{color:var(--accent)}
+.dprob .row{margin-top:.7rem; display:flex; flex-wrap:wrap; align-items:center; gap:.5rem}
+.dtext{margin:.4rem 0 .6rem; background:var(--card); border:2px solid var(--line); border-radius:12px; padding:.3rem .8rem}
+.dtext summary{cursor:pointer; font-weight:700; min-height:40px; display:flex; align-items:center}
+.dtext .ptext{max-height:46vh; overflow:auto}
+.dchunk{animation:tin .35s ease-out; border-left:6px solid var(--accent)}
+.dchunk.ok{border-left-color:var(--ok)}
+.dchunk .learn > *:first-child{margin-top:0}
+.dgap{display:inline-block; min-width:4.5em; text-align:center; border-bottom:3px solid var(--accent); background:var(--accent-bg); border-radius:6px 6px 0 0; padding:0 .4em; font-weight:700; color:var(--accent)}
+.dgap.cur{animation:gapblink 1.4s infinite}
+@keyframes gapblink{50%{background:var(--gl)}}
+.dfill{background:var(--ok-bg) !important; border-radius:6px; outline:2px solid var(--ok); outline-offset:1px; animation:tin .3s}
+.dqa{margin-top:.8rem; padding-top:.7rem; border-top:2px dashed var(--line)}
+.dqa:empty{display:none}
+.dq{font-weight:700; margin:0 0 .4rem}
+.dopts .opt{font-size:1.05rem; font-weight:700; min-height:48px; padding:.4rem 1rem}
+.dopts .opt.bad{border-color:var(--bad); background:var(--bad-bg); color:var(--bad); text-decoration:line-through}
+.dopts.wait .opt:not(.bad){opacity:.45; cursor:wait}
+.dread{position:relative; overflow:hidden}
+.dread:disabled{opacity:1; background:var(--soft); color:var(--muted); border-color:var(--line); box-shadow:none; cursor:wait}
+.dread:disabled::before{content:""; position:absolute; inset:0 auto 0 0; width:0; background:var(--ok-bg); animation:fillw var(--t) linear forwards; z-index:-1}
+.dread{z-index:0}
+@keyframes fillw{to{width:100%}}
+.dfin{display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; border-color:var(--ok); background:var(--ok-bg)}
+.dfin > div{flex:1; min-width:13rem}
+.dfin ul{margin:.2rem 0 0; padding-left:1.2rem}
+.dseen{display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; margin-bottom:1rem; border-color:var(--ok); background:var(--ok-bg)}
+.dseen > div{flex:1; min-width:10rem}
+.btn:disabled{opacity:.5; cursor:not-allowed}
+/* ---------- Ruhe: weniger Knöpfe ---------- */
+body:not(.tts-items) .tts.mini{display:none !important}
+body:not(.tts-items) .has-tts{padding-right:.7rem !important}
+body:not(.tts-items) .item.has-tts::after{right:.6rem !important}
+.task .time{display:none}
+html.board .task .time{display:inline-flex}
+.res.almost{color:#9a6a00}
+.item.given{border-color:var(--accent); background:var(--accent-bg)}
+.item.given::after{content:"🧩"; color:var(--accent)}
+.testbar.probe{background:#fff7dc}
+.testcard .row{display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.6rem}
+/* ---------- Motivation & Übersicht ---------- */
+.rewcard{flex-wrap:nowrap}
+.dgoal{display:flex; align-items:center; gap:.25rem; margin-left:.4rem; flex:none !important; min-width:0}
+.dgoal > span{display:flex; flex-direction:column; align-items:center; font-weight:700; font-size:.9rem; line-height:1.1}
+.dgoal small{font-size:.7rem; color:var(--muted); font-weight:700}
+.nextbtn{display:flex; align-items:center; gap:1rem; margin:0 0 1rem; text-decoration:none; color:var(--ink); border:3px solid var(--ok); background:linear-gradient(90deg,var(--ok-bg),var(--card)); box-shadow:0 4px 0 #bfe0cb; flex-wrap:wrap}
+.nextbtn:hover{transform:translateY(-1px)}
+.nicon{width:3.4rem; height:3.4rem; border-radius:50%; background:var(--ok); color:#fff; display:grid; place-items:center; font-size:1.6rem; flex:none}
+.nbody{display:flex; flex-direction:column; flex:1; min-width:12rem}
+.nbody b{font-size:1.2rem}
+.nbody .lp{margin:0}
+.nextbtn .btn{margin-left:auto; font-size:1.1rem}
+.mission{display:flex; align-items:center; gap:.8rem; margin:-.3rem 0 1rem; text-decoration:none; color:var(--ink); border-color:#d9a514; background:#fffbea}
+.mission > span:last-child{display:flex; flex-direction:column}
+.mission .lp{margin:0}
+.mission.big{align-items:flex-start; margin-top:1rem}
+.mission.big h1{margin:.2rem 0}
+.recap{margin:0 0 1rem; border-color:var(--ok); background:var(--ok-bg); font-size:.95rem}
+.quick{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.7rem; margin-top:1rem}
+.qtile{display:flex; align-items:center; gap:.7rem; text-decoration:none; color:var(--ink); padding:.7rem 1rem}
+.qtile > span:last-child{display:flex; flex-direction:column}
+.qtile .lp{margin:0}
+.qtile.done{border-color:var(--ok); background:var(--ok-bg)}
+.qtile .ticon{font-size:1.7rem}
+.sticker{display:inline-grid; place-items:center; transform:rotate(-8deg); filter:drop-shadow(0 2px 0 rgba(0,0,0,.15)); font-size:1.25em}
+.sticker.off{filter:grayscale(1); opacity:.3; transform:none}
+.stickers{display:flex; flex-wrap:wrap; gap:.35rem; font-size:1.3rem; margin:.2rem 0}
+.st.st-fertig .node{background:#fff8e1; border-color:#e3a400; color:inherit}
+.trail.map::before{background:repeating-linear-gradient(to bottom,var(--line) 0 10px,transparent 10px 18px); width:5px}
+@media (min-width:700px){
+  .trail.map .st:nth-child(4n+2), .trail.map .st:nth-child(4n+4){margin-left:2.2rem}
+  .trail.map .st:nth-child(4n+3){margin-left:4.4rem}
+  .trail.map .st .sbox{max-width:34rem}
+}
+.dgoalbig{display:flex; align-items:center; gap:1rem; margin-top:.9rem; border-color:#e3a400; background:#fffbea}
+.dgoalbig .lp{margin:0}
+.avas{display:grid; grid-template-columns:repeat(auto-fill,minmax(4.2rem,1fr)); gap:.5rem}
+.ava{display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:4.4rem; border:2px solid var(--line); border-radius:14px; background:var(--card); font-size:2rem; line-height:1.1}
+.ava small{font-size:.7rem; font-weight:700; color:var(--muted)}
+.ava.on{border-color:var(--ok); background:var(--ok-bg); box-shadow:0 0 0 3px var(--ok-bg)}
+.ava:disabled{opacity:.55; cursor:default; font-size:1.4rem}
+.tdot.half{background:#fff1c7; border-color:#e3a400; color:#9a6a00}
+span.tdot{display:inline-grid; place-items:center}
+.fitq{animation:tin .3s}
+.fitq .row{display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-top:.7rem}
+.kziel{margin:.6rem 0; display:flex; flex-direction:column; gap:.3rem; font-size:1.1rem}
+.kziel .bar{height:14px}
+.kziel .bar i{background:#e3a400}
+.urlbox{width:100%; font-size:.8rem; padding:.4rem; border:2px solid var(--line); border-radius:8px}
+/* Urkunde */
+.cert{display:flex; justify-content:center}
+.cframe{width:min(100%,720px); aspect-ratio:1/1.35; background:#fffdf5; border:10px double #c9a227; border-radius:6px; padding:2.4rem 2rem; text-align:center; display:flex; flex-direction:column; align-items:center; gap:.4rem}
+.cicon{font-size:3.5rem}
+.ctitle{font-size:2.8rem; font-weight:700; letter-spacing:.12em; color:#8a6d10; text-transform:uppercase}
+.clead{margin:.2rem 0; color:var(--muted)}
+.cname{font-size:2.2rem; font-weight:700; border-bottom:2px solid #c9a227; padding:0 1.5rem .2rem; min-width:60%}
+.cpath{font-size:1.6rem; font-weight:700; color:var(--accent)}
+.cstations{display:flex; flex-wrap:wrap; justify-content:center; gap:.3rem .9rem; font-size:.9rem; color:var(--muted); margin:.8rem 0}
+.cfoot{margin-top:auto; width:100%; display:flex; justify-content:space-between; font-size:.95rem; border-top:1px solid #e8dcae; padding-top:.6rem}
+@media print{ body.certp .top, body.certp .noprint, body.certp .toasts{display:none !important} body.certp main{padding:0; max-width:none} body.certp .cframe{width:100%; border-width:8px} }
+/* Einführung */
+.intro{position:fixed; inset:0; z-index:95; background:rgba(37,48,58,.55); display:grid; place-items:center; padding:1rem}
+.ibox{background:var(--card); border-radius:22px; padding:1.6rem 1.5rem 1.2rem; width:min(100%,30rem); text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.3); animation:tin .3s}
+.iicon{font-size:3.6rem; line-height:1.1}
+.ibox h2{margin:.4rem 0 .5rem; font-size:1.5rem}
+.itxt{color:var(--ink); min-height:5.5rem}
+.itxt .kpick{justify-content:center}
+.idots{display:flex; justify-content:center; gap:.4rem; margin:1rem 0}
+.idots span{width:.6rem; height:.6rem; border-radius:50%; background:var(--line)}
+.idots span.on{background:var(--accent); width:1.4rem; border-radius:6px}
+.ibox .row{display:flex; justify-content:space-between; gap:.5rem}
+@media (max-width:600px){ .rewcard .dgoal{margin-left:auto} .nextbtn .btn{width:100%} .nicon{width:2.8rem; height:2.8rem; font-size:1.3rem} }
+.rewcard > span:nth-child(2){display:flex; flex-direction:column; flex:1; min-width:0}
+@media (max-width:600px){ .stp .sl{white-space:nowrap; font-size:.56rem; letter-spacing:-.02em} }
+/* ---------- kleinschrittig: Einheiten, Merkzettel, Beispiel ---------- */
+.dhide{display:none !important}
+.dnew{animation:tin .35s ease-out}
+tr.dnew td{background:#fffbea}
+.dseg{display:inline}
+.ubwrap{display:grid; gap:1rem}
+@media (min-width:1100px){
+  .ubwrap{grid-template-columns:minmax(0,1fr) 20rem; align-items:start}
+  .merkz{position:sticky; top:4.6rem; max-height:calc(100vh - 6rem); overflow:auto}
+  .merkz{grid-column:2; grid-row:1}
+}
+@media (max-width:1099px){ .merkz{order:-1} .ubwrap{display:flex; flex-direction:column} }
+.merkz details{border:2px solid #d9a514; background:#fffbea; border-radius:var(--r); padding:.2rem .9rem .6rem}
+.merkz summary{cursor:pointer; font-weight:700; min-height:44px; display:flex; align-items:center; gap:.4rem; list-style:none}
+.merkz summary::-webkit-details-marker{display:none}
+.merkz summary::after{content:"▾"; margin-left:auto; color:var(--muted)}
+.merkz details[open] summary::after{content:"▴"}
+.merkz .learn{font-size:.92em}
+.merkz .learn .merk{margin:.4rem 0}
+.merkz .learn table{font-size:.92em; width:100%}
+.merkz .learn ol{padding-left:1.2rem; margin:.3rem 0}
+.exbox{border:2px dashed var(--ok); background:var(--ok-bg); border-radius:var(--r); padding:.6rem .8rem; margin:.4rem 0 .9rem}
+.exlab{font-weight:700; color:var(--ok); margin-bottom:.4rem}
+.exbox .exitem{pointer-events:none}
+.exbox .why{margin-top:.4rem}
+.merkz .learn td, .merkz .learn th{overflow-wrap:normal; word-break:normal; hyphens:manual}
+.merkz .learn .gl{white-space:normal}
+@media (max-width:1099px){ .merkz .learn{max-height:42vh; overflow:auto; padding-right:.3rem} }
+
 .hint{color:var(--muted);font-size:.9em}
 
 </style>
@@ -496,6 +808,7 @@ mark.dmiss{background:var(--ok-bg); color:#1d6b42; font-weight:700; border-radiu
 <header class="top">
   <a class="brand" href="#/"><span class="logo">Aa</span><span class="t2">Grammatik-Werkstatt 1–10</span></a>
   <div class="teams" id="teams" hidden><span class="team ta">A <button type="button" class="tb" data-tp="0,-1" aria-label="Team A minus">−</button><b data-tv="0">0</b><button type="button" class="tb" data-tp="0,1" aria-label="Team A plus">+</button></span><span class="team tb2">B <button type="button" class="tb" data-tp="1,-1" aria-label="Team B minus">−</button><b data-tv="1">0</b><button type="button" class="tb" data-tp="1,1" aria-label="Team B plus">+</button></span><button type="button" class="tb" id="treset" title="Punkte zurücksetzen">↺</button></div>
+  <a class="btn small hide-in-test starbtn" id="starBtn" href="#/erfolge" aria-label="Meine Erfolge">⭐</a>
   <button type="button" class="btn small hide-in-test" id="profBtn">👤 <span class="bl">Profil</span></button>
   <button type="button" class="btn small hide-in-test" id="fkBtn">🗂 <span class="bl">Fehler</span></button>
   <button type="button" class="btn small hide-in-test" id="boardBtn" aria-pressed="false" title="Tafelmodus">📺 <span class="bl">Tafel</span></button>
@@ -5631,6 +5944,22 @@ tasks:[
 );
 
 /* =========================================================
+   GRAMMATIK-WERKSTATT – Lernpfade und Suchhilfen
+   ========================================================= */
+const PFADE_GK = [
+ {id: 'nomen', icon: '🏷️', t: 'Nomen und ihre Begleiter', d: 'Artikel, Einzahl und Mehrzahl, die vier Fälle', ids: ['k1-nomen', 'k2-plural', 'k4-faelle', 'k5-substantiv']},
+ {id: 'verben', icon: '⏳', t: 'Verben und Zeitformen', d: 'Grundform, Personalform, alle Zeitformen, Passiv, Konjunktiv', ids: ['k2-verb', 'k3-praet', 'k4-perfekt', 'k5-verb', 'k5-tempora', 'k6-verb', 'k6-passiv', 'k8-zeitverhaeltnisse', 'k8-modalverben', 'k8-konjunktiv']},
+ {id: 'wortarten', icon: '🧩', t: 'Adjektive, Pronomen und kleine Wörter', d: 'Steigern, Stellvertreter, Präpositionen, Konjunktionen, Adverbien', ids: ['k2-adj', 'k3-steigern', 'k3-pronomen', 'k5-adjektiv', 'k5-pronomen', 'k6-kleinewoerter', 'k7-pronomen', 'k7-wortarten', 'k9-wortarten']},
+ {id: 'satzglieder', icon: '🧱', t: 'Satzglieder', d: 'Subjekt, Prädikat, Objekte, Adverbiale, Attribute', ids: ['k3-satzglieder', 'k4-ergaenzungen', 'k5-satzglieder', 'k6-adverbiale', 'k6-attribute', 'k7-satzglieder']},
+ {id: 'saetze', icon: '🔗', t: 'Sätze und Komma', d: 'Satzarten, Haupt- und Nebensatz, Kommaregeln', ids: ['k1-satz', 'k2-satzarten', 'k5-satzgefuege', 'k6-komma', 'k7-komma', 'k8-komma', 'k8-nebensaetze', 'k9-satz']},
+ {id: 'rede', icon: '💬', t: 'Wörtliche Rede', d: 'Anführungszeichen, Begleitsatz vorn, hinten, eingeschoben', ids: ['k3-rede', 'k5-rede', 'k6-rede']},
+ {id: 'woerter', icon: '🌱', t: 'Wörter bilden und verstehen', d: 'Laute, Wortfamilie, Wortbausteine, Wortbedeutung, Sprachvarietäten', ids: ['k1-laute', 'k2-wortfamilie', 'k3-wortbausteine', 'k5-wortschatz', 'k8-wortbedeutung', 'k9-varietaeten']},
+ {id: 'schreibung', icon: '✍️', t: 'Groß, klein, getrennt, zusammen', d: 'Substantivierung, Eigennamen, Getrennt- und Zusammenschreibung', ids: ['k6-substantivierung', 'k7-schreibung', 'k8-schreibung']},
+ {id: 'pruefung', icon: '🎓', t: 'Prüfungstraining', d: 'Abschlussprüfung Teil 1: Sprache im Text', ids: ['k9-pruefung-hs', 'k10-wortarten', 'k10-saetze', 'k10-zeichen', 'k10-stil', 'k10-pruefung', 'k10-pruefung2', 'k10-pruefung3']}
+];
+const SUCHHILFE_GK = ['Was ist ein Subjekt?', 'Komma vor „weil“', 'das oder dass', 'Wie bildet man das Perfekt?', 'Konjunktiv', 'Passiv', 'Akkusativ'];
+
+/* =========================================================
    APP
    ========================================================= */
 (() => {
@@ -5663,7 +5992,7 @@ const raw = {
   del(k) { try { localStorage.removeItem(APP.store + k); } catch (e) {} }
 };
 /* Profile: mehrere Kinder an einem Gerät. Profil '' = Standard (alte Speicherschlüssel). */
-const PKEYS = ['prog', 'games', 'fk', 'name', 'lastexp'];
+const PKEYS = ['prog', 'games', 'fk', 'name', 'lastexp', 'klasse', 'days', 'last', 'dayst', 'goals', 'fit', 'ava', 'mission', 'mdone'];
 let PID = raw.get('profil', '');
 let PROFILES = raw.get('profiles', [{id: ''}]);
 if (!PROFILES.some(p => p.id === PID)) PID = '';
@@ -6168,7 +6497,7 @@ function taskCard(l, task, ti, opt) {
   const head = h('div', 'thead');
   head.append(h('span', 'lvl l' + task.l, LV[task.l]));
   head.append(h('h3', '', esc(task.t) + (done ? ' <span class="pill ok">✓ geschafft</span>' : '')));
-  const time = h('span', 'time'); time.append(h('span', 'pill', '⏱ ca. ' + task.min + ' Min.')); time.append(makeTimer(task.min)); head.append(time);
+  const time = h('span', 'time'); time.append(makeTimer(task.min)); head.append(time);
   card.append(head);
   const instr = h('p', 'instr', rich(task.i + (task.firstFixed && !/blau/.test(task.i) ? ' Der blau markierte Baustein steht am Anfang.' : '')));
   instr.prepend(ttsBtn(() => readable(instr), 'inl')); card.append(instr);
@@ -6180,17 +6509,32 @@ function taskCard(l, task, ti, opt) {
   const bCheck = h('button', 'btn primary', '✓ Prüfen'); const bSol = h('button', 'btn', 'Lösung zeigen'); const bNew = h('button', 'btn', '↻ Neue Aufgaben');
   [bCheck, bSol, bNew].forEach(b => b.type = 'button');
   const res = h('span', 'res'); foot.append(bCheck, bSol, bNew, res); card.append(foot);
-  let objs = [];
-  const fill = () => { items.innerHTML = ''; res.textContent = ''; res.className = 'res'; objs = drawItems(task, task.n).map(it => MAKE[task.type](it, task, {})); objs.forEach(o => { addItemTts(o); const tch = () => { o.touched = 1; }; o.el.addEventListener('click', tch); o.el.addEventListener('input', tch); items.append(o.el); }); };
+  const nItems = task.l === 1 ? Math.min(task.n, 4) : task.l === 2 ? Math.min(task.n, 5) : task.n;
+  const bHint = h('button', 'btn small ghost', '🧩 Eine Lösung zeigen'); bHint.type = 'button'; bHint.hidden = true; foot.insertBefore(bHint, res);
+  let objs = [], revealed = false, tries = 0, lastCheck = 0, lastBad = false; bSol.disabled = true; bSol.title = 'Erst selbst probieren und prüfen';
+  const fill = () => { items.innerHTML = ''; res.textContent = ''; res.className = 'res'; revealed = false; tries = 0; bSol.disabled = true; bHint.hidden = true; const oldTip = card.querySelector('.tipbox.auto'); if (oldTip) oldTip.remove(); let drawn = drawItems(task, nItems + (opt && opt.example ? 1 : 0)); const oldEx = card.querySelector('.exbox'); if (oldEx) oldEx.remove();
+    if (opt && opt.example && drawn.length >= 2) { const exIt = drawn.shift(); const eo = MAKE[task.type](exIt, task, {}); eo.reveal(); eo.el.dataset.lock = 1; eo.el.classList.add('exitem');
+      const hs = explain(task, l, eo); const ex = h('div', 'exbox'); ex.append(h('div', 'exlab', '👀 So geht’s – ein Beispiel:'), eo.el); if (hs.length) ex.append(h('div', 'why', '💡 ' + hs[0])); items.before(ex); }
+    else if (opt && opt.example) drawn = drawn.slice(0, nItems);
+    objs = drawn.map(it => MAKE[task.type](it, task, {})); objs.forEach(o => { addItemTts(o); const tch = () => { o.touched = 1; }; o.el.addEventListener('click', tch); o.el.addEventListener('input', tch); items.append(o.el); }); };
   bCheck.onclick = () => {
+    const now = Date.now(); const rapid = lastBad && now - lastCheck < 2500; lastCheck = now;
     let n = 0;
-    objs.forEach(o => { const ok = o.check(); if (ok) { n++; clearWhy(o); } else { showWhy(o, o.srcTask || task, l); if (!o.logged && o.touched) { o.logged = 1; fkFromObj(l.id, task, o); } } });
-    res.textContent = n === objs.length ? `Super – alle ${n} richtig!` : `${n} von ${objs.length} richtig. Lies die 💡-Erklärung und verbessere die rot markierten.`;
-    res.className = 'res ' + (n === objs.length ? 'ok' : 'bad');
-    if (n === objs.length) { prog(l.id).done[task.t] = 1; saveProg(); card.classList.add('solved'); }
-    if (opt && opt.onCheck) opt.onCheck(n, objs.length);
+    objs.forEach(o => { const ok = o.check(); if (ok) { n++; clearWhy(o); o.el.dataset.lock = 1; } else { showWhy(o, o.srcTask || task, l); if (!o.logged && o.touched) { o.logged = 1; fkFromObj(l.id, task, o); } } });
+    tries++; bSol.disabled = false;
+    const all = n === objs.length;
+    const wrong = objs.length - n; lastBad = !all;
+    res.textContent = all ? (revealed ? 'Mit Lösung zählt es nicht – probier ↻ Neue Aufgaben.' : (tries === 1 ? 'Super – alles richtig! 🎉' : 'Geschafft – alles richtig! 💪')) :
+      n / objs.length >= 0.7 ? `Fast! Nur noch ${wrong === 1 ? 'eine' : wrong} – die grünen bleiben stehen.` : `${n} von ${objs.length} richtig. Die grünen bleiben stehen – lies die 💡 bei den roten.`;
+    res.className = 'res ' + (all && !revealed ? 'ok' : n / objs.length >= 0.7 ? 'almost' : 'bad');
+    if (all && !revealed) { prog(l.id).done[task.t] = 1; saveProg(); card.classList.add('solved'); rewardTick('Übung geschafft'); bHint.hidden = true; }
+    if (!all && tries >= 2 && task.tip && !card.querySelector('.tipbox.auto')) { const tb = h('div', 'tipbox auto', '💡 ' + rich(task.tip)); items.before(tb); }
+    if (!all && tries >= 2) bHint.hidden = false;
+    if (!all && rapid) { bCheck.disabled = true; res.textContent = 'Langsam 🙂 Lies erst die 💡-Hinweise.'; setTimeout(() => { bCheck.disabled = false; lastBad = false; }, 3000); }
+    if (opt && opt.onCheck) opt.onCheck(n, objs.length, all && !revealed);
   };
-  bSol.onclick = () => objs.forEach(o => { if (!o.check()) showWhy(o, o.srcTask || task, l); o.reveal(); });
+  bHint.onclick = () => { const o = objs.find(x => !x.el.dataset.lock && !x.check()); if (!o) return; o.reveal(); o.el.dataset.lock = 1; o.el.classList.add('given'); if (!objs.some(x => !x.el.dataset.lock)) bHint.hidden = true; };
+  bSol.onclick = () => { if (!tries) return; revealed = true; objs.forEach(o => { if (!o.check()) showWhy(o, o.srcTask || task, l); o.reveal(); }); };
   bNew.onclick = fill;
   fill();
   return card;
@@ -6385,7 +6729,7 @@ function renderGames(l) {
 }
 function startScreen(rules, go) { gbody.innerHTML = `<div class="gstart"><p>${rules}</p><button type="button" class="btn primary big" id="ggo">▶ Los geht's</button></div>`; $('#ggo').onclick = go; }
 function endScreen(html, again, l) {
-  gStop(); gbody.innerHTML = `<div class="gend">${html}<div class="endcta" style="justify-content:center"><button type="button" class="btn" id="gback">Zurück zur Lektion</button><button type="button" class="btn primary" id="gagain">↻ Nochmal spielen</button></div></div>`;
+  gStop(); setTimeout(() => rewardTick('neuer Rekord'), 300); gbody.innerHTML = `<div class="gend">${html}<div class="endcta" style="justify-content:center"><button type="button" class="btn" id="gback">Zurück zur Lektion</button><button type="button" class="btn primary" id="gagain">↻ Nochmal spielen</button></div></div>`;
   $('#gagain').onclick = again; $('#gback').onclick = () => { gClose(); if (l) renderGames(l); };
 }
 // 0) Hördiktat
@@ -6517,22 +6861,6 @@ const main = $('#main');
 function setCrumbs(parts) { return '<nav class="crumbs">' + parts.map(p => p[1] ? `<a href="${p[1]}">${esc(p[0])}</a>` : `<span>${esc(p[0])}</span>`).join(' › ') + '</nav>'; }
 function gradeStats(g) { const ls = byGrade(g); let tot = 0, dn = 0; ls.forEach(l => { tot += l.tasks.length; dn += l.tasks.filter(t => prog(l.id).done[t.t]).length; }); return {tot, dn, n: ls.length}; }
 
-function viewHome() {
-  document.title = APP.name + ' Klasse 1–10';
-  const tile = g => { const s = gradeStats(g); return `<a class="grade" style="--c:${GRADE_COL[g]}" href="#/k/${g}"><span class="n">${g}</span><span class="lbl">Klasse ${g}</span><span class="sub">${s.n} Lektionen · ${s.tot} Übungen</span><span class="bar"><i style="width:${s.tot ? Math.round(100 * s.dn / s.tot) : 0}%"></i></span></a>`; };
-  main.innerHTML = `<div class="hero"><h1>${esc(APP.name)}</h1><p>${APP.hero}</p></div>${homeHints()}
-  ${APP.overview ? `<a class="tool otile" href="#/ueberblick"><span class="gicon">${APP.overview.icon}</span><b>${esc(APP.overview.title)}</b><span>${APP.overview.tile}</span></a>` : ''}
-  <div class="phase"><h2>Grundschule</h2><div class="grades">${[1,2,3,4].filter(g => byGrade(g).length).map(tile).join('')}</div></div>
-  <div class="phase"><h2>Oberschule</h2><div class="grades">${[5,6,7,8,9,10].map(tile).join('')}</div></div>
-  <div class="phase"><h2>Mein Bereich</h2><div class="tools3">
-   <a class="tool" href="#/fehler"><span class="gicon">🗂</span><b>Meine Fehler</b><span>${FK.length ? FK.length + ' Karten zum Wiederholen' : 'Falsche Aufgaben sammeln und gezielt üben'}</span></a>
-   <a class="tool" href="#/profil"><span class="gicon">👤</span><b>Wer lernt?</b><span>${PROFILES.length > 1 ? PROFILES.length + ' Profile auf diesem Gerät – jetzt: ' + esc(profName(PID)) : 'Profile für mehrere Kinder an einem Gerät, Lernstand sichern'}</span></a>
-   <a class="tool" href="#/pass"><span class="gicon">🎓</span><b>Mein Lernpass</b><span>Alle Ergebnisse auf einen Blick – zum Ausdrucken oder als QR-Code</span></a>
-   <a class="tool" href="#/lehrer"><span class="gicon">👩‍🏫</span><b>Für Lehrkräfte</b><span>Arbeitsblätter mit Erwartungshorizont (Druck/PDF/Word), Ergebnis-Codes prüfen</span></a></div></div>
-  <div class="note"><b>So funktioniert's:</b> Jede Lektion beginnt mit „Das müsste ich schon können“. Gelb markierte Fachbegriffe kannst du antippen – dann öffnet sich das Glossar. Jede Lektion hat <b>15 Übungen</b> (je 5 auf ★, ★★ und ★★★), <b>Lernspiele</b> und einen Abschlusstest. Auf jeder Klassenseite gibt es ein <b>Klassen-Quiz</b>. Unter <b>Aa Ansicht</b> stellst du eine gut lesbare Schrift ein, schaltest das <b>Vorlesen</b> 🔊 und das <b>Silbenfärben</b> an und wählst für Klasse 7–9 Realschule oder Hauptschule. Falsch gelöste Aufgaben landen in deiner <b>Fehlerkartei</b>, bei Fehlern erklärt dir ein 💡-Hinweis die Regel.<br><br><b>Lehrplanbezug:</b> ${APP.lpNote || `Klasse 1–4 nach dem Lehrplan Grundschule Deutsch Sachsen (Lernbereich „Sprache und Sprachgebrauch untersuchen“; Klasse 1/2 ist dort zusammengefasst, die Aufteilung auf Klasse 1 und 2 ist ein Vorschlag). Klasse 5–10 nach dem Lehrplan Oberschule Deutsch Sachsen 2019 (Lernbereich 2 „Schritt für Schritt: Wort – Satz – Text“, Klasse 7–9 Realschulbildungsgang, umschaltbar auf den Hauptschulbildungsgang; Klasse 10 Wiederholung und Prüfungstraining zum Realschulabschluss).`} Dein Fortschritt wird nur auf diesem Gerät gespeichert.</div>
-  <div class="phase"><h2>Weitere Werkstätten</h2><div class="tools3">${WERKSTAETTEN.filter(w => w.id !== APP.id).map(w => `<a class="tool" href="${w.file}"><span class="gicon">${w.icon}</span><b>${w.name}</b><span>${w.txt}</span></a>`).join('')}</div><p class="lp">Die Werkstätten funktionieren, wenn alle Dateien im selben Ordner liegen (z. B. bei GitHub Pages). Jede Werkstatt speichert ihren Fortschritt getrennt.</p></div>`;
-}
-
 function viewGrade(g) {
   g = +g; const ls = byGrade(g); if (!ls.length) return viewHome();
   document.title = `Klasse ${g} – ${APP.name}`;
@@ -6562,12 +6890,13 @@ function preList(l) {
   return `<section class="pre section"><h2>🧭 Das müsste ich schon können</h2><ul>${rows.join('')}</ul></section>`;
 }
 
-function viewLesson(id) {
+function viewLessonAll(id) {
   const l = LES[id]; if (!l) return viewHome();
   document.title = `${lessonNo(l)} ${l.t} – ${APP.name}`;
   const tp = testPlan(l); const g = l.kl; const ls = byGrade(g); const i = ls.indexOf(l);
   const prev = ls[i - 1], next = ls[i + 1];
-  main.innerHTML = setCrumbs([['Übersicht','#/'],['Klasse ' + g, '#/k/' + g],['Lektion ' + lessonNo(l)]]) +
+  store.set('last', {id, step: 'alle'});
+  main.innerHTML = setCrumbs([['Übersicht','#/'],['Klasse ' + g, '#/k/' + g],['Lektion ' + lessonNo(l), '#/l/' + l.id],['Alles auf einer Seite']]) +
   `<h1>${esc(l.t)}</h1><div class="lp">Lehrplanbezug: ${esc(l.lp)}</div>${SET.bg === 'HS' && l.kl >= 7 ? `<div class="card note hsnote"><b>Hauptschulbildungsgang:</b> ${l.kl === 10 ? 'Klasse 10 gehört nur zum Realschulbildungsgang.' : HSMAP[l.id] ? esc({ja: 'Lehrplaninhalt. ', diff: 'nur zur Differenzierung bzw. teilweise. ', nein: 'kein verpflichtender Inhalt (nur Realschule). '}[HSMAP[l.id][0]] + HSMAP[l.id][1]) : ''}</div>` : ''}<nav class="jump"><a href="javascript:void 0" data-jump="sec-ueb">✏️ 15 Übungen</a><a href="javascript:void 0" data-jump="games">🎮 Lernspiele</a><a href="javascript:void 0" data-jump="sec-test">🏁 Test</a></nav>` + preList(l) +
   `<section class="section"><h2>🎯 Das lernst du hier</h2><ul class="goals">${l.goals.map(x => '<li>' + esc(x) + '</li>').join('')}</ul></section>
   <section class="section"><h2 id="merkh">📌 Merkwissen</h2><div class="card learn">${rich(l.learn)}</div></section>
@@ -6611,14 +6940,14 @@ function qrSvg(text, cell) {
   catch (e) { return '<p class="lp">QR-Code zu lang – bitte den Code abschreiben.</p>'; }
 }
 
-function viewTest(id) {
+function viewTest(id, probe) {
   const l = LES[id]; if (!l) return viewHome();
   document.body.classList.add('testing'); closeGloss();
-  document.title = `Test: ${l.t}`;
+  document.title = (probe ? 'Probetest: ' : 'Test: ') + l.t;
   const tp = testPlan(l);
   main.innerHTML = setCrumbs([['Übersicht','#/'],['Klasse ' + l.kl, '#/k/' + l.kl],['Lektion ' + lessonNo(l), '#/l/' + l.id],['Abschlusstest']]) +
-    `<div class="testbar"><b>Abschlusstest · ${esc(l.t)}</b><span class="clock" id="clock">${fmt(tp.min * 60)}</span><a class="btn small" href="#/l/${l.id}">Abbrechen</a></div>
-    <div class="testintro">Alle Hilfsmittel sind ausgeblendet. Arbeite in Ruhe. Die Zeit (${tp.min} Min.) ist ein Richtwert – du kannst auch danach abgeben.${TTS_OK ? ' Die Vorlese-Taste 🔊 darfst du benutzen.' : ''}</div>
+    `<div class="testbar${probe ? ' probe' : ''}"><b>${probe ? '🧪 Probetest (zählt nicht)' : 'Abschlusstest'} · ${esc(l.t)}</b><span class="clock" id="clock">${fmt(tp.min * 60)}</span><a class="btn small" href="#/l/${l.id}">Abbrechen</a></div>
+    <div class="testintro">Ohne Hilfen. Die Zeit ist nur ein Richtwert.${TTS_OK ? ' 🔊 Vorlesen ist erlaubt.' : ''}</div>
     ${l.testText ? `<div class="card testtext">${l.testText}</div>` : ''}
     <div id="tres"></div><div id="tbody"></div><div class="section endcta"><button type="button" class="btn primary" id="tsubmit">Abgeben</button></div>`;
   const body = $('#tbody'); const all = [];
@@ -6635,11 +6964,11 @@ function viewTest(id) {
     let ok = 0; const weak = new Set();
     all.forEach(o => { const r = o.check(); if (r) ok++; else { o.reveal(); showWhy(o, o.srcTask || o.task, l); fkFromObj(l.id, o.task, o); weak.add(o.task.t + ' (' + LV[o.task.l] + ')'); } o.el.dataset.lock = 1; });
     const pct = Math.round(100 * ok / all.length);
-    const p = prog(l.id); p.test = Math.max(p.test || 0, pct); (p.hist = p.hist || []).push([stampNow(), ok, all.length]); p.hist = p.hist.slice(-10); saveProg();
+    if (!probe) { const p = prog(l.id); p.test = Math.max(p.test || 0, pct); (p.hist = p.hist || []).push([stampNow(), ok, all.length]); p.hist = p.hist.slice(-10); saveProg(); rewardTick('für den Test'); }
     const msg = pct >= 90 ? 'Hervorragend! Das sitzt.' : pct >= 70 ? 'Gut gemacht! Schau dir die Fehler noch einmal an.' : pct >= 50 ? 'Ein guter Anfang. Übe die markierten Bereiche noch einmal.' : 'Lies das Merkwissen noch einmal und übe zuerst die ★-Aufgaben.';
     const nm = store.get('name', '');
     $('#tres').innerHTML = `<div class="result"><div class="score">${ok} / ${all.length} · ${pct} %</div><p><b>${msg}</b></p>${weak.size ? `<p>Übe noch einmal:</p><ul>${[...weak].map(w => '<li>' + esc(w) + '</li>').join('')}</ul><p class="lp">Deine falschen Aufgaben liegen jetzt in deiner <a href="#/fehler">🗂 Fehlerkartei</a>.</p>` : ''}
-      <div class="codebox"><h3>📤 Ergebnis für die Lehrkraft</h3><p class="lp">Gib deinen Namen ein und erzeuge einen Ergebnis-Code. Zeig ihn deiner Lehrkraft oder lass den QR-Code scannen.</p>
+      ${probe ? `<p class="lp">Das war nur ein Probetest. Wenn du dich sicher fühlst: <a class="btn small primary" href="#/t/${l.id}">Echten Test starten</a></p><div class="codebox" hidden>` : '<div class="codebox">'}<h3>📤 Ergebnis-Code für deine Lehrkraft</h3>
       <div class="row"><input type="text" id="cname" placeholder="Vorname (freiwillig)" value="${esc(nm)}" autocomplete="off"><button type="button" class="btn" id="cmake">Code erzeugen</button></div><div id="cout"></div></div>
       <div class="endcta" style="justify-content:center"><a class="btn" href="#/l/${l.id}">Zur Lektion</a><button type="button" class="btn primary" id="tagain">Neuer Test</button></div></div>`;
     $('#cmake').onclick = () => {
@@ -6648,7 +6977,7 @@ function viewTest(id) {
       const txt = `${APP.name} – Ergebnis\n${name ? 'Name: ' + name + '\n' : ''}Lektion ${lessonNo(l)}: ${l.t}\n${ok} von ${all.length} richtig (${pct} %)\nCode: ${code}`;
       $('#cout').innerHTML = `<div class="codeout"><div><div class="code">${esc(code)}</div><p class="lp">${name ? 'Name: ' + esc(name) + ' · ' : ''}Lektion ${lessonNo(l)} · ${ok}/${all.length} · ${stampTxt(code.split('-')[3])}</p></div><div class="qr">${qrSvg(txt, 4)}</div></div>`;
     };
-    $('#tagain').onclick = () => viewTest(id);
+    $('#tagain').onclick = () => viewTest(id, probe);
     $('#tsubmit').hidden = true; window.scrollTo({top: 0, behavior: 'smooth'});
   };
   window.scrollTo(0, 0);
@@ -6743,6 +7072,7 @@ function viewLehrer() {
    <div class="wsform"><label style="flex-basis:100%">Adresse, unter der die Werkstatt online liegt <input type="text" id="haurl" value="${esc(haBase())}" spellcheck="false"></label></div>
    <div class="endcta"><button type="button" class="btn primary" id="hamake">Link und QR-Code erzeugen</button><button type="button" class="btn" id="haclear">Liste leeren</button></div><div id="haout"></div>
   </section>
+  ${missionCard()}${klassenzielCard()}
   <section class="section card"><h2>📊 Klassenübersicht – Ergebnis-Codes auswerten</h2>
    <p class="lp">Füge hier einen oder viele Ergebnis-Codes ein – am besten je Zeile <b>Name: Code</b> (z. B. „Max: 5.3-12-15-2612041042-K7QZB“). Du kannst auch die Texte aus gescannten QR-Codes einfach untereinander einfügen. Der Prüfcode erkennt Tipp- und einfache Änderungen, ist aber <b>nicht fälschungssicher</b> – für Noten bitte nur als Hinweis nutzen.</p>
    <textarea id="cbulk" rows="6" spellcheck="false" placeholder="Max: 5.3-12-15-2612041042-K7QZB&#10;Lea: 5.3-15-15-2612041050-ABCDE"></textarea>
@@ -6769,7 +7099,7 @@ function viewLehrer() {
     if (!ts.length) { $('#wsmsg').textContent = 'Bitte mindestens eine Übung auswählen.'; $('#wsmsg').className = 'res bad'; return null; } WS = buildSheet(WSCFG); return WS; };
   $('#wsprint').onclick = () => { if (collect()) location.hash = '#/druck'; };
   $('#wsdocx').onclick = () => { const s = collect(); if (s) { downloadDocx(s); $('#wsmsg').textContent = 'Word-Datei wird heruntergeladen.'; $('#wsmsg').className = 'res ok'; } };
-  wireHA(); wireBulk();
+  wireHA(); wireBulk(); wireMission(); wireKlassenziel();
   $('#ovgo').onclick = () => { const g = +$('#ovk').value; $('#ovmsg').textContent = 'Wird erstellt …'; $('#ovmsg').className = 'res';
     setTimeout(() => { downloadBlob(overviewDocx(g ? [g] : [1,2,3,4,5,6,7,8,9,10].filter(x => byGrade(x).length)), `Gesamtuebersicht ${APP.name} ${g ? 'Klasse ' + g : 'Klasse 1-10'}.docx`); $('#ovmsg').textContent = 'Fertig.'; $('#ovmsg').className = 'res ok'; }, 30); };
 }
@@ -7073,6 +7403,8 @@ function importData(obj) {
   const fk = store.get('fk', []); (d.fk || []).forEach(e => { if (!fk.some(x => x.k === e.k)) fk.push(e); }); store.set('fk', fk.slice(-300));
   const gb = store.get('games', {}); Object.entries(d.games || {}).forEach(([k, v]) => { if (gb[k] == null) gb[k] = v; }); store.set('games', gb);
   if (d.name && !store.get('name', '')) store.set('name', d.name);
+  if (d.klasse && !store.get('klasse', 0)) store.set('klasse', d.klasse);
+  if (d.days) store.set('days', uniq(store.get('days', []).concat(d.days)).sort().slice(-400));
 }
 function wireBackup() {
   const ex = $('#bexp'); if (!ex) return;
@@ -7102,8 +7434,13 @@ function route() {
   try { if (TTS_OK) speechSynthesis.cancel(); } catch (e) {}
   const hsh = location.hash.replace(/^#\/?/, '').split('/');
   if (hsh[0] === 'k') viewGrade(hsh[1]);
-  else if (hsh[0] === 'l') viewLesson(hsh[1]);
-  else if (hsh[0] === 't') viewTest(hsh[1]);
+  else if (hsh[0] === 'l') viewLesson(hsh[1], hsh[2]);
+  else if (hsh[0] === 'p') viewPath(hsh[1]);
+  else if (hsh[0] === 'erfolge') viewErfolge();
+  else if (hsh[0] === 't') viewTest(hsh[1], hsh[2] === 'probe');
+  else if (hsh[0] === 'fit') viewFit();
+  else if (hsh[0] === 'urkunde') viewUrkunde(hsh[1]);
+  else if (hsh[0] === 'm') viewMission(hsh.slice(1).join('/'));
   else if (hsh[0] === 'fehler') viewFehler();
   else if (hsh[0] === 'pass') viewPass();
   else if (hsh[0] === 'lehrer') viewLehrer();
@@ -7163,7 +7500,7 @@ function applySet() {
   const f = FONTS.find(x => x.id === SET.font) || FONTS[0]; const r = document.documentElement.style;
   r.setProperty('--font', f.css); r.setProperty('--fs', SIZES[SET.size][1]);
   r.setProperty('--lh', SET.lh ? '1.9' : '1.6'); r.setProperty('--ls', SET.ls ? '0.04em' : '0'); r.setProperty('--ws', SET.ls ? '0.14em' : '0');
-  document.body.classList.toggle('no-tts', !SET.tts || !TTS_OK);
+  document.body.classList.toggle('no-tts', !SET.tts || !TTS_OK); document.body.classList.toggle('tts-items', SET.tts === 2 && TTS_OK);
   document.documentElement.classList.toggle('board', !!SET.board); const bb = $('#boardBtn'); if (bb) bb.setAttribute('aria-pressed', SET.board ? 'true' : 'false'); const tm = $('#teams'); if (tm) tm.hidden = !SET.board;
   const decoKey = (SET.syl ? 's' : '') + (SET.art ? 'a' : '');
   if (decoKey !== applySet.last) { if (applySet.last) sylOff(); if (decoKey) sylOn(); else if (sylObs) { sylObs.disconnect(); sylObs = null; } applySet.last = decoKey; }
@@ -7177,7 +7514,7 @@ function renderSettings() {
   <div class="grp"><b>Schriftgröße</b><div class="seg">${SIZES.map((s, i) => `<button type="button" class="chip${SET.size === i ? ' on' : ''}" data-s="${i}">${s[0]}</button>`).join('')}</div></div>
   <div class="grp"><b>Zeilenabstand</b><div class="seg"><button type="button" class="chip${!SET.lh ? ' on' : ''}" data-lh="0">normal</button><button type="button" class="chip${SET.lh ? ' on' : ''}" data-lh="1">weit</button></div></div>
   <div class="grp"><b>Buchstaben- und Wortabstand</b><div class="seg"><button type="button" class="chip${!SET.ls ? ' on' : ''}" data-ls="0">normal</button><button type="button" class="chip${SET.ls ? ' on' : ''}" data-ls="1">weit</button></div></div>
-  <div class="grp"><b>🔊 Vorlesen</b> <span class="lp">${TTS_OK ? '(Taste 🔊 neben Aufgaben, Merkwissen und Glossar)' : '(von diesem Browser nicht unterstützt)'}</span><div class="seg"><button type="button" class="chip${SET.tts ? ' on' : ''}" data-tts="1">an</button><button type="button" class="chip${!SET.tts ? ' on' : ''}" data-tts="0">aus</button>${[[0.75, 'langsam'], [0.9, 'normal'], [1.05, 'schneller']].map(([r, n]) => `<button type="button" class="chip${SET.rate === r ? ' on' : ''}" data-rate="${r}">${n}</button>`).join('')}</div></div>
+  <div class="grp"><b>🔊 Vorlesen</b> <span class="lp">${TTS_OK ? '(Taste 🔊 neben Aufgaben, Merkwissen und Glossar)' : '(von diesem Browser nicht unterstützt)'}</span><div class="seg"><button type="button" class="chip${!SET.tts ? ' on' : ''}" data-tts="0">aus</button><button type="button" class="chip${SET.tts === 1 ? ' on' : ''}" data-tts="1">an</button><button type="button" class="chip${SET.tts === 2 ? ' on' : ''}" data-tts="2">auch an jedem Satz</button>${[[0.75, 'langsam'], [0.9, 'normal'], [1.05, 'schneller']].map(([r, n]) => `<button type="button" class="chip${SET.rate === r ? ' on' : ''}" data-rate="${r}">${n}</button>`).join('')}</div></div>
   <div class="grp"><b>Silben färben</b> <span class="lp">(blau/rot im Wechsel – besonders für Klasse 1–4)</span><div class="seg"><button type="button" class="chip${!SET.syl ? ' on' : ''}" data-syl="0">aus</button><button type="button" class="chip${SET.syl ? ' on' : ''}" data-syl="1"><span class="s1">Sil</span><span class="s2">ben</span></button></div></div>
   <div class="grp"><b>Artikel-Farben</b> <span class="lp">(<span class="aw a-m">der</span> · <span class="aw a-f">die</span> · <span class="aw a-n">das</span> – Hilfe für Deutsch als Zweitsprache; im Merkwissen werden bekannte Nomen in ihrer Farbe unterstrichen)</span><div class="seg"><button type="button" class="chip${!SET.art ? ' on' : ''}" data-art="0">aus</button><button type="button" class="chip${SET.art ? ' on' : ''}" data-art="1">an</button></div></div>
   <div class="grp"><b>Bildungsgang Klasse 7–9</b><div class="seg"><button type="button" class="chip${SET.bg !== 'HS' ? ' on' : ''}" data-bgs="RS">Realschule</button><button type="button" class="chip${SET.bg === 'HS' ? ' on' : ''}" data-bgs="HS">Hauptschule</button></div></div>`;
@@ -7210,7 +7547,702 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-hx]'
 updFkBtn();
 applySet();
 
-window.__GK = {L, LES, GLOSSAR, gFind, GEN, MAKE, drawItems, quizPool, memoryPairs, huntPool, sortSource, explain, checkCode, makeCode, buildSheet, sheetDocx, staticItem, readable, get FK() { return FK; }, get WS() { return WS; }, HY};
+/* =====================================================================
+   LERNPFADE · SUCHE · GEFÜHRTE LEKTION · BELOHNUNGEN
+   (wird von build.py an der Marke PFADE in 9_app.js eingesetzt)
+   ===================================================================== */
+const PATHS = (APP.paths || (typeof PFADE_GK !== 'undefined' ? PFADE_GK : []))
+  .map(p => Object.assign({}, p, {ids: p.ids.filter(id => LES[id])})).filter(p => p.ids.length);
+(() => { const inP = new Set(PATHS.flatMap(p => p.ids)); const rest = L.filter(l => !inP.has(l.id)).map(l => l.id);
+  if (rest.length) PATHS.push({id: 'weitere', icon: '📚', t: 'Weitere Themen', d: 'Lektionen, die zu keinem Pfad gehören', ids: rest}); })();
+PATHS.forEach(p => p.ids.sort((a, b) => LES[a].kl - LES[b].kl));
+const PATHOF = {}; PATHS.forEach(p => p.ids.forEach(id => { if (!PATHOF[id]) PATHOF[id] = p; }));
+const PATH = {}; PATHS.forEach(p => { PATH[p.id] = p; });
+const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(g => byGrade(g).length);
+let KLASSE = +store.get('klasse', 0) || 0;
+const setKlasse = g => { KLASSE = +g || 0; store.set('klasse', KLASSE); };
+
+/* ---------- Zustand einer Lektion ---------- */
+const lvTasks = (l, lv) => l.tasks.filter(t => t.l === lv);
+function lvDone(l, lv) { const p = PROG[l.id]; const ts = lvTasks(l, lv); return !!p && ts.length > 0 && ts.every(t => p.done && p.done[t.t]); }
+function lesStars(l) { return [1, 2, 3].filter(lv => lvDone(l, lv)).length; }
+function lesState(l) {
+  const p = PROG[l.id]; if (!p) return 'neu';
+  if ((p.test >= 70 && lvDone(l, 1)) || [1, 2, 3].every(lv => lvDone(l, lv))) return 'fertig';
+  return (Object.keys(p.done || {}).length || p.test != null || p.seen) ? 'begonnen' : 'neu';
+}
+const hsSkip = l => SET.bg === 'HS' && l.kl >= 7 && (l.kl === 10 || (HSMAP[l.id] && HSMAP[l.id][0] === 'nein'));
+const starTxt = n => '<span class="sstars" aria-label="' + n + ' von 3 Stufen">' + '★'.repeat(n) + '<span class="off">' + '★'.repeat(3 - n) + '</span></span>';
+
+/* ---------- Stationen eines Pfades für die gewählte Klasse ---------- */
+function pathParts(p) {
+  const all = p.ids.map(id => LES[id]);
+  if (!KLASSE) return {rep: [], now: all, later: []};
+  return {rep: all.filter(l => l.kl < KLASSE), now: all.filter(l => l.kl === KLASSE), later: all.filter(l => l.kl > KLASSE)};
+}
+function pathFocus(p) { const s = pathParts(p); return s.now.length ? s.now : s.rep; }
+function pathNext(p) {
+  const s = pathParts(p);
+  const pick = arr => arr.find(l => lesState(l) !== 'fertig' && !hsSkip(l));
+  return pick(s.now) || (s.now.length ? null : pick(s.rep.slice().reverse())) || null;
+}
+function pathProgress(p) { const f = pathFocus(p).filter(l => !hsSkip(l)); return {done: f.filter(l => lesState(l) === 'fertig').length, n: f.length}; }
+
+/* ---------- Belohnungen ---------- */
+const RANKS = [[0, '🌱', 'Neuling'], [10, '🔎', 'Entdecker'], [30, '🧭', 'Spurenleser'], [60, '🛠️', 'Werkstatt-Profi'], [100, '🏅', 'Könner'],
+  [160, '🚀', 'Überflieger'], [240, '🏆', 'Meister'], [350, '👑', 'Champion'], [500, '🌟', 'Legende']];
+const rankOf = s => { let i = 0; RANKS.forEach((r, k) => { if (s >= r[0]) i = k; }); return i; };
+const dayStr = d => { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+function streakInfo() {
+  const days = store.get('days', []).slice().sort(); const set = new Set(days);
+  const prev = d => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() - 1); return dayStr(x); };
+  let cur = 0; let d = dayStr(); if (!set.has(d)) d = prev(d);
+  while (set.has(d)) { cur++; d = prev(d); }
+  let best = 0, run = 0, last = null;
+  days.forEach(x => { run = last && prev(x) === last ? run + 1 : 1; best = Math.max(best, run); last = x; });
+  return {cur, best, n: days.length};
+}
+function rewState() {
+  let tasks = 0, levels = 0, l3 = 0, tests = 0, passed = 0, perfect = 0, testStars = 0, fertig = 0, seen = 0, clean = 0;
+  L.forEach(l => { const p = PROG[l.id]; if (!p) return;
+    tasks += l.tasks.filter(t => p.done && p.done[t.t]).length;
+    [1, 2, 3].forEach(lv => { if (lvDone(l, lv)) { levels++; if (lv === 3) l3++; } });
+    if (p.test != null) { tests++; if (p.test >= 70) passed++; if (p.test >= 100) perfect++; testStars += p.test >= 90 ? 5 : p.test >= 70 ? 3 : p.test >= 50 ? 1 : 0; }
+    if (p.seen) { seen++; if (p.disc === 0) clean++; }
+    if (lesState(l) === 'fertig') fertig++; });
+  const games = Object.keys(GBEST).length; const st = streakInfo();
+  const goalsN = store.get('goals', []).length, fitN = store.get('fit', []).length, mdN = store.get('mdone', []).length;
+  const stars = tasks + 2 * levels + testStars + games + st.n + 2 * seen + clean + 3 * goalsN + 2 * fitN + 5 * mdN;
+  const B = [
+    ['entdeckt', '🔍', 'Entdecker', 'Deine erste Lektion entdeckt', seen >= 1],
+    ['forscher', '🔬', 'Forscher', '5 Lektionen entdeckt', seen >= 5],
+    ['scharf', '🦅', 'Adlerauge', 'Eine Lektion ohne Fehler entdeckt', clean >= 1],
+    ['erste', '👣', 'Erster Schritt', 'Deine erste Übung gelöst', tasks >= 1],
+    ['fleiss25', '✏️', 'Fleißig', '25 Übungen gelöst', tasks >= 25],
+    ['fleiss100', '📚', 'Bücherwurm', '100 Übungen gelöst', tasks >= 100],
+    ['fleiss250', '🦉', 'Weise Eule', '250 Übungen gelöst', tasks >= 250],
+    ['stufe', '⭐', 'Stufe geschafft', 'Alle 5 Übungen einer Stufe gelöst', levels >= 1],
+    ['profi', '💪', 'Profi', 'Alle ★★★-Übungen einer Lektion gelöst', l3 >= 1],
+    ['test', '🏁', 'Test bestanden', 'Einen Abschlusstest mit mindestens 70 % geschafft', passed >= 1],
+    ['volltreffer', '🎯', 'Volltreffer', 'Einen Test mit 100 % geschafft', perfect >= 1],
+    ['station5', '🗺️', 'Pfadfinder', '5 Stationen ganz geschafft', fertig >= 5],
+    ['serie3', '🔥', 'Dranbleiber', '3 Tage hintereinander geübt', st.best >= 3],
+    ['serie7', '☄️', 'Wochen-Held', '7 Tage hintereinander geübt', st.best >= 7],
+    ['spiele', '🎮', 'Spielefan', '5 verschiedene Lernspiele mit Rekord', games >= 5],
+    ['ziel1', '🎯', 'Tagesziel', 'Dein erstes Tagesziel geschafft', goalsN >= 1],
+    ['ziel10', '🗓️', 'Ziel-Profi', '10 Tagesziele geschafft', goalsN >= 10],
+    ['fit5', '⚡', 'Fit wie ein Turnschuh', '5 Fit-Checks gemacht', fitN >= 5],
+    ['mission', '🚩', 'Mission erfüllt', 'Eine Mission deiner Lehrkraft geschafft', mdN >= 1]
+  ].map(b => ({id: b[0], icon: b[1], t: b[2], d: b[3], ok: !!b[4]}));
+  PATHS.forEach(p => { if (KLASSE && !pathParts(p).now.length) return; const f = pathFocus(p).filter(l => !hsSkip(l)); if (!f.length) return;
+    B.push({id: 'pfad-' + p.id, icon: p.icon, t: 'Pfad: ' + p.t, d: 'Alle Stationen ' + (KLASSE ? 'für Klasse ' + KLASSE + ' ' : '') + 'geschafft', ok: f.every(l => lesState(l) === 'fertig'), path: 1}); });
+  return {stars, tasks, levels, tests, passed, fertig, games, seen, streak: st, badges: B};
+}
+let REW = rewState();
+function updStarBtn() { const b = $('#starBtn'); if (!b) return; const r = RANKS[rankOf(REW.stars)]; const av = typeof avaOf === 'function' ? avaOf() : ''; b.innerHTML = `<span aria-hidden="true">${av || r[1]}</span> ⭐ <b>${REW.stars}</b>${REW.streak.cur >= 2 ? ` <span class="bl">🔥${REW.streak.cur}</span>` : ''}`; b.title = r[2] + ' – ' + REW.stars + ' Sterne'; }
+function toast(html, big) {
+  let box = $('#toasts'); if (!box) { box = h('div', 'toasts'); box.id = 'toasts'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.append(box); }
+  const t = h('div', 'toast' + (big ? ' big' : ''), html); box.append(t);
+  setTimeout(() => t.classList.add('out'), big ? 3800 : 2200); setTimeout(() => t.remove(), big ? 4400 : 2800);
+}
+function burst() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = h('div', 'burst'); box.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 18; i++) { const s = h('span', '', ['⭐', '✨', '🎉', '⭐'][i % 4]); s.style.setProperty('--x', (Math.random() * 2 - 1) * 46 + 'vw'); s.style.setProperty('--y', -(20 + Math.random() * 55) + 'vh'); s.style.setProperty('--d', (Math.random() * 0.3) + 's'); box.append(s); }
+  document.body.append(box); setTimeout(() => box.remove(), 1700);
+}
+function rewardTick(why) {
+  const old = REW; let now = rewState();
+  if (now.stars > old.stars) { const days = store.get('days', []); const t = dayStr(); if (!days.includes(t)) { days.push(t); store.set('days', days.slice(-400)); now = rewState(); } }
+  const m = store.get('mission', null); const md = store.get('mdone', []);
+  if (m && m.id && !md.includes(m.id) && missionDone(m)) { md.push(m.id); store.set('mdone', md); now = rewState(); toast('<span class="ticon">🚩</span><span><b>Mission erfüllt!</b><br>+5 ⭐ extra</span>', true); }
+  { const di = dayInfo(); const g = store.get('goals', []); if (now.stars - di.start >= DAYGOAL && !g.includes(di.date)) { g.push(di.date); store.set('goals', g.slice(-400)); now = rewState(); toast('<span class="ticon">🎯</span><span><b>Tagesziel geschafft!</b><br>+3 ⭐ Bonus</span>', true); var goalHit = true; } }
+  const diff = now.stars - old.stars;
+  if (diff > 0) toast(`+${diff} ⭐ ${why ? esc(why) : ''}`);
+  const oldOk = new Set(old.badges.filter(b => b.ok).map(b => b.id));
+  let party = false;
+  now.badges.filter(b => b.ok && !oldOk.has(b.id)).forEach(b => { toast(`<span class="ticon">${b.icon}</span><span><b>Neues Abzeichen!</b><br>${esc(b.t)}</span>`, true); party = true; });
+  const r0 = rankOf(old.stars), r1 = rankOf(now.stars);
+  if (r1 > r0) { toast(`<span class="ticon">${RANKS[r1][1]}</span><span><b>Neuer Rang!</b><br>Du bist jetzt ${esc(RANKS[r1][2])}.</span>`, true); party = true; }
+  const newAva = AVAS.filter(a => a[1] > 0 && old.stars < a[1] && now.stars >= a[1]);
+  newAva.forEach(a => { toast(`<span class="ticon">${a[0]}</span><span><b>Neue Figur frei!</b><br>Wähle sie unter „Meine Erfolge“.</span>`, true); party = true; });
+  if (typeof goalHit !== 'undefined' && goalHit) party = true;
+  if (party) burst();
+  REW = now; updStarBtn();
+}
+
+/* ---------- Suche ---------- */
+const STOPW = new Set(('wie was wann wo warum wieso weshalb wer wen wem welche welcher welches welchen ist sind war bin bist sein ein eine einen einem einer eines der die den dem des man ich du er sie es wir ihr mir mich dir dich kann können kannst muss müssen soll sollen schreibt schreibe schreiben macht mache machen ' +
+  'erkenne erkennt erkennen finde findet finden gibt es und oder mit von zu zum zur im in an am auf für bei vor nach aus um über bitte erklär erkläre erklären erklärung mal noch auch hilfe frage fragen geht gehen funktioniert benutze benutzt verwende verwendet richtig falsch heißt bedeutet bedeutung genau eigentlich überhaupt immer wieder brauche brauch was ist').split(' '));
+const SYN = {hauptwort: 'nomen', hauptwörter: 'nomen', namenwort: 'nomen', substantiv: 'nomen', substantive: 'nomen', nomen: 'substantiv', tunwort: 'verb', tuwort: 'verb', zeitwort: 'verb', tätigkeitswort: 'verb', tuwörter: 'verb', wiewort: 'adjektiv', eigenschaftswort: 'adjektiv', fürwort: 'pronomen',
+  vergangenheit: 'präteritum perfekt', zukunft: 'futur', gegenwart: 'präsens', mehrzahl: 'plural', einzahl: 'singular', zeitform: 'zeitformen tempus', fall: 'kasus fälle', fälle: 'kasus', satzzeichen: 'zeichensetzung komma', anführungszeichen: 'rede', redezeichen: 'rede', begleitsatz: 'rede',
+  'ß': 's-laute ss', scharfes: 's-laute', 'ss': 's-laute', großschreibung: 'groß', kleinschreibung: 'klein', grossschreibung: 'groß', zusammenschreibung: 'getrennt zusammen', getrenntschreibung: 'getrennt zusammen', aufsatz: 'erörterung erzählung', geschichte: 'erzählung', gedichte: 'gedicht', reime: 'reim',
+  zusammenfassung: 'inhaltsangabe', meinung: 'argument stellungnahme', pro: 'erörterung', kontra: 'erörterung', theater: 'drama', zeitung: 'zeitung meldung', lebenslauf: 'bewerbung', satzglied: 'satzglieder', satzteile: 'satzglieder'};
+const normQ = s => String(s).toLowerCase().replace(/<[^>]+>/g, ' ').replace(/\[\[([^\]|]+)(\|[^\]]*)?\]\]/g, '$1').replace(/[^a-zäöüß0-9\- ]+/g, ' ').replace(/\s+/g, ' ').trim();
+let SIDX = null;
+function searchIndex() {
+  if (SIDX) return SIDX;
+  SIDX = L.map(l => { const p = PATHOF[l.id];
+    const gl = (l.learn.match(/\[\[([^\]]+)\]\]/g) || []).map(m => m.slice(2, -2).split('|')[0]).join(' ');
+    return {l, f: [[normQ(l.t), 6], [normQ(l.goals.join(' ')), 3], [normQ(gl), 3], [normQ((l.sb ? l.sb.name + ' ' + l.sb.kurz : '') + ' ' + (p ? p.t : '')), 3],
+      [normQ(l.tasks.filter(t => !t.kind || t.kind === 'hand').map(t => t.t).join(' · ')), 1.5], [normQ(l.learn), 1], [normQ(l.lp), 0.5], [normQ(l.tasks.filter(t => !t.kind || t.kind === 'hand').flatMap(t => (t.items || []).slice(0, 12).map(it => typeof it === 'string' ? it : Array.isArray(it) ? it.join(' ') : '')).join(' ').replace(/[{}=]/g, ' ')), 0.7]].map(([s, w]) => [' ' + s + ' ', w])};
+  });
+  return SIDX;
+}
+function tokMatch(tok, s) {
+  if (s.includes(' ' + tok + ' ')) return 3;
+  if (tok.length >= 4 && s.includes(' ' + tok)) return 2;
+  const stem = tok.replace(/(en|er|es|e|n|s)$/, '');
+  if (stem.length >= 4 && s.includes(stem)) return 1.5;
+  if (tok.length >= 5 && s.includes(tok)) return 1;
+  return 0;
+}
+function searchAll(q) {
+  const raw0 = normQ(q).replace(/\b(futur|konjunktiv|partizip)\s*(1|2)\b/g, (m, w, n) => w + ' ' + (n === '1' ? 'i' : 'ii')); if (!raw0) return {hits: [], gloss: []};
+  let toks = raw0.split(' ').filter(t => (t.length >= 2 || t === 'ß') && !STOPW.has(t));
+  if (!toks.length) toks = raw0.split(' ').filter(t => t.length >= 3);
+  const groups = toks.map(t => [t].concat(SYN[t] ? SYN[t].split(' ') : []));
+  const hits = searchIndex().map(x => { let sc = 0, hit = 0;
+    groups.forEach(g => { let best = 0; g.forEach((t, gi) => x.f.forEach(([s, w]) => { best = Math.max(best, tokMatch(t, s) * w * (gi ? 0.8 : 1)); })); if (best > 0) hit++; sc += best; });
+    if (!hit) return null; sc *= Math.pow(hit / groups.length, 1.5);
+    if (KLASSE) sc *= x.l.kl === KLASSE ? 1.35 : x.l.kl > KLASSE ? 0.6 : 1;
+    return {l: x.l, sc}; }).filter(x => x && x.sc >= 3).sort((a, b) => b.sc - a.sc);
+  const best = hits.length ? hits[0].sc : 0;
+  const gloss = []; const phrase = ' ' + raw0 + ' ';
+  GLOSSAR.forEach(g => { const names = [g.t].concat(g.a || []).map(n => normQ(n));
+    if (names.some(n => n.length >= 3 && (phrase.includes(' ' + n + ' ') || toks.includes(n)))) gloss.push(g); });
+  return {hits: hits.filter(x => x.sc >= best * 0.25).slice(0, 6), gloss: gloss.slice(0, 2)};
+}
+function lessonFor(g) {
+  const ids = (GUSE[g.id] || []).map(id => LES[id]);
+  if (!ids.length) return null;
+  const ok = KLASSE ? ids.filter(l => l.kl <= KLASSE) : ids;
+  return (ok.length ? ok : ids).sort((a, b) => a.kl - b.kl)[0];
+}
+function renderSearch(q, box) {
+  if (!q.trim()) { box.innerHTML = ''; return; }
+  const r = searchAll(q);
+  const gcard = r.gloss.map(g => { const l = lessonFor(g); return `<div class="card ganswer"><div class="glab">💡 Kurz erklärt</div><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><p class="lp"><b>Beispiel:</b> ${esc(g.b)}</p>
+    <div class="row"><button type="button" class="btn small" data-og="${g.id}">📖 Mehr im Glossar</button>${l ? `<a class="btn small primary" href="#/l/${l.id}">Üben: ${esc(l.t)} ›</a>` : ''}</div></div>`; }).join('');
+  const hits = r.hits.map((x, i) => { const l = x.l; const p = PATHOF[l.id]; const st = lesState(l);
+    return `<a class="hit${i === 0 ? ' top' : ''}" href="#/l/${l.id}" style="--c:${GRADE_COL[l.kl]}"><span class="hkl">Kl. ${l.kl}</span><span class="hbody"><b>${esc(l.t)}</b><span class="lp">${p ? p.icon + ' Lernpfad „' + esc(p.t) + '“' : ''}${st === 'fertig' ? ' · ✓ geschafft' : st === 'begonnen' ? ' · begonnen' : ''}</span><span class="hgoal">${esc(l.goals.slice(0, 2).join(' · '))}</span></span><span class="go">›</span></a>`; }).join('');
+  box.innerHTML = gcard + (hits ? `<div class="hits"><h3 class="hh">${r.hits.length === 1 ? 'Dazu passt diese Lektion' : 'Dazu passen diese Lektionen'}</h3>${hits}</div>` : '') +
+    (!gcard && !hits ? `<div class="card note">Dazu habe ich nichts gefunden. Versuch ein anderes Wort (z. B. einen Fachbegriff) oder schau im <button type="button" class="btn small" data-og="">📖 Glossar</button> nach.</div>` : '');
+  $$('[data-og]', box).forEach(b => b.onclick = () => openGloss(b.dataset.og || undefined));
+}
+function wireSearch(root) {
+  const inp = $('#q', root), box = $('#qres', root), f = $('#qform', root); if (!inp) return;
+  let tm = null;
+  inp.oninput = () => { clearTimeout(tm); tm = setTimeout(() => renderSearch(inp.value, box), 220); };
+  f.onsubmit = e => { e.preventDefault(); renderSearch(inp.value, box); const a = $('.hit, .ganswer', box); if (a) a.scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
+  $$('[data-q]', root).forEach(c => c.onclick = () => { inp.value = c.dataset.q; renderSearch(inp.value, box); });
+}
+
+/* ---------- Startseite ---------- */
+function klassePicker(cur) {
+  return `<div class="kpick">${GRADES.map(g => `<button type="button" class="chip${cur === g ? ' on' : ''}" data-kl="${g}" style="--c:${GRADE_COL[g]}">${g}</button>`).join('')}<button type="button" class="chip${cur === 0 ? ' on' : ''}" data-kl="0">alle</button></div>`;
+}
+function pathTile(p) {
+  const pr = pathProgress(p); const nx = pathNext(p); const s = pathParts(p);
+  const onlyRep = KLASSE && !s.now.length;
+  return `<a class="ptile${pr.n && pr.done === pr.n ? ' done' : ''}" href="#/p/${p.id}"><span class="picon">${p.icon}</span><span class="pbody"><b>${esc(p.t)}</b><span class="pd">${esc(p.d)}</span>
+    <span class="bar"><i style="width:${pr.n ? Math.round(100 * pr.done / pr.n) : 0}%"></i></span><span class="pmeta">${pr.n && pr.done === pr.n ? '🏆 alles geschafft' : `${pr.done} von ${pr.n} Stationen${onlyRep ? ' · Wiederholung' : ''}`}${nx ? ` · weiter: ${esc(nx.t)}` : ''}</span></span></a>`;
+}
+function viewHome() {
+  document.title = APP.name;
+  const name = store.get('name', ''); const r = RANKS[rankOf(REW.stars)]; const nxR = RANKS[rankOf(REW.stars) + 1];
+  const last = store.get('last', null); const ll = last && LES[last.id];
+  const mine = KLASSE ? PATHS.filter(p => pathParts(p).now.length) : PATHS;
+  const rep = KLASSE ? PATHS.filter(p => !pathParts(p).now.length && pathParts(p).rep.length) : [];
+  const later = KLASSE ? PATHS.filter(p => !pathParts(p).now.length && !pathParts(p).rep.length) : [];
+  const hints = APP.searchHints || (typeof SUCHHILFE_GK !== 'undefined' ? SUCHHILFE_GK : []);
+  const tile = g => { const s = gradeStats(g); return `<a class="grade" style="--c:${GRADE_COL[g]}" href="#/k/${g}"><span class="n">${g}</span><span class="lbl">Klasse ${g}</span><span class="sub">${s.n} Lektionen</span><span class="bar"><i style="width:${s.tot ? Math.round(100 * s.dn / s.tot) : 0}%"></i></span></a>`; };
+  main.innerHTML = `<div class="hello"><div><h1>${name ? 'Hallo, ' + esc(name) + '!' : esc(APP.name)}</h1>${name ? `<p class="lp">${esc(APP.name)}</p>` : ''}</div>
+    <a class="rewcard" href="#/erfolge"><span class="ricon">${avaOf() || r[1]}</span><span><b>${esc(r[2])}</b><span class="lp">⭐ ${REW.stars} Sterne${REW.streak.cur >= 1 ? ` · 🔥 ${REW.streak.cur} ${REW.streak.cur === 1 ? 'Tag' : 'Tage'}` : ''}</span>${nxR ? `<span class="bar"><i style="width:${Math.round(100 * (REW.stars - r[0]) / (nxR[0] - r[0]))}%"></i></span>` : ''}</span>
+    <span class="dgoal" title="Tagesziel">${ringSvg(todayStars(), DAYGOAL)}<span>${Math.min(todayStars(), DAYGOAL)}/${DAYGOAL}<small>heute</small></span></span></a></div>
+  ${(() => { const na = nextAction(); return `<a class="card nextbtn" href="${na.href}"><span class="nicon">${na.icon}</span><span class="nbody"><span class="lp">Was mache ich jetzt?</span><b>${esc(na.t)}</b><span class="lp">${esc(na.sub)}</span></span><span class="btn primary">Los ›</span></a>`; })()}
+  ${(() => { const m = store.get('mission', null); const mp = m && PATH[m.p]; if (!mp) return ''; const pr = pathProgress(mp); const dn = missionDone(m);
+    return `<a class="card mission" href="#/p/${mp.id}"><span class="ticon">${dn ? '🚩' : '🎯'}</span><span><b>Mission: ${esc(mp.t)}</b><span class="lp">${dn ? 'Erfüllt – super!' : `${pr.done} von ${pr.n} Stationen${m.u ? ' · bis ' + esc(m.u) : ''}`}</span></span></a>`; })()}
+  ${REW.stars > SESSION0.stars ? `<div class="card recap">🙌 <b>Heute schon geschafft:</b> ${REW.tasks - SESSION0.tasks > 0 ? (REW.tasks - SESSION0.tasks) + ' Übungen · ' : ''}${REW.seen - SESSION0.seen > 0 ? (REW.seen - SESSION0.seen) + ' Lektionen entdeckt · ' : ''}+${REW.stars - SESSION0.stars} ⭐${REW.badges.filter(b => b.ok).length > SESSION0.badges ? ' · ' + (REW.badges.filter(b => b.ok).length - SESSION0.badges) + ' neue Abzeichen' : ''}</div>` : ''}
+  <form class="qform" id="qform" role="search"><label for="q" class="sr">Frag die Werkstatt</label><span class="qico" aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Was willst du wissen? z. B. „${esc(hints[0] || 'Was ist ein Nomen?')}“" autocomplete="off" enterkeyhint="search"><button type="submit" class="btn primary">Suchen</button></form>
+  <div class="qhints">${hints.slice(0, 4).map(x => `<button type="button" class="chip small" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <div id="qres" class="qres"></div>
+  ${APP.overview ? `<a class="btn ghost otile2" href="#/ueberblick">${APP.overview.icon} ${esc(APP.overview.title)}</a>` : ''}
+  ${!KLASSE && !raw.get('klok', 0) ? `<div class="card kask"><b>In welcher Klasse bist du?</b>${klassePicker(-1)}</div>` : ''}
+  <div class="quick"><a class="card qtile${fitToday() ? ' done' : ''}" href="#/fit"><span class="ticon">⚡</span><span><b>Fit-Check</b><span class="lp">${fitToday() ? 'heute erledigt ✓' : '5 schnelle Fragen · +2 ⭐'}</span></span></a><a class="card qtile" href="#/erfolge"><span class="ticon">🏅</span><span><b>Meine Erfolge</b><span class="lp">${REW.badges.filter(b => b.ok).length} Abzeichen</span></span></a></div>
+  <section class="section"><div class="shead"><h2>🧭 ${KLASSE ? 'Deine Lernpfade für Klasse ' + KLASSE : 'Alle Lernpfade'}</h2><button type="button" class="btn small ghost" id="kchg">Klasse: ${KLASSE || 'alle'} ✎</button></div><div id="kbox" hidden>${klassePicker(KLASSE)}</div>
+   <div class="ptiles">${mine.map(pathTile).join('')}</div>
+   ${rep.length ? `<details class="more"><summary>🔁 Zum Wiederholen aus früheren Klassen (${rep.length})</summary><div class="ptiles">${rep.map(pathTile).join('')}</div></details>` : ''}
+   ${later.length ? `<details class="more"><summary>🔭 Kommt später (${later.length})</summary><div class="ptiles">${later.map(pathTile).join('')}</div></details>` : ''}</section>
+  <details class="more"><summary>📚 Alle Klassen und Lektionen</summary>
+   ${GRADES.some(g => g <= 4) ? `<div class="phase"><h2>Grundschule</h2><div class="grades">${GRADES.filter(g => g <= 4).map(tile).join('')}</div></div>` : ''}
+   <div class="phase"><h2>Oberschule</h2><div class="grades">${GRADES.filter(g => g >= 5).map(tile).join('')}</div></div></details>
+  <details class="more"><summary>🧰 Mein Bereich und Lehrkräfte</summary><div class="tools3">
+   <a class="tool" href="#/erfolge"><span class="gicon">🏅</span><b>Meine Erfolge</b><span>Sterne, Rang und Abzeichen</span></a>
+   <a class="tool" href="#/fehler"><span class="gicon">🗂</span><b>Meine Fehler</b><span>${FK.length ? FK.length + ' Karten zum Wiederholen' : 'Falsche Aufgaben sammeln und gezielt üben'}</span></a>
+   <a class="tool" href="#/pass"><span class="gicon">🎓</span><b>Mein Lernpass</b><span>Alle Ergebnisse auf einen Blick</span></a>
+   <a class="tool" href="#/profil"><span class="gicon">👤</span><b>Wer lernt?</b><span>${PROFILES.length > 1 ? PROFILES.length + ' Profile – jetzt: ' + esc(profName(PID)) : 'Profile, Name, Lernstand sichern'}</span></a>
+   <a class="tool" href="#/lehrer"><span class="gicon">👩‍🏫</span><b>Für Lehrkräfte</b><span>Arbeitsblätter, Word-Übersicht, Ergebnis-Codes, Hausaufgaben-Link</span></a></div>
+   <div class="phase"><h2>Weitere Werkstätten</h2><div class="tools3">${WERKSTAETTEN.filter(w => w.id !== APP.id).map(w => `<a class="tool" href="${w.file}"><span class="gicon">${w.icon}</span><b>${w.name}</b><span>${w.txt}</span></a>`).join('')}</div><p class="lp">Die Werkstätten funktionieren, wenn alle Dateien im selben Ordner liegen. Jede Werkstatt speichert ihren Fortschritt getrennt.</p></div>
+   ${APP.lpNote ? `<p class="lp">${APP.lpNote}</p>` : ''}</details>
+  ${homeHints()}`;
+  wireSearch(main);
+  $('#kchg').onclick = () => { const k = $('#kbox'); k.hidden = !k.hidden; };
+  $$('[data-kl]', main).forEach(b => b.onclick = () => { setKlasse(b.dataset.kl); raw.set('klok', 1); REW = rewState(); updStarBtn(); viewHome(); });
+}
+
+/* ---------- Lernpfad ---------- */
+function viewPath(id) {
+  const p = PATH[id]; if (!p) return viewHome();
+  document.title = p.t + ' – ' + APP.name;
+  const s = pathParts(p); const nx = pathNext(p); const pr = pathProgress(p);
+  const station = (l, i, kind) => { const st = lesState(l); const cur = nx && nx.id === l.id; const pg = PROG[l.id]; const skip = hsSkip(l);
+    return `<li class="st st-${st}${cur ? ' cur' : ''}${kind ? ' ' + kind : ''}${skip ? ' skip' : ''}" style="--c:${GRADE_COL[l.kl]}"><span class="node" aria-hidden="true">${st === 'fertig' ? '<span class="sticker">' + p.icon + '</span>' : i + 1}</span>
+      <a class="sbox" href="#/l/${l.id}"><b>${esc(l.t)}</b><span class="smeta"><span class="pill" style="color:${GRADE_COL[l.kl]}">Klasse ${l.kl}</span>${starTxt(lesStars(l))}${pg && pg.test != null ? `<span class="pill${pg.test >= 70 ? ' ok' : ''}">Test ${pg.test} %</span>` : ''}${skip ? '<span class="pill rs">nur Realschule</span>' : ''}</span>
+      ${cur ? '<span class="btn primary small">Hier geht’s weiter ›</span>' : ''}</a></li>`; };
+  const list = (arr, kind, off) => `<ol class="trail map">${arr.map((l, i) => station(l, i + (off || 0), kind)).join('')}</ol>`;
+  main.innerHTML = setCrumbs([['Übersicht', '#/'], ['Lernpfad']]) +
+  `<div class="phead"><span class="picon big">${p.icon}</span><div><h1>${esc(p.t)}</h1><p class="lp">${esc(p.d)}</p></div></div>
+  <div class="card pprog"><b>${pr.n && pr.done === pr.n ? '🏆 Du hast alle Stationen geschafft!' : `${pr.done} von ${pr.n} Stationen geschafft`}</b><span class="bar"><i style="width:${pr.n ? Math.round(100 * pr.done / pr.n) : 0}%"></i></span>
+   <span class="stickers">${pathFocus(p).map(l => `<span class="sticker${lesState(l) === 'fertig' ? '' : ' off'}" title="${esc(l.t)}">${p.icon}</span>`).join('')}</span>
+   ${pr.n && pr.done === pr.n ? `<a class="btn" href="#/urkunde/${p.id}">🏆 Urkunde ansehen und drucken</a>` : ''}
+   ${nx ? `<a class="btn primary" href="#/l/${nx.id}">▶ Weiter mit „${esc(nx.t)}“</a>` : ''}</div>
+  ${KLASSE && s.rep.length && s.now.length ? `<details class="more"><summary>🔁 Grundlagen aus früheren Klassen (${s.rep.length})</summary>${list(s.rep, 'rep')}</details>` : ''}
+  ${KLASSE && s.now.length ? `<h2 class="trh">Klasse ${KLASSE}</h2>` : ''}
+  ${list(s.now.length || !KLASSE ? s.now : s.rep, '')}<p class="lp">Du darfst auch jede andere Station antippen.</p>
+  ${s.later.length ? `<details class="more"><summary>🔭 Kommt später (${s.later.length} ${s.later.length === 1 ? 'Station' : 'Stationen'})</summary>${list(s.later, 'later')}</details>` : ''}
+  <div class="section endcta"><a class="btn" href="#/">‹ Alle Lernpfade</a></div>`;
+}
+
+/* ---------- Merkzettel für die Übungen ---------- */
+function merkzettel(l) {
+  const d = h('div'); d.innerHTML = rich(l.learn);
+  const out = []; let words = 0, skip = false;
+  [...d.children].forEach(el => {
+    if (el.tagName === 'H3') { skip = /^(Beispieltext|Checkliste)/.test(el.textContent.trim()); return; }
+    if (skip || el.classList.contains('ptext')) return;
+    const key = el.classList.contains('merk') || el.tagName === 'TABLE' || el.tagName === 'OL';
+    if (!key) return;
+    const w = wcount(el); if (out.length && words + w > 190) return;
+    out.push(el.outerHTML); words += w;
+  });
+  if (!out.length) [...d.children].filter(el => el.tagName !== 'H3' && !el.classList.contains('ptext')).slice(0, 2).forEach(el => out.push(el.outerHTML));
+  return out.join('');
+}
+
+/* ---------- Geführte Lektion ---------- */
+const STEPS = [['entdecken', '🔍', 'Entdecken'], ['u1', '★', 'Üben'], ['u2', '★★', 'Üben'], ['u3', '★★★', 'Üben'], ['spiele', '🎮', 'Spiele'], ['test', '🏁', 'Test']];
+const stepIdx = s => STEPS.findIndex(x => x[0] === s);
+function stepDone(l, s) { const p = PROG[l.id] || {};
+  if (s === 'entdecken') return !!p.seen;
+  if (s[0] === 'u') return lvDone(l, +s[1]);
+  if (s === 'spiele') return Object.keys(GBEST).some(k => k.endsWith('-' + l.id));
+  if (s === 'test') return p.test != null && p.test >= 70;
+  return false; }
+function defaultStep(l) { const p = PROG[l.id];
+  if (!p || !p.seen) return 'entdecken';
+  for (const lv of [1, 2, 3]) if (!lvDone(l, lv)) return 'u' + lv;
+  return p.test != null && p.test >= 70 ? 'u3' : 'test'; }
+const TASKPOS = {};
+function viewLesson(id, step) {
+  const l = LES[id]; if (!l) return viewHome();
+  if (step === 'alle') return viewLessonAll(id);
+  if (step === 'start' || step === 'lernen') step = 'entdecken';
+  if (stepIdx(step) < 0) step = defaultStep(l);
+  store.set('last', {id, step});
+  const si = stepIdx(step); const p = PATHOF[l.id]; const pi = p ? p.ids.indexOf(l.id) : -1;
+  const nextSt = p && p.ids[pi + 1] ? LES[p.ids[pi + 1]] : null;
+  document.title = `${l.t} – ${APP.name}`;
+  const hsNote = SET.bg === 'HS' && l.kl >= 7 && (l.kl === 10 || HSMAP[l.id]) ? `<div class="card note hsnote"><b>Hauptschulbildungsgang:</b> ${l.kl === 10 ? 'Klasse 10 gehört nur zum Realschulbildungsgang.' : esc({ja: 'Lehrplaninhalt. ', diff: 'nur zur Differenzierung bzw. teilweise. ', nein: 'kein verpflichtender Inhalt (nur Realschule). '}[HSMAP[l.id][0]] + HSMAP[l.id][1])}</div>` : '';
+  main.innerHTML = setCrumbs([['Übersicht', '#/']].concat(p ? [[p.icon + ' ' + p.t, '#/p/' + p.id]] : [['Klasse ' + l.kl, '#/k/' + l.kl]]).concat([[l.t]])) +
+  `<div class="lhead" style="--c:${GRADE_COL[l.kl]}"><span class="pill" style="color:${GRADE_COL[l.kl]}">Klasse ${l.kl}</span>${p ? `<span class="lp">Station ${pi + 1} von ${p.ids.length}</span>` : ''}<h1>${esc(l.t)}</h1></div>${hsNote}
+  <nav class="stepper" aria-label="Schritte">${STEPS.map(([k, ic, lab], i) => `<a href="#/l/${l.id}/${k}" class="stp${i === si ? ' on' : ''}${stepDone(l, k) ? ' ok' : ''}"${i === si ? ' aria-current="step"' : ''}><span class="si">${stepDone(l, k) && i !== si ? '✓' : ic}</span><span class="sl">${lab}</span></a>`).join('')}</nav>
+  <div id="stepbody" class="stepbody"></div>
+  <div class="stepnav">${si > 0 ? `<a class="btn" href="#/l/${l.id}/${STEPS[si - 1][0]}">‹ ${STEPS[si - 1][2]}${STEPS[si - 1][0][0] === 'u' ? ' ' + STEPS[si - 1][1] : ''}</a>` : '<span></span>'}
+   ${si < STEPS.length - 1 ? `<a class="btn primary" id="snext" href="#/l/${l.id}/${STEPS[si + 1][0]}">${STEPS[si + 1][2]}${STEPS[si + 1][0][0] === 'u' ? ' ' + STEPS[si + 1][1] : ''} ›</a>` : (nextSt ? `<a class="btn primary" href="#/l/${nextSt.id}">Nächste Station: ${esc(nextSt.t)} ›</a>` : `<a class="btn primary" href="${p ? '#/p/' + p.id : '#/'}">Zum Lernpfad ›</a>`)}</div>
+  <p class="lp allv"><a href="#/l/${l.id}/alle">📄 Alles auf einer Seite</a></p>`;
+  const body = $('#stepbody');
+  if (step === 'entdecken') {
+    if (!(PROG[l.id] && PROG[l.id].seen)) { const sn = $('#snext'); if (sn) sn.hidden = true; const av = $('.allv', main); if (av) av.hidden = true; }
+    viewEntdecken(l, body);
+  } else if (step[0] === 'u') {
+    const lv = +step[1]; const ts = lvTasks(l, lv); const key = l.id + lv;
+    const firstOpen = ts.findIndex(t => !(PROG[l.id] && PROG[l.id].done[t.t]));
+    let pos = TASKPOS[key] != null ? TASKPOS[key] : Math.max(0, firstOpen);
+    const mz = merkzettel(l);
+    body.innerHTML = `<div class="ubwrap"><div class="ubmain"><div class="tdots" id="tdots"></div><div id="tone"></div><div class="tnav"><button type="button" class="btn" id="tprev">‹ Zurück</button><button type="button" class="btn" id="tnext">Nächste Aufgabe ›</button></div><div id="lvdone"></div></div>
+      ${mz ? `<aside class="merkz"><details${lv < 3 ? ' open' : ''}><summary>📌 Merkzettel${lv === 3 ? ' <span class="lp">(Profis versuchen es erst ohne)</span>' : ''}</summary><div class="learn">${mz}</div><a class="lp" href="#/l/${l.id}/entdecken">Ganzes Merkwissen ›</a></details></aside>` : ''}</div>`;
+    $$('.merkz .gl', body).forEach(b => b.addEventListener('click', e => { e.preventDefault(); }));
+    const dots = $('#tdots'), one = $('#tone');
+    const paint = () => {
+      dots.innerHTML = ts.map((t, i) => `<button type="button" class="tdot${i === pos ? ' on' : ''}${PROG[l.id] && PROG[l.id].done[t.t] ? ' ok' : ''}" data-i="${i}" aria-label="Aufgabe ${i + 1}">${PROG[l.id] && PROG[l.id].done[t.t] ? '✓' : i + 1}</button>`).join('');
+      $$('.tdot', dots).forEach(b => b.onclick = () => { pos = +b.dataset.i; show(); });
+      $('#tprev').disabled = pos === 0; $('#tnext').disabled = pos === ts.length - 1;
+      $('#lvdone').innerHTML = lvDone(l, lv) ? `<div class="card cele"><span class="ticon">🎉</span><div><b>Stufe ${LV[lv]} geschafft!</b></div><a class="btn primary" href="#/l/${l.id}/${STEPS[si + 1][0]}">${lv < 3 ? 'Weiter zu ' + LV[lv + 1] : 'Weiter'} ›</a></div>` : '';
+    };
+    const show = () => { TASKPOS[key] = pos; stopTimers(); one.innerHTML = '';
+      one.append(taskCard(l, ts[pos], pos, {example: lv === 1, onCheck: (n, all, solved) => { paint(); if (solved) { const nb = $('#tnext'); if (!nb.disabled) nb.classList.add('pulse', 'primary'); } }})); paint(); };
+    $('#tprev').onclick = () => { if (pos > 0) { pos--; show(); } };
+    $('#tnext').onclick = () => { if (pos < ts.length - 1) { pos++; show(); } };
+    show();
+  } else if (step === 'spiele') {
+    body.innerHTML = `<section><h2>🎮 Lernspiele</h2><div class="games" id="games"></div></section>`;
+    renderGames(l);
+  } else if (step === 'test') {
+    const tp = testPlan(l); const pg = PROG[l.id] || {};
+    const ready = lvDone(l, 1);
+    body.innerHTML = `<section class="card testcard"><h2>🏁 Abschlusstest</h2><p><b>${tp.count} Aufgaben · ca. ${tp.min} Min. · ohne Hilfen.</b> Ab 70 % ist die Station geschafft.</p>
+      ${ready ? '' : '<p class="tipbox">💡 Löse zuerst die ★-Übungen.</p>'}
+      <div class="row"><a class="btn big" href="#/t/${l.id}/probe">🧪 Probetest (zählt nicht)</a><a class="btn primary big" href="#/t/${l.id}">🏁 Echter Test</a></div>${pg.test != null ? ` <span class="pill${pg.test >= 70 ? ' ok' : ''}">Bestes Ergebnis: ${pg.test} %</span>` : ''}</section>`;
+  }
+}
+function viewErfolge() {
+  document.title = 'Meine Erfolge – ' + APP.name;
+  REW = rewState(); updStarBtn();
+  const ri = rankOf(REW.stars); const r = RANKS[ri]; const nx = RANKS[ri + 1];
+  const got = REW.badges.filter(b => b.ok).length;
+  main.innerHTML = setCrumbs([['Übersicht', '#/'], ['Meine Erfolge']]) +
+  `<h1>🏅 Meine Erfolge</h1>
+  <div class="card rankbig"><span class="ricon xl">${avaOf() || r[1]}</span><div><span class="lp">Dein Rang</span><h2>${esc(r[2])}</h2><p><b>⭐ ${REW.stars} Sterne</b>${nx ? ` · noch ${nx[0] - REW.stars} bis „${esc(nx[2])}“ ${nx[1]}` : ' · höchster Rang erreicht!'}</p>${nx ? `<span class="bar"><i style="width:${Math.round(100 * (REW.stars - r[0]) / (nx[0] - r[0]))}%"></i></span>` : ''}</div></div>
+  <div class="statrow"><div class="card stat"><b>${REW.tasks}</b><span>Übungen gelöst</span></div><div class="card stat"><b>${REW.levels}</b><span>Stufen geschafft</span></div><div class="card stat"><b>${REW.passed}</b><span>Tests bestanden</span></div><div class="card stat"><b>🔥 ${REW.streak.cur}</b><span>Tage in Folge (Rekord ${REW.streak.best})</span></div></div>
+  <div class="card dgoalbig">${ringSvg(todayStars(), DAYGOAL, 64)}<div><b>Tagesziel: ${Math.min(todayStars(), DAYGOAL)} von ${DAYGOAL} ⭐ heute</b><p class="lp">${todayStars() >= DAYGOAL ? 'Geschafft! 🎯 (+3 ⭐ Bonus)' : 'Noch ' + (DAYGOAL - todayStars()) + ' Sterne – dann gibt es 3 ⭐ Bonus.'} Bisher ${store.get('goals', []).length}-mal geschafft.</p></div></div>
+  <section class="section"><h2>🐾 Meine Figur</h2><div class="avas">${AVAS.map(a => { const ok = REW.stars >= a[1]; return `<button type="button" class="ava${avaOf() === a[0] ? ' on' : ''}" data-ava="${a[0]}"${ok ? '' : ' disabled'} title="${ok ? 'Wählen' : 'ab ' + a[1] + ' ⭐'}"><span>${ok ? a[0] : '🔒'}</span>${ok ? '' : `<small>${a[1]} ⭐</small>`}</button>`; }).join('')}</div></section>
+  <section class="section"><h2>🎖 Abzeichen <span class="pill">${got} von ${REW.badges.length}</span></h2><div class="abzs">${REW.badges.map(b => `<div class="abz${b.ok ? ' got' : ''}"><span class="bicon">${b.ok ? b.icon : '🔒'}</span><b>${esc(b.t)}</b><span>${esc(b.d)}</span></div>`).join('')}</div></section>
+  <section class="section card"><h2>⭐ So bekommst du Sterne</h2><table class="rtab"><tr><td>Lektion entdeckt (ohne Fehler +1)</td><td>+2 ⭐</td></tr><tr><td>jede gelöste Übung</td><td>+1 ⭐</td></tr><tr><td>eine ganze Stufe (alle 5 Übungen)</td><td>+2 ⭐</td></tr><tr><td>Test ab 50 % / 70 % / 90 %</td><td>+1 / +3 / +5 ⭐</td></tr><tr><td>Rekord in einem Lernspiel</td><td>+1 ⭐</td></tr><tr><td>jeder Tag, an dem du übst</td><td>+1 ⭐</td></tr></table>
+</section>
+  <section class="section card"><h2>📤 Sterne-Code für das Klassenziel</h2><p class="lp">Deine Lehrkraft sammelt die Sterne der ganzen Klasse.</p><div class="row"><input type="text" id="scname" placeholder="Vorname" value="${esc(store.get('name', ''))}" autocomplete="off"><button type="button" class="btn" id="scgo">Code erzeugen</button></div><div id="scout"></div></section>
+  <section class="section card"><h2>🎒 Meine Klasse</h2>${klassePicker(KLASSE)}</section>`;
+  $$('[data-kl]', main).forEach(b => b.onclick = () => { setKlasse(b.dataset.kl); raw.set('klok', 1); viewErfolge(); });
+  $$('[data-ava]', main).forEach(b => b.onclick = () => { store.set('ava', b.dataset.ava); updStarBtn(); viewErfolge(); });
+  $('#scgo').onclick = () => { const n = $('#scname').value.trim(); if (!n) { $('#scname').focus(); return; } store.set('name', n); const c = makeStarCode(n);
+    $('#scout').innerHTML = `<div class="codeout"><div><div class="code">${esc(c)}</div><p class="lp">Name: ${esc(n)} · ⭐ ${REW.stars}</p></div><div class="qr">${qrSvg(n + ': ' + c, 4)}</div></div>`; };
+}
+
+/* =====================================================================
+   ENTDECKEN: Rätsel → Merkwissen Stück für Stück (mit Lücken) → Rätsel nochmal
+   ===================================================================== */
+const wcount = el => (el.textContent || '').split(/\s+/).filter(Boolean).length;
+function learnGroups(l) {
+  const d = h('div'); d.innerHTML = rich(l.learn);
+  const groups = []; let cur = null;
+  const push = () => { if (cur && cur.length) groups.push(cur); cur = null; };
+  [...d.children].forEach(k => {
+    const tag = k.tagName;
+    if (tag === 'H3') { push(); cur = [k]; const t = k.textContent.trim(); if (/^Beispieltext/.test(t)) cur.skip = 'text'; else if (/^Checkliste/.test(t)) cur.skip = 'check'; return; }
+    if (cur && cur[0].tagName === 'H3') { cur.push(k); return; }
+    if (k.classList.contains('merk') || tag === 'TABLE' || k.classList.contains('ptext') || k.classList.contains('tab')) {
+      if (cur && cur.length === 1 && cur[0].tagName === 'P' && wcount(cur[0]) <= 30) { cur.push(k); push(); } else { push(); groups.push([k]); }
+      return; }
+    if (!cur) cur = []; cur.push(k);
+  });
+  push();
+  const words = g => g.reduce((s, e) => s + wcount(e), 0);
+  let live = groups.filter(g => !g.skip);
+  while (live.length > 6) { let bi = 0, bw = 1e9; for (let i = 0; i < live.length - 1; i++) { const w = words(live[i]) + words(live[i + 1]); if (w < bw) { bw = w; bi = i; } }
+    const m = live[bi].concat(live[bi + 1]); live.splice(bi, 2, m); }
+  return {all: groups, live};
+}
+const gapOk = e => { const t = e.textContent.trim().replace(/[:.,;!?]+$/, '');
+  return t.length >= 3 && t.length <= 32 && t.split(/\s+/).length <= 3 && /[A-Za-zÄÖÜäöüß]{3}/.test(t) && !/:$/.test(e.textContent.trim()) &&
+    !e.closest('th, h3, .ptext, .bsp') && !e.querySelector('b, strong, .gl'); };
+const gapText = e => e.textContent.trim().replace(/[:.,;!?]+$/, '');
+const gapG = e => e.dataset.g ? GLOSSAR.find(x => x.id === e.dataset.g) : gFind(gapText(e));
+const gapCands = g => { const all = g.flatMap(el => [...el.querySelectorAll('.gl, b, strong')]).filter(e => gapOk(e) && gapG(e));
+  return all.filter(e => e.classList.contains('gl')).concat(all.filter(e => !e.classList.contains('gl'))); };
+const lowerFirst = s => s[0] === s[0].toLowerCase();
+function distractors(ans, pool, l, ag) {
+  const a = ans.toLowerCase(); const same = x => x.toLowerCase();
+  const g = ag || gFind(ans); const cat = g ? g.c : null;
+  const other = x => { const gx = gFind(x); return !(gx && g && gx.id === g.id); };
+  let c = uniq(pool).filter(x => same(x) !== a && !same(x).includes(a) && !a.includes(same(x)) && other(x));
+  if (c.length < 4) c = c.concat(shuffle(GLOSSAR.filter(x => (!cat || x.c === cat) && (!g || x.id !== g.id) && x.t.toLowerCase() !== a && !x.t.toLowerCase().includes(a) && !a.includes(x.t.toLowerCase())).map(x => x.t)).slice(0, 6));
+  if (c.length < 2) c = c.concat(shuffle(GLOSSAR.map(x => x.t).filter(x => x.toLowerCase() !== a)).slice(0, 4));
+  const fit = c.filter(x => lowerFirst(x) === lowerFirst(ans));
+  const pick = (fit.length >= 2 ? fit : c);
+  return shuffle(uniq(pick).sort((x, y) => Math.abs(x.length - ans.length) - Math.abs(y.length - ans.length)).slice(0, 5)).slice(0, 2);
+}
+function probeTask(l) {
+  const hand = l.tasks.filter(t => (!t.kind || t.kind === 'hand') && !t.from);
+  const ok = t => ['mc', 'input', 'mark', 'build'].includes(t.type) && (t.items ? t.items.length >= 1 : !!t.gen);
+  const txt = t => /Text|Lies|lies|„/.test(t.i);
+  if (l.testText) { const tt = hand.find(t => t.l <= 2 && t.type === 'mc' && ok(t) && txt(t)); if (tt) return tt; }
+  return hand.find(t => t.l === 1 && t.type === 'mc' && ok(t)) || hand.find(t => t.l === 1 && ok(t)) || hand.find(ok) || null;
+}
+function viewEntdecken(l, body, again) {
+  const p = PROG[l.id] || {};
+  if (p.seen && !again) {
+    body.innerHTML = `<div class="card dseen"><span class="ticon">📓</span><div><b>Schon entdeckt!</b> Hier ist dein Merkwissen.</div><button type="button" class="btn small" id="dagain">🔄 Nochmal entdecken</button></div><div class="card learn">${rich(l.learn)}</div>`;
+    $('#dagain').onclick = () => viewEntdecken(l, body, true);
+    return;
+  }
+  const G = learnGroups(l); const live = G.live;
+  const pool = live.flatMap(g => gapCands(g).map(gapText));
+  const preOpen = l.pre.map(id => LES[id]).filter(x => x && lesState(x) !== 'fertig').slice(0, 2);
+  const pt = probeTask(l); let items = pt ? drawItems(pt, Math.min(2, pt.items ? pt.items.length : 2)) : [];
+  let errors = 0, total = live.length + (pt ? 2 : 0), done = 0;
+  body.innerHTML = `${preOpen.length ? `<p class="lp dpre">Unsicher? Erst wiederholen: ${preOpen.map(x => `<a href="#/l/${x.id}">${esc(x.t)}</a>`).join(' · ')}</p>` : ''}
+    <div class="dprog"><span class="bar"><i id="dbar"></i></span></div><div id="dflow" class="dflow"></div>`;
+  const flow = $('#dflow');
+  const prog1 = () => { done++; $('#dbar').style.width = Math.round(100 * done / total) + '%'; };
+  const scrollTo = el => setTimeout(() => el.scrollIntoView({behavior: 'smooth', block: 'start'}), 80);
+  const probeCard = (title, item, mustSolve, next) => {
+    const c = h('section', 'card dprob' + (mustSolve ? ' end' : ''));
+    c.innerHTML = `<div class="dlab">${title}</div>${l.testText && !mustSolve && /Text|Lies|lies|„/.test(pt.i) ? `<details class="dtext" open><summary>📄 Text</summary>${l.testText}</details>` : ''}<p class="instr">${rich(pt.i)}</p>`;
+    const o = MAKE[pt.type](item, pt, {}); addItemTts(o); c.append(o.el);
+    const row = h('div', 'row'); const b = h('button', 'btn primary', mustSolve ? '✓ Prüfen' : '✓ Meine Antwort'); b.type = 'button'; const msg = h('span', 'res'); row.append(b, msg); c.append(row);
+    b.onclick = () => {
+      const ok = o.check();
+      if (!mustSolve) { o.el.dataset.lock = 1; b.remove(); msg.className = 'res ' + (ok ? 'ok' : ''); msg.innerHTML = ok ? 'Richtig! Weißt du auch, <b>warum</b>? Finde es heraus.' : 'Noch nicht ganz – kein Problem. Gleich weißt du, wie es geht.';
+        const go = h('button', 'btn primary', 'Los geht’s ›'); go.type = 'button'; row.append(go); go.onclick = () => { go.remove(); prog1(); next(); }; return; }
+      if (ok) { o.el.dataset.lock = 1; clearWhy(o); b.remove(); msg.className = 'res ok'; msg.textContent = 'Super – jetzt kannst du es!'; prog1(); next(); }
+      else { errors++; showWhy(o, pt, l); msg.className = 'res bad'; msg.textContent = 'Lies die 💡 und probier eine neue Aufgabe.'; b.disabled = true;
+        const nb = h('button', 'btn', '↻ Neue Aufgabe'); nb.type = 'button'; row.append(nb); nb.onclick = () => { const it = drawItems(pt, 1)[0]; c.replaceWith(probeCard(title, it, true, next)); }; }
+    };
+    flow.append(c); scrollTo(c); return c;
+  };
+  const cpool = shuffle(l.tasks.filter(t => (!t.kind || t.kind === 'hand') && !t.from && t.type === 'mc' && t !== pt && t.l <= 2 && (t.items || t.gen)));
+  let cpi = 0;
+  const miniCheck = (qa, done) => {
+    if (!cpool.length) return false;
+    const t = cpool[cpi++ % cpool.length]; const it = drawItems(t, 1)[0]; if (!it) return false;
+    qa.innerHTML = `<p class="dq">🎯 Probier’s gleich aus: ${rich(t.i)}</p>`;
+    const o = MAKE[t.type](it, t, {}); addItemTts(o); qa.append(o.el); if (window.__GKTEST) qa._o = o;
+    const row = h('div', 'row'); const b = h('button', 'btn primary', '✓ Prüfen'); b.type = 'button'; const msg = h('span', 'res'); row.append(b, msg); qa.append(row);
+    let lastT = Date.now();
+    b.onclick = () => { if (o.check()) { clearWhy(o); o.el.dataset.lock = 1; qa.innerHTML = ''; done(); return; }
+      errors++; showWhy(o, t, l); const fast = Date.now() - lastT < 2500; lastT = Date.now();
+      if (!fast) { msg.className = 'res almost'; msg.textContent = 'Lies die 💡 und versuch es nochmal.'; return; }
+      b.disabled = true; msg.className = 'res bad'; let n = 3; msg.textContent = 'Nicht raten 🙂 Lies die 💡 … ' + n;
+      const tm = setInterval(() => { n--; if (n > 0) msg.textContent = 'Nicht raten 🙂 Lies die 💡 … ' + n; else { clearInterval(tm); b.disabled = false; lastT = Date.now(); msg.textContent = 'Versuch es nochmal.'; } }, 1000); };
+    return true;
+  };
+  const unitsOf = (g) => { const units = [];
+    g.forEach(el => {
+      if (el.tagName === 'H3') return;
+      if (el.tagName === 'TABLE') { [...el.querySelectorAll('tr')].forEach(tr => { if (tr.querySelector('th')) return; units.push(tr); }); return; }
+      if (el.tagName === 'UL' || el.tagName === 'OL') { [...el.children].forEach(li => units.push(li)); return; }
+      if (el.classList.contains('merk') && el.querySelector(':scope > br')) {
+        const parts = [[]]; [...el.childNodes].forEach(n => { if (n.nodeName === 'BR') parts.push([]); else parts[parts.length - 1].push(n); });
+        el.innerHTML = ''; parts.filter(p => p.some(n => (n.textContent || '').trim())).forEach((p, k) => { if (k) el.append(document.createElement('br')); const sp = h('span', 'dseg'); p.forEach(n => sp.append(n)); el.append(sp); units.push(sp); });
+        return; }
+      units.push(el); });
+    return units; };
+  const chunkStep = (i) => {
+    if (i >= live.length) return endStep();
+    const g = live[i]; const c = h('section', 'card dchunk'); c.innerHTML = `<div class="dlab">Schritt ${i + 1} von ${live.length}</div>`;
+    const inner = h('div', 'learn'); g.forEach(e => inner.append(e)); c.append(inner); flow.append(c);
+    const ctext = g.map(e => e.textContent).join(' ').toLowerCase();
+    const units = unitsOf(g); units.forEach((u, k) => { if (k) u.classList.add('dhide'); });
+    const qa = h('div', 'dqa'); c.append(qa);
+    let anyGap = false; let k = 0;
+    const finishChunk = () => { c.classList.add('ok'); prog1(); chunkStep(i + 1); };
+    const nextUnit = () => {
+      k++;
+      if (k >= units.length) { qa.innerHTML = ''; if (!anyGap && miniCheck(qa, finishChunk)) { scrollTo(qa); return; } return finishChunk(); }
+      units[k].classList.remove('dhide'); units[k].classList.add('dnew'); runUnit(units[k]);
+    };
+    const runUnit = (u) => {
+      const cand = gapCands([u]).filter(e => ctext.split(gapText(e).toLowerCase()).length - 1 <= 1 && !e.closest('.dhide'))[0];
+      if (cand) { anyGap = true; askGap(cand); }
+      else { const w = wcount(u); const sec = window.__GKTEST ? 0.05 : Math.max(1.5, Math.min(6, w * 0.18));
+        qa.innerHTML = ''; const b = h('button', 'btn primary dread', k < units.length - 1 ? 'Verstanden – weiter ›' : '✓ Verstanden'); b.type = 'button'; b.disabled = true; b.style.setProperty('--t', sec + 's'); qa.append(b);
+        setTimeout(() => { b.disabled = false; b.classList.add('ready'); }, sec * 1000); b.onclick = nextUnit; }
+      setTimeout(() => u.scrollIntoView({behavior: 'smooth', block: 'nearest'}), 60);
+    };
+    const askGap = (e) => {
+      const ans = gapText(e); const gg = gapG(e); const sl = h('span', 'dgap cur', '<span>?</span>'); e.replaceWith(sl);
+      const opts = shuffle([ans].concat(distractors(ans, pool, l, gg)));
+      qa.innerHTML = '<p class="dq">Welcher Fachbegriff fehlt?</p>';
+      const row = h('div', 'opts dopts'); const msg = h('p', 'res'); qa.append(row, msg); let lastT = Date.now(), wrongN = 0;
+      opts.forEach(op => { const b = h('button', 'opt', esc(op)); b.type = 'button'; if (window.__GKTEST && op === ans) b.dataset.ok = 1; row.append(b);
+        b.onclick = () => {
+          if (row.classList.contains('wait')) return;
+          if (op === ans) { e.classList.add('dfill'); sl.replaceWith(e); qa.innerHTML = ''; nextUnit(); return; }
+          errors++; wrongN++; b.disabled = true; b.classList.add('bad'); const fast = Date.now() - lastT < 2500; lastT = Date.now();
+          if (fast) { row.classList.add('wait'); let n = 3; msg.className = 'res bad'; msg.textContent = 'Nicht raten 🙂 Lies erst den Satz … ' + n;
+            const t = setInterval(() => { n--; if (n > 0) msg.textContent = 'Nicht raten 🙂 Lies erst den Satz … ' + n; else { clearInterval(t); row.classList.remove('wait'); lastT = Date.now(); msg.textContent = 'Jetzt du!'; } }, 1000); }
+          else { msg.className = 'res almost'; msg.textContent = wrongN === 1 ? 'Nicht ganz – lies den Satz mit der Lücke noch einmal.' : `Tipp: Das Wort beginnt mit „${ans.slice(0, 2)}…“.`; }
+        }; });
+    };
+    runUnit(units[0] || inner); scrollTo(c);
+  };
+  const endStep = () => {
+    if (pt) probeCard('🧩 Zurück zum Rätsel: Jetzt du!', items[1] || drawItems(pt, 1)[0], true, finishAll);
+    else finishAll();
+  };
+  const finishAll = () => {
+    const pp = prog(l.id); const first = !pp.seen; pp.seen = 1; pp.disc = Math.min(pp.disc == null ? 99 : pp.disc, errors); saveProg();
+    const c = h('section', 'card dfin'); c.innerHTML = `<span class="ticon">🎉</span><div><b>Entdeckt!</b>${errors === 0 ? ' Ganz ohne Fehler!' : ''}<p class="lp">Das kannst du jetzt:</p><ul>${l.goals.map(x => '<li>' + esc(x) + '</li>').join('')}</ul></div><a class="btn primary" href="#/l/${l.id}/u1">Üben ★ ›</a>`;
+    flow.append(c); scrollTo(c); $('#dbar').style.width = '100%'; const sn = $('#snext'); if (sn) sn.hidden = false;
+    if (first || errors === 0) rewardTick(first ? 'fürs Entdecken' : '');
+  };
+  if (pt && items[0]) probeCard('🧩 Knobel-Start: Was meinst du?', items[0], false, () => chunkStep(0));
+  else { total = live.length; chunkStep(0); }
+}
+
+/* =====================================================================
+   MOTIVATION: Tagesziel · Fit-Check · Figuren · Urkunde · Rückblick
+   ÜBERSICHT: Was-jetzt-Knopf · Einführung
+   LEHRKRAFT: Wochen-Mission · Sterne-Code / Klassenziel
+   ===================================================================== */
+const DAYGOAL = 10;
+const SESSION0 = {stars: REW.stars, tasks: REW.tasks, badges: REW.badges.filter(b => b.ok).length, fertig: REW.fertig, seen: REW.seen};
+function dayInfo() { let d = store.get('dayst', {}); const t = dayStr(); if (d.date !== t) { d = {date: t, start: REW.stars}; store.set('dayst', d); } return d; }
+dayInfo();
+const todayStars = () => Math.max(0, REW.stars - dayInfo().start);
+const activeIds = () => Object.keys(PROG).filter(id => LES[id] && (PROG[id].seen || Object.keys(PROG[id].done || {}).length || PROG[id].test != null));
+const fitToday = () => store.get('fit', []).includes(dayStr());
+function ringSvg(val, max, size) {
+  const r = 16, c = 2 * Math.PI * r, f = Math.min(1, val / max);
+  return `<svg class="ring" viewBox="0 0 40 40" width="${size || 46}" height="${size || 46}" aria-hidden="true"><circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--soft)" stroke-width="5"/><circle cx="20" cy="20" r="${r}" fill="none" stroke="${f >= 1 ? 'var(--ok)' : '#e3a400'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 20 20)"/></svg>`;
+}
+/* ---------- Figuren ---------- */
+const AVAS = [['🦊', 0], ['🐼', 0], ['🐸', 0], ['🐧', 0], ['🐢', 0], ['🐨', 0], ['🦉', 30], ['🐯', 60], ['🐙', 100], ['🦄', 160], ['🐲', 240], ['🦁', 350], ['🐉', 500]];
+const avaOf = () => { const a = store.get('ava', ''); const e = AVAS.find(x => x[0] === a); return e && REW.stars >= e[1] ? a : ''; };
+
+/* ---------- Was mache ich jetzt? ---------- */
+function nextAction() {
+  const m = store.get('mission', null); const mp = m && PATH[m.p];
+  if (mp) { const nx = pathNext(mp); if (nx) return {href: '#/l/' + nx.id, icon: '🎯', t: nx.t, sub: 'Mission deiner Lehrkraft · ' + mp.t}; }
+  const last = store.get('last', null); const ll = last && LES[last.id];
+  if (ll && lesState(ll) === 'begonnen') return {href: '#/l/' + ll.id, icon: '▶', t: ll.t, sub: 'Weiter, wo du aufgehört hast'};
+  const started = activeIds().length;
+  if (started >= 2 && !fitToday()) return {href: '#/fit', icon: '⚡', t: 'Fit-Check: 5 schnelle Fragen', sub: 'Täglich wiederholen hält fit (+2 ⭐)'};
+  const mine = (KLASSE ? PATHS.filter(p => pathParts(p).now.length) : PATHS).map(p => ({p, nx: pathNext(p), pr: pathProgress(p)})).filter(x => x.nx);
+  mine.sort((a, b) => (b.pr.done / (b.pr.n || 1)) - (a.pr.done / (a.pr.n || 1)));
+  if (mine.length) return {href: '#/l/' + mine[0].nx.id, icon: mine[0].p.icon, t: mine[0].nx.t, sub: 'Nächste Station im Pfad „' + mine[0].p.t + '“'};
+  if (!fitToday() && started) return {href: '#/fit', icon: '⚡', t: 'Fit-Check: 5 schnelle Fragen', sub: 'Täglich wiederholen hält fit (+2 ⭐)'};
+  const any = L.find(l => lesState(l) !== 'fertig' && (!KLASSE || l.kl === KLASSE)) || L[0];
+  return {href: '#/l/' + any.id, icon: '🚀', t: any.t, sub: 'Klasse ' + any.kl};
+}
+
+/* ---------- Fit-Check ---------- */
+function fitPool() {
+  const ids = new Set(FK.map(e => e.lid).filter(id => LES[id]));
+  activeIds().forEach(id => ids.add(id));
+  let ls = [...ids].map(id => LES[id]);
+  if (!ls.length) ls = KLASSE ? byGrade(KLASSE) : L.slice(0, 6);
+  const ts = ls.flatMap(l => l.tasks.filter(t => (!t.kind || t.kind === 'hand') && !t.from && t.l <= 2 && ['mc', 'input'].includes(t.type) && (t.items || t.gen)).map(t => ({l, t})));
+  const fkL = new Set(FK.map(e => e.lid));
+  return shuffle(ts).sort((a, b) => (fkL.has(b.l.id) ? 1 : 0) - (fkL.has(a.l.id) ? 1 : 0));
+}
+function viewFit() {
+  document.title = 'Fit-Check – ' + APP.name;
+  const pool = fitPool(); const used = new Set(); const qs = [];
+  for (const x of pool) { if (qs.length >= 5) break; const key = x.l.id + x.t.t; if (used.has(key)) continue; used.add(key); qs.push(x); }
+  main.innerHTML = setCrumbs([['Übersicht', '#/'], ['Fit-Check']]) + `<h1>⚡ Fit-Check</h1><div class="tdots" id="fdots"></div><div id="fone"></div>`;
+  if (!qs.length) { $('#fone').innerHTML = '<p class="card">Fang zuerst eine Lektion an – dann gibt es hier Wiederholungsfragen.</p>'; return; }
+  let i = 0, first = 0; const res = qs.map(() => null);
+  const dots = () => { $('#fdots').innerHTML = qs.map((_, k) => `<span class="tdot${k === i ? ' on' : ''}${res[k] === true ? ' ok' : res[k] === false ? ' half' : ''}">${res[k] != null ? (res[k] ? '✓' : '•') : k + 1}</span>`).join(''); };
+  const show = () => {
+    dots(); const box = $('#fone'); box.innerHTML = '';
+    if (i >= qs.length) {
+      const days = store.get('fit', []); const t = dayStr(); const firstToday = !days.includes(t); if (firstToday) { days.push(t); store.set('fit', days.slice(-400)); }
+      box.innerHTML = `<div class="card cele"><span class="ticon">${first >= 4 ? '🏆' : first >= 2 ? '💪' : '🌱'}</span><div><b>${first} von ${qs.length} beim ersten Versuch richtig!</b><p class="lp">${first >= 4 ? 'Stark – das sitzt.' : 'Gut, dass du wiederholst – morgen klappt es noch besser.'}</p></div><a class="btn primary" href="#/">Fertig ›</a></div>`;
+      if (firstToday) rewardTick('für den Fit-Check'); return; }
+    const {l, t} = qs[i]; const it = drawItems(t, 1)[0];
+    const c = h('section', 'card fitq'); c.innerHTML = `<div class="dlab">${esc(l.t)}</div><p class="instr">${rich(t.i)}</p>`;
+    const o = MAKE[t.type](it, t, {}); addItemTts(o); c.append(o.el);
+    const row = h('div', 'row'); const b = h('button', 'btn primary', '✓ Prüfen'); b.type = 'button'; const msg = h('span', 'res'); row.append(b, msg); c.append(row); box.append(c);
+    let tries = 0;
+    b.onclick = () => { tries++;
+      if (o.check()) { if (res[i] == null) { res[i] = true; first++; } clearWhy(o); o.el.dataset.lock = 1; b.remove(); msg.className = 'res ok'; msg.textContent = tries === 1 ? 'Richtig! ⚡' : 'Jetzt stimmt’s!';
+        const nb = h('button', 'btn primary', i < qs.length - 1 ? 'Nächste Frage ›' : 'Auswertung ›'); nb.type = 'button'; row.append(nb); nb.onclick = () => { i++; show(); }; dots(); return; }
+      if (res[i] == null) { res[i] = false; fkFromObj(l.id, t, o); }
+      showWhy(o, t, l); msg.className = 'res almost'; msg.textContent = 'Lies die 💡 und probier nochmal.'; dots(); };
+  };
+  show();
+}
+
+/* ---------- Urkunde ---------- */
+function viewUrkunde(id) {
+  const p = PATH[id]; if (!p) return viewHome();
+  const pr = pathProgress(p); const nm = store.get('name', '');
+  document.title = 'Urkunde – ' + p.t;
+  if (!pr.n || pr.done < pr.n) { main.innerHTML = setCrumbs([['Übersicht', '#/'], [p.t, '#/p/' + p.id], ['Urkunde']]) + `<div class="card note">Die Urkunde gibt es, wenn alle Stationen geschafft sind (${pr.done} von ${pr.n}).</div>`; return; }
+  const d = new Date(); const date = d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear();
+  main.innerHTML = `<div class="noprint row" style="margin-bottom:1rem"><a class="btn" href="#/p/${p.id}">‹ Zurück</a><label>Name: <input type="text" id="uname" value="${esc(nm)}" autocomplete="off"></label><button type="button" class="btn primary" id="uprint">🖨 Drucken / als PDF</button></div>
+  <div class="cert"><div class="cframe"><div class="cicon">${p.icon}</div><div class="ctitle">Urkunde</div><p class="clead">Hiermit wird bestätigt, dass</p><div class="cname" id="cname">${esc(nm) || '________________'}</div>
+  <p class="clead">den Lernpfad</p><div class="cpath">„${esc(p.t)}“</div><p class="clead">${KLASSE ? 'für Klasse ' + KLASSE + ' ' : ''}in der ${esc(APP.name)} erfolgreich gemeistert hat.</p>
+  <div class="cstations">${pathFocus(p).map(l => `<span>✓ ${esc(l.t)}</span>`).join('')}</div><div class="cfoot"><span>${date}</span><span>${RANKS[rankOf(REW.stars)][1]} ${esc(RANKS[rankOf(REW.stars)][2])} · ⭐ ${REW.stars}</span></div></div></div>`;
+  $('#uname').oninput = e => { $('#cname').textContent = e.target.value || '________________'; store.set('name', e.target.value.trim()); };
+  $('#uprint').onclick = () => { document.body.classList.add('certp'); window.print(); setTimeout(() => document.body.classList.remove('certp'), 500); };
+}
+
+/* ---------- Wochen-Mission (von der Lehrkraft) ---------- */
+function missionDone(m) { const p = m && PATH[m.p]; if (!p) return false; const pr = pathProgress(p); return pr.n > 0 && pr.done === pr.n; }
+function viewMission(code) {
+  let m = null; try { m = JSON.parse(unb64u(code)); } catch (e) {}
+  if (!m || !PATH[m.p]) { main.innerHTML = '<div class="card note">Dieser Missions-Link ist ungültig.</div>'; return; }
+  if (m.k && !KLASSE) setKlasse(m.k);
+  m.id = m.id || fnv(code).toString(36); store.set('mission', m); raw.set('intro', 1);
+  const p = PATH[m.p];
+  main.innerHTML = `<div class="card mission big"><span class="picon big">${p.icon}</span><div><span class="lp">🎯 Mission deiner Lehrkraft</span><h1>${esc(p.t)}</h1>${m.u ? `<p><b>Bis: ${esc(m.u)}</b></p>` : ''}${m.x ? `<p>${esc(m.x)}</p>` : ''}<p class="lp">Schaffst du alle Stationen, gibt es 5 ⭐ extra.</p><a class="btn primary big" href="#/p/${p.id}">Mission starten ›</a></div></div>`;
+}
+
+/* ---------- Sterne-Code für das Klassenziel ---------- */
+function makeStarCode(name) { const st = stampNow(); return `S-${REW.stars}-${st}-${sig('S', REW.stars, 0, st, name)}`; }
+const STAR_RE = /S-(\d{1,5})-(\d{10})-([A-Z0-9]{5})/g;
+function parseStarCodes(txt) {
+  const out = []; let m, last = 0; STAR_RE.lastIndex = 0;
+  while ((m = STAR_RE.exec(txt))) { const before = txt.slice(last, m.index); last = m.index + m[0].length;
+    const line = before.split('\n').pop().replace(/Code:?\s*$/i, '').replace(/[:;,\t–-]+\s*$/, '').trim();
+    out.push({name: line, stars: +m[1], st: m[2], valid: sig('S', m[1], 0, m[2], line) === m[3]}); }
+  return out;
+}
+function klassenzielCard() {
+  return `<section class="section card"><h2>🌟 Klassenziel – Sterne sammeln</h2><p class="lp">Die SuS erzeugen unter „Meine Erfolge“ einen Sterne-Code (mit Vorname). Codes hier einfügen, je Zeile „Name: Code“. Pro Name zählt der neueste Code.</p>
+   <textarea id="zbulk" rows="5" spellcheck="false" placeholder="Max: S-120-2612081530-K7QZB"></textarea>
+   <div class="row"><label>Ziel: <input type="number" id="zgoal" min="10" step="10" value="${raw.get('kziel', 500)}" style="width:7rem"> ⭐</label><button type="button" class="btn primary" id="zgo">Auswerten</button></div><div id="zres"></div></section>`;
+}
+function wireKlassenziel() {
+  const go = $('#zgo'); if (!go) return;
+  go.onclick = () => {
+    const goal = Math.max(10, +$('#zgoal').value || 500); raw.set('kziel', goal);
+    const codes = parseStarCodes($('#zbulk').value); const best = {};
+    codes.forEach(c => { const k = normName(c.name) || '?'; if (!best[k] || c.st > best[k].st) best[k] = c; });
+    const rows = Object.values(best).sort((a, b) => b.stars - a.stars); const sum = rows.filter(r => r.valid).reduce((a, r) => a + r.stars, 0);
+    $('#zres').innerHTML = rows.length ? `<div class="kziel"><b>${sum} von ${goal} ⭐</b> ${sum >= goal ? '🎉 Ziel erreicht!' : ''}<span class="bar"><i style="width:${Math.min(100, Math.round(100 * sum / goal))}%"></i></span></div>
+      <table class="ptab"><tr><th>Name</th><th>Sterne</th><th>Stand</th><th>Prüfung</th></tr>${rows.map(r => `<tr class="${r.valid ? '' : 'invalid'}"><td>${esc(r.name || '–')}</td><td>${r.stars}</td><td>${stampTxt(r.st)}</td><td>${r.valid ? '✓' : '✗ Name/Code passt nicht'}</td></tr>`).join('')}</table>` : '<p class="res bad">Keine Sterne-Codes gefunden. Format: S-120-2612081530-K7QZB</p>';
+  };
+}
+function missionCard() {
+  return `<section class="section card"><h2>🎯 Wochen-Mission</h2><p class="lp">Wähle einen Lernpfad. Die SuS öffnen den Link oder scannen den QR-Code – der Pfad erscheint dann ganz oben als Mission.</p>
+   <div class="wsform"><label>Lernpfad <select id="mip">${PATHS.map(p => `<option value="${p.id}">${p.icon} ${esc(p.t)}</option>`).join('')}</select></label>
+   <label>Klasse <select id="mik"><option value="0">wie eingestellt</option>${GRADES.map(g => `<option value="${g}">${g}</option>`).join('')}</select></label>
+   <label>Bis <input type="text" id="miu" placeholder="z. B. Freitag, 12.12." style="width:12rem"></label>
+   <label>Hinweis <input type="text" id="mix" placeholder="freiwillig" style="width:14rem"></label></div>
+   <div class="row"><button type="button" class="btn primary" id="migo">Link erzeugen</button></div><div id="mires"></div></section>`;
+}
+function wireMission() {
+  const go = $('#migo'); if (!go) return;
+  go.onclick = () => { const m = {p: $('#mip').value, k: +$('#mik').value || 0, u: $('#miu').value.trim(), x: $('#mix').value.trim()};
+    const url = DEFAULT_URL + '#/m/' + b64u(JSON.stringify(m));
+    $('#mires').innerHTML = `<div class="codeout"><div><input type="text" readonly value="${esc(url)}" class="urlbox" onclick="this.select()"><p class="lp">Link kopieren oder QR-Code zeigen.</p></div><div class="qr">${qrSvg(url, 4)}</div></div>`; };
+}
+
+/* ---------- Einführung beim ersten Start ---------- */
+function introOverlay() {
+  if (raw.get('intro', 0) || window.__GKTEST) return;
+  const slides = [
+    ['🔍', 'Frag die Werkstatt', 'Tippe oben eine Frage ein – zum Beispiel „' + esc((APP.searchHints || (typeof SUCHHILFE_GK !== 'undefined' ? SUCHHILFE_GK : ['Was ist ein Nomen?']))[0]) + '“. Du bekommst eine kurze Erklärung und die passende Lektion.'],
+    ['🧭', 'Geh deinen Lernpfad', 'Jede Station: erst <b>entdecken</b>, dann <b>üben</b> (★ bis ★★★), am Ende ein kurzer <b>Test</b>. Der große Knopf zeigt dir immer, was als Nächstes dran ist.'],
+    ['⭐', 'Sammle Sterne', 'Für jede gelöste Aufgabe gibt es Sterne. Damit steigst du im Rang auf, schaltest neue Figuren frei und holst dir Abzeichen. Jeden Tag wartet ein Tagesziel.'],
+    ['🎒', 'In welcher Klasse bist du?', klassePicker(KLASSE || -1)]];
+  let i = 0; const ov = h('div', 'intro'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); document.body.append(ov);
+  const paint = () => { const s = slides[i];
+    ov.innerHTML = `<div class="ibox"><div class="iicon">${s[0]}</div><h2>${s[1]}</h2><div class="itxt">${s[2]}</div><div class="idots">${slides.map((_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="row"><button type="button" class="btn ghost" id="iskip">Überspringen</button><button type="button" class="btn primary" id="inext">${i < slides.length - 1 ? 'Weiter ›' : 'Los geht’s!'}</button></div></div>`;
+    $('#iskip', ov).onclick = done; $('#inext', ov).onclick = () => { if (i < slides.length - 1) { i++; paint(); } else done(); };
+    $$('[data-kl]', ov).forEach(b => b.onclick = () => { setKlasse(b.dataset.kl); raw.set('klok', 1); $$('[data-kl]', ov).forEach(x => x.classList.toggle('on', x === b)); });
+  };
+  const done = () => { raw.set('intro', 1); ov.remove(); REW = rewState(); updStarBtn(); route(); };
+  paint();
+}
+
+updStarBtn();
+setTimeout(introOverlay, 50);
+window.__GK = {PATHS, searchAll, rewState, lesState, testSolve(lid, lv) { const l = LES[lid]; l.tasks.filter(t => !lv || t.l === lv).forEach(t => { prog(lid).done[t.t] = 1; }); saveProg(); rewardTick('Test-Hook'); route(); }, testTest(lid, pct) { prog(lid).test = pct; saveProg(); rewardTick('für den Test'); route(); }, L, LES, GLOSSAR, gFind, GEN, MAKE, drawItems, quizPool, memoryPairs, huntPool, sortSource, explain, checkCode, makeCode, buildSheet, sheetDocx, staticItem, readable, get FK() { return FK; }, get WS() { return WS; }, HY};
 route();
 })();
 
