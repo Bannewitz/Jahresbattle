@@ -1,0 +1,2993 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Wissensburg</title>
+<meta name="claude:search" content="Lernspiel im Stil eines Tower-Defense-Spiels: Man verteidigt eine gezeichnete Burg gegen kleine Vergesslinge, die über einen Weg laufen. Türme werden nur gebaut oder verbessert, wenn eine Quizfrage aus Geschichte oder Deutsch richtig beantwortet wird. Mit Fragenpaketen, Fragen-Editor für Lehrkräfte und Auswertung als Urkunde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fröhliches Lernspiel für Kl. 5–10, am Beamer und am Tablet
+   IDEA: Bilderbuch-Burg auf einer Wiese – Wissen baut Türme gegen das Vergessen
+   PICTURE: die Spielkarte selbst (Canvas 1280×720), Türme und Vergesslinge gezeichnet
+   COLOUR+TYPE: Wiesengrün, Sandweg, Burgstein, Banner-Rot, Gold; Comic Sans MS / Comic Neue
+   LAYOUT: feste 16:9-Bühne, skaliert; Fenster als Papier-Karten über der Karte */
+:root{color-scheme:light;--ink:#2b2118;--paper:#fffaf0;--line:#dccdae;--gold:#f2b632;--red:#d8452b;--blue:#2f6db5;--ok:#2e9b4f;--no:#c8372d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1f2f1b;overflow:hidden;font-family:"Comic Sans MS","Comic Neue","Chalkboard SE",cursive;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;overflow:hidden;border-radius:8px;box-shadow:0 10px 40px #0009;background:#7cc35a}
+#cv{position:absolute;inset:0;width:1280px;height:720px;display:block;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea,select{font:inherit;font-size:18px}
+.btn{border:3px solid var(--ink);background:#fff;border-radius:12px;padding:8px 18px;font-size:20px;font-weight:700;box-shadow:0 3px 0 var(--ink);min-height:44px}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.gold{background:var(--gold)}.btn.red{background:var(--red);color:#fff}.btn.green{background:#6cc35a}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.panel{background:var(--paper);border:4px solid var(--ink);border-radius:18px;box-shadow:0 8px 0 #0004}
+.hidden{display:none!important}
+.screen{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#1a120a55}
+h1,h2,h3{margin:0;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="cv" width="1280" height="720" aria-label="Spielfeld mit Burg, Weg und Bauplätzen"></canvas>
+
+<style>
+#hud{position:absolute;left:0;right:0;top:0;height:58px;display:flex;align-items:center;gap:8px;padding:0 10px;background:linear-gradient(#45311e,#2d1f12);color:#fff6e0;font-size:19px;font-weight:700;z-index:5;border-bottom:3px solid #1b120a}
+.st{display:flex;align-items:center;gap:6px;background:#0004;border-radius:10px;padding:4px 10px;white-space:nowrap}
+.st small{font-size:14px;opacity:.8}.st.gold{background:#f2b63233;color:#ffe08a;min-width:86px}
+#hud .sp{flex:1}
+#hud .btn{font-size:16px;padding:4px 11px;min-height:40px;border-width:2px;box-shadow:0 2px 0 #000;color:var(--ink);white-space:nowrap}
+.dots i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#fff3;margin:0 2px;border:1px solid #fff5}.dots i.on{background:var(--gold);border-color:var(--gold)}
+#frageBtn{font-size:18px!important;padding:4px 14px!important}#frageBtn:disabled{background:#cfd8c8}
+#frageBtn.wink{animation:wink .5s 3}@keyframes wink{50%{transform:scale(1.15);background:#ffe25c}}
+#blitzBtn.bereit{background:#ffe25c;animation:puls 1s infinite}
+@keyframes puls{50%{transform:scale(1.07)}}
+#toast{position:absolute;top:72px;left:50%;transform:translateX(-50%);z-index:8;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#toast div{background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:6px 16px;font-size:20px;font-weight:700;box-shadow:0 3px 0 #0004;animation:tin .25s}
+@keyframes tin{from{transform:translateY(-10px);opacity:0}}
+</style>
+<div id="hud" class="hidden">
+  <div class="st" title="Leben der Burg">❤️ <span id="hLeben">20</span></div>
+  <div class="st gold" title="Münzen – gibt es nur für richtige Antworten">🪙 <span id="hGold">100</span></div>
+  <div class="st">Welle <span id="hWelle">0/10</span></div>
+  <div class="st" title="Richtig beantwortete Fragen">✔ <span id="hRichtig">0</span><small id="hQuote"></small></div>
+  <div class="st" title="Drei richtige Antworten hintereinander laden den Wissensblitz">Serie <span class="dots" id="hSerie"><i></i><i></i><i></i></span></div>
+  <div class="sp"></div>
+  <button class="btn green" id="frageBtn" title="Taste Q">❓ Frage</button>
+  <button class="btn" id="blitzBtn" disabled title="Taste B">⚡ Blitz <span id="hBlitz">0</span></button>
+  <button class="btn gold" id="welleBtn" title="Taste N">▶ Welle 1 starten</button>
+  <button class="btn" id="tempoBtn" title="Tempo">×1</button>
+  <button class="btn" id="tonBtn" title="Ton an/aus">🔊</button>
+  <button class="btn" id="pauseBtn" title="Pause (Leertaste)">❚❚</button>
+  <button class="btn" id="menuBtn" title="Spiel beenden">✕</button>
+</div>
+<div id="toast"></div>
+
+<style>
+.pop{position:absolute;z-index:7;padding:12px 14px;width:380px}
+.pop h3{font-size:22px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pop .x{border:0;background:none;font-size:24px;line-height:1;padding:4px 8px}
+.pick{display:grid;gap:8px}
+.tcard{border:3px solid var(--ink);border-radius:12px;background:#fff;padding:6px 10px;text-align:left;display:flex;gap:10px;align-items:center;min-height:64px}
+.tcard:hover{background:#fff3cf}
+.tcard canvas{width:60px;height:60px;flex:none}
+.tcard b{display:block;font-size:18px}.tcard small{font-size:15px;line-height:1.2;display:block}
+.pop p{margin:6px 0;font-size:17px;line-height:1.3}
+.pop .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sterne{color:#d99a00;font-size:22px;letter-spacing:2px}
+.pop .geld{margin-left:auto;font-size:17px;background:#fff3cf;border:2px solid #c9a43a;border-radius:8px;padding:1px 8px}
+.tcard .preis{margin-left:auto;font-weight:700;font-size:19px;background:#f2b632;border:2px solid var(--ink);border-radius:10px;padding:2px 8px;white-space:nowrap}.tcard .preis::before{content:'🪙 '}
+.tcard:disabled{opacity:.5;cursor:default;background:#eee}.tcard:disabled .preis{background:#ddd}
+.need{background:#fff3cf;border:2px dashed #c9a43a;border-radius:10px;padding:6px 10px;font-size:16px}
+</style>
+<div id="pop" class="pop panel hidden"></div>
+
+<style>
+#frage{z-index:15;background:#1a120a88}
+#frage .panel{width:1000px;padding:20px 28px 22px;max-height:690px;overflow:auto}
+.fkopf{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:18px}
+.fkopf .tag{background:#2b2118;color:#fff;border-radius:8px;padding:3px 10px;font-size:15px}
+.fziel{font-weight:700;color:#8a5a00}
+.ftext{font-size:32px;line-height:1.25;font-weight:700;margin:12px 0 18px;text-wrap:balance}.ftext .vorschlag{display:block;margin-top:12px;padding:10px 16px;border:3px dashed #c9a43a;border-radius:12px;background:#fff3cf;font-size:28px}
+.antw{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.antw button{text-align:left;font-size:23px;padding:12px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;display:flex;gap:12px;align-items:center;min-height:78px;line-height:1.2}
+.antw button:not(:disabled):hover{background:#fff3cf}
+.antw button .k{flex:none;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:19px}
+.antw button.ok{background:#cdf3cd;border-color:var(--ok)}.antw button.ok .k{background:var(--ok)}
+.antw button.no{background:#ffd6d1;border-color:var(--no)}.antw button.no .k{background:var(--no)}
+.antw button:disabled{cursor:default;color:var(--ink)}
+.erg{margin-top:14px;display:flex;gap:14px;align-items:center}
+.erg .msg{flex:1;font-size:21px;padding:10px 16px;border-radius:12px;line-height:1.3}
+.erg .msg.ok{background:#e3f7e3;border:3px solid var(--ok)}.erg .msg.no{background:#fff0d6;border:3px solid #d08b1d}
+.erg .msg b{display:block;font-size:23px;margin-bottom:2px}
+.vor{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:4px 10px;font-size:17px}
+</style>
+<div id="frage" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="fText">
+  <div class="panel">
+    <div class="fkopf"><span class="fziel" id="fZiel"></span><span><button class="vor" id="fVor" title="Frage vorlesen">🔊 Vorlesen</button> <span class="tag" id="fPack"></span></span></div>
+    <div class="ftext" id="fText"></div>
+    <div class="antw" id="fAntw"></div>
+    <div class="erg hidden" id="fErg"><div class="msg" id="fMsg"></div><button class="btn gold" id="fWeiter">Weiter ↵</button></div>
+  </div>
+</div>
+
+<style>
+#start{background:radial-gradient(circle at 50% 40%,#0000,#1a120a99)}
+.startp{width:1180px;height:672px;padding:22px 28px;display:flex;flex-direction:column}
+.skopf{display:grid;grid-template-columns:auto 1fr auto;align-items:end;column-gap:18px;border-bottom:3px dashed var(--line);padding-bottom:10px}.skopf p{grid-column:1/-1;margin:6px 0 0!important;max-width:none!important}
+.skopf h1{font-size:44px;color:#7a2e12}
+.skopf p{margin:0 0 6px;font-size:17px;line-height:1.3;max-width:640px}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:26px;flex:1;min-height:0;padding-top:8px}
+.cols h2{font-size:23px;margin-bottom:8px}
+#packs{overflow:auto;padding-right:6px;max-height:500px}
+.fach{font-size:16px;font-weight:700;margin:6px 0 4px;color:#7a5a3a}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.chip{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:3px 8px 3px 34px;text-align:left;position:relative;font-size:16px;line-height:1.12;min-height:42px}
+.chip small{display:block;font-size:13px;color:#6b5b48}
+.chip::before{content:"";position:absolute;left:8px;top:50%;width:18px;height:18px;margin-top:-9px;border:2px solid var(--ink);border-radius:5px;background:#fff}
+.chip.on{background:#fff0c2}.chip.on::before{background:var(--gold);content:"✓";font-size:15px;line-height:17px;text-align:center;font-weight:700}
+.einst label{display:block;font-size:17px;margin-bottom:10px}
+.einst input[type=text]{width:100%;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;font-size:18px;margin-top:3px}
+.welten{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.welt{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:3px;font-size:13px;line-height:1.1;text-align:center}.welt canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:6px;margin-bottom:2px}.welt.on{background:var(--gold);font-weight:700;outline:3px solid var(--ink)}
+.srow{margin-bottom:8px}.srow>span{display:block;font-size:16px;margin-bottom:2px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:#fff;padding:7px 4px;font-size:16px;min-height:42px;border-left:2px solid var(--ink)}
+.seg button:first-child{border-left:0}.seg button.on{background:var(--gold);font-weight:700}
+#los{width:100%;font-size:26px;padding:6px;margin-top:4px}
+.shint{font-size:15px;min-height:20px;margin:6px 0 0;color:#8a3a1a}
+.sfuss{display:flex;gap:10px;justify-content:flex-end;grid-column:3;grid-row:1;align-self:center}
+.sfuss .btn{font-size:17px;padding:5px 14px;min-height:40px}
+</style>
+<div id="start" class="screen">
+  <div class="panel startp">
+    <div class="skopf"><h1>Die Wissensburg</h1><div class="sfuss"><button class="btn" id="hilfeBtn">So geht's</button><button class="btn" id="lkBtn">Lehrkraft</button></div><p>Die Vergesslinge wollen in die Burg! Beantworte Fragen richtig, verdiene Münzen und baue damit Türme. Wer aus Fehlern lernt, bekommt einen Bonus.</p></div>
+    <div class="cols">
+      <div><h2>1. Fragen wählen</h2><div id="packs"></div></div>
+      <div class="einst">
+        <h2>2. Einstellungen</h2>
+        <div class="srow"><span>Welt</span><div class="welten" id="welten"></div></div>
+        <div class="srow"><span>Schwierigkeit</span><div class="seg" data-k="diff"><button data-v="leicht">Leicht</button><button data-v="normal">Normal</button><button data-v="schwer">Schwer</button></div></div>
+        <div class="srow"><span>Wellen</span><div class="seg" data-k="wellen"><button data-v="6">6 – kurz</button><button data-v="10">10</button><button data-v="15">15 – lang</button><button data-v="0">∞ endlos</button></div></div>
+        <div class="srow"><span>Während einer Frage läuft das Spiel …</span><div class="seg" data-k="modus"><button data-v="pause">gar nicht</button><button data-v="zeitlupe">in Zeitlupe</button><button data-v="normal">normal weiter</button></div></div>
+        <div class="srow"><span>Nach einer falschen Antwort …</span><div class="seg" data-k="strafe"><button data-v="pause">5 s Lesepause</button><button data-v="abzug">Lesepause, −10 🪙</button><button data-v="frei">keine Pause</button></div></div>
+        <button class="btn gold" id="los">Spiel starten</button>
+        <p class="shint" id="losHint"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.info{width:900px;padding:26px 32px;font-size:20px;line-height:1.4}
+.info h2{font-size:32px;margin-bottom:12px;color:#7a2e12}
+.info ol{margin:0 0 14px;padding-left:28px}.info li{margin-bottom:6px}
+.info kbd{border:2px solid var(--ink);border-bottom-width:3px;border-radius:6px;padding:0 6px;background:#fff;font:inherit;font-size:17px}
+.tlist{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:17px;margin-bottom:14px}
+</style>
+<div id="hilfe" class="screen hidden">
+  <div class="panel info">
+    <h2>So geht's</h2>
+    <ol>
+      <li>Klicke oben auf <b>❓ Frage</b>. Jede richtige Antwort bringt <b>20 🪙 Münzen</b>, ab 3 richtigen in Folge 25, ab 6 sogar 30.</li>
+      <li>Klicke auf einen freien Bauplatz <b>(+)</b> und kaufe einen Turm. Klicke auf einen Turm, um ihn zu verbessern (bis Stufe 3).</li>
+      <li>Falsch? Keine Münzen. Lies die Erklärung genau – die Frage kommt bald wieder. Beantwortest du sie dann richtig, gibt es <b>10 Münzen extra</b>.</li>
+      <li>Lies genau! Manche Fragen sind anders formuliert, und manchmal steht schon eine Antwort da – dann musst du entscheiden: <b>Stimmt das?</b></li>
+      <li>Nach jeder Frage dauert es 4 Sekunden bis zur nächsten. Die erste Welle startet nach 45 Sekunden.</li>
+      <li>3 richtige Antworten hintereinander laden außerdem den <b>⚡ Wissensblitz</b>. Er trifft alle Vergesslinge.</li>
+    </ol>
+    <div class="tlist"><span>🏹 <b>Bogenturm</b> – schnell, ein Ziel</span><span>🪨 <b>Katapult</b> – trifft Gruppen</span><span>🔔 <b>Glockenturm</b> – bremst alle in der Nähe</span><span>🎯 <b>Armbrust</b> – weit und sehr stark</span></div>
+    <p style="font-size:17px;margin:0 0 16px">Tasten: <kbd>Q</kbd> Frage · <kbd>1</kbd>–<kbd>4</kbd> antworten · <kbd>Enter</kbd> weiter · <kbd>Leertaste</kbd> Pause · <kbd>N</kbd> nächste Welle · <kbd>B</kbd> Blitz · <kbd>F</kbd> Vollbild</p>
+    <button class="btn gold" id="hilfeZu">Alles klar!</button>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden"><div class="panel info" style="width:520px;text-align:center"><h2>Pause</h2><p>Die Vergesslinge warten …</p><button class="btn gold" id="weiterBtn">Weiter spielen</button></div></div>
+
+<style>
+.urk{width:1000px;max-height:690px;overflow:auto;padding:24px 34px;text-align:center;background:var(--paper);outline:3px solid var(--ink);outline-offset:-14px}
+.urk h1{font-size:50px;color:#7a2e12;margin-top:6px}
+.urk .esub{font-size:22px;margin:6px 0 4px}
+.urk .ename{font:inherit;font-size:34px;font-weight:700;border:0;border-bottom:3px solid var(--ink);background:transparent;text-align:center;width:520px;padding:0 10px;margin:4px 0 10px;color:var(--ink)}.urk .ename::placeholder{color:#b9a98f;font-weight:400}
+.urk .estern{font-size:46px;color:#d99a00;letter-spacing:6px}
+.est{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}
+.est div{border:2px solid var(--ink);border-radius:12px;padding:8px;background:#fff}.est b{display:block;font-size:30px}.est span{font-size:15px}
+.urk h2{font-size:22px;text-align:left;margin:10px 0 6px}
+#eListe{text-align:left;margin:0;padding-left:26px;font-size:17px;line-height:1.35}
+#eListe li{margin-bottom:8px}#eListe .gel{color:#6b5b48;font-size:15px}#eListe .r{color:var(--ok);font-weight:700}#eListe .e{color:#5a4a38}
+.ebtn{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.edat{font-size:14px;color:#6b5b48;margin-top:8px}
+</style>
+<div id="ende" class="screen hidden">
+  <div class="urk panel">
+    <div class="esub" id="eKopf">Urkunde</div>
+    <h1 id="eTitel">Die Burg hält!</h1>
+    <div class="esub" id="eAn">verliehen an</div>
+    <input class="ename" id="eName" maxlength="30" placeholder="Name hier eintragen" autocomplete="off" aria-label="Name für die Urkunde">
+    <div class="estern" id="eStern">★★★</div>
+    <div class="esub" id="eText"></div>
+    <div class="est"><div><b id="eWellen">0</b><span>Wellen geschafft</span></div><div><b id="eRichtig">0</b><span>richtige Antworten</span></div><div><b id="eQuote">0 %</b><span>Trefferquote</span></div><div><b id="eSerie">0</b><span>längste Serie</span></div><div><b id="eGelernt">0</b><span>Fehler ausgebessert</span></div></div>
+    <h2 id="eListeTitel">Das lohnt sich zu wiederholen</h2>
+    <ol id="eListe"></ol>
+    <div class="edat" id="eDat"></div>
+    <div class="ebtn"><button class="btn gold" id="eNochmal">Nochmal spielen</button><button class="btn" id="eStart">Zum Start</button><button class="btn" id="eDruck">Drucken</button></div>
+  </div>
+</div>
+
+<style>
+.lk{width:1180px;height:672px;padding:20px 26px;display:flex;flex-direction:column;font-size:17px}
+.lk h2{font-size:30px;color:#7a2e12}
+.lkkopf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.tabs{display:flex;gap:6px}.tabs button{border:2px solid var(--ink);background:#fff;border-radius:10px 10px 0 0;padding:6px 14px;font-size:17px}.tabs button.on{background:var(--gold);font-weight:700}
+.lkbody{flex:1;min-height:0;border-top:3px solid var(--ink);padding-top:12px;overflow:auto}
+.lkgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;height:100%}.lkgrid>div{overflow:auto;padding-right:4px}
+#eigenText{width:100%;height:100%;min-height:380px;border:2px solid var(--ink);border-radius:10px;padding:10px;font-family:Consolas,monospace;font-size:15px;line-height:1.4;resize:none}
+.lkbtns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.lkbtns .btn{font-size:16px;padding:4px 12px;min-height:40px}
+pre.fmt{background:#fff;border:2px dashed var(--line);border-radius:10px;padding:10px;font-size:14px;margin:6px 0;white-space:pre-wrap}
+#lkMeld{font-size:16px;line-height:1.35}#lkMeld .f{color:var(--no)}
+.flist h3{font-size:20px;margin:14px 0 4px}.flist ol{margin:0;padding-left:26px}.flist li{margin-bottom:4px}.flist .r{color:var(--ok);font-weight:700}
+.code{display:flex;gap:10px;align-items:center;justify-content:center;flex-direction:column;height:100%}
+.code input{font-size:28px;width:260px;text-align:center;padding:8px;border:3px solid var(--ink);border-radius:12px;letter-spacing:4px}
+#linkOut{width:100%;padding:8px;border:2px solid var(--ink);border-radius:8px;font-size:15px}
+</style>
+<div id="lk" class="screen hidden">
+  <div class="panel lk">
+    <div class="lkkopf"><h2>Lehrkraft-Bereich</h2><div class="tabs" id="lkTabs"><button data-t="eigen" class="on">Eigene Fragen</button><button data-t="alle">Alle Fragen ansehen</button><button data-t="link">Link &amp; Hinweise</button></div><button class="btn" id="lkZu">Zurück</button></div>
+    <div class="lkbody" id="lkBody">
+      <div class="code" id="lkCode"><p>Code für den Lehrkraft-Bereich:</p><input type="text" id="codeIn" autocomplete="off" aria-label="Code"><button class="btn gold" id="codeOk">Öffnen</button><p id="codeMeld" class="shint"></p></div>
+      <div id="lkEigen" class="lkgrid hidden">
+        <textarea id="eigenText" spellcheck="false" aria-label="Eigene Fragen"></textarea>
+        <div>
+          <div class="lkbtns"><button class="btn gold" id="eigenOk">Übernehmen</button><button class="btn" id="eigenVorlage">Eingebaute Fragen einfügen</button></div>
+          <div class="lkbtns"><button class="btn" id="eigenTxt">Als .txt speichern</button><label class="btn" style="display:inline-flex;align-items:center">.txt laden<input type="file" id="eigenDatei" accept=".txt,text/plain" hidden></label><button class="btn" id="eigenSeite">Seite mit meinen Fragen speichern</button></div>
+          <div id="lkMeld"></div>
+          <p style="margin:10px 0 4px"><b>Format</b> (gleiches Format wie in Geschichtswelt und Operatoren-Werkstatt):</p>
+<pre class="fmt"># Dreißigjähriger Krieg | Geschichte | Kl. 7
+Wann begann der Dreißigjährige Krieg?
+~ In welchem Jahr begann der Dreißigjährige Krieg?
++ 1618
+- 1517
+- 1648
+= Mit dem Prager Fenstersturz 1618.</pre>
+          <p style="margin:4px 0;font-size:15px;line-height:1.35">Jede <b>#</b>-Zeile beginnt ein neues Paket (Titel | Fach | Klasse). Eine richtige Antwort (+), 1–3 falsche (−), Erklärung (=) freiwillig. Mit <b>~</b> kannst du andere Formulierungen derselben Frage angeben; das Spiel wechselt dann ab. Etwa jede dritte Frage erscheint automatisch als „Stimmt das?“-Frage. Leerzeile zwischen den Fragen. „Seite speichern“ lädt die HTML-Datei mit deinen Fragen herunter – bei GitHub mit gleichem Namen hochladen, dann haben alle Geräte die Fragen.</p>
+        </div>
+      </div>
+      <div id="lkAlle" class="flist hidden"></div>
+      <div id="lkLink" class="hidden">
+        <p><b>Link mit Voreinstellung:</b> Wähle auf dem Startbildschirm Pakete und Einstellungen und erzeuge dann hier den Link (z. B. für einen QR-Code).</p>
+        <div class="lkbtns"><button class="btn gold" id="linkMach">Link aus aktueller Auswahl</button><button class="btn" id="linkCopy">Kopieren</button></div>
+        <input type="text" id="linkOut" readonly aria-label="Link">
+        <p style="margin-top:14px"><b>Adress-Zusätze:</b> <code>?set=g4,d2</code> Pakete vorwählen · <code>&amp;welt=burg|nil|limes|erz</code> · <code>&amp;wellen=6|10|15|endlos</code> · <code>&amp;modus=pause|zeitlupe|normal</code> · <code>&amp;stufe=leicht|normal|schwer</code> · <code>&amp;strafe=pause|abzug|frei</code></p>
+        <p><b>Im Unterricht:</b> Am Beamer spielt die Klasse gemeinsam (Lehrkraft klickt, Klasse antwortet) oder in Teams am Tablet. Münzen gibt es nur für richtige Antworten. Nach Fehlern erzwingt die Lesepause, dass die Erklärung gelesen wird; die Frage kommt nach wenigen anderen Fragen wieder, und wer sie dann richtig beantwortet, bekommt 10 Münzen extra. Mit „Lesepause, −10“ lohnt sich Raten gar nicht mehr. „Während einer Frage: gar nicht“ ist für schwächere Lesende gedacht, „normal weiter“ für Profis. Falsch beantwortete Fragen stehen am Ende mit Lösung und Erklärung auf der Urkunde – gut als Hausaufgabe oder Stundeneinstieg.</p>
+        <p><b>Münzen:</b> Start 50. Richtige Antwort 20 (Serie ab 3: 25, ab 6: 30), ausgebesserter Fehler +10. Zwischen zwei Fragen liegen 4 Sekunden Spielzeit. Bogenturm 50, Glockenturm 60, Katapult 70, Armbrust 90; Stufe 2 kostet das 1,2-Fache, Stufe 3 das 1,8-Fache. Verkaufen gibt die Hälfte zurück. Besiegte Vergesslinge bringen keine Münzen.</p>
+        <p><b>Datenschutz:</b> Keine Anmeldung, keine Server. Einstellungen und eigene Fragen bleiben nur im Browser dieses Geräts.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="quer" class="screen hidden"><div class="panel info" style="width:600px;text-align:center"><h2>Bitte quer halten</h2><p>Die Wissensburg braucht ein breites Bild. Drehe dein Gerät.</p></div></div>
+</div>
+
+<script type="text/plain" id="fragen-eingebaut">
+# Steinzeit | Geschichte | Kl. 5
+Wie lebten die Menschen in der Altsteinzeit überwiegend?
++ als Jäger und Sammler, die umherzogen
+- als Bauern in festen Dörfern
+- als Händler in großen Städten
+= Die Menschen folgten den Tierherden und sammelten Beeren, Wurzeln und Pilze. Sie lebten als Nomaden.
+
+Was meint man mit „Neolithische Revolution“?
++ den Übergang zu Ackerbau, Viehzucht und Sesshaftigkeit
+- die Erfindung der Schrift
+- den Bau der ersten Pyramiden
+= In der Jungsteinzeit (Neolithikum) wurden die Menschen sesshaft, bauten Getreide an und hielten Tiere.
+
+Woraus stellten die Menschen der Steinzeit vor allem ihre Werkzeuge her?
++ aus Feuerstein, Knochen und Holz
+- aus Bronze
+- aus Eisen
+= Feuerstein lässt sich scharfkantig abschlagen. Metalle wurden erst viel später genutzt.
+
+Welches Tier hat der Mensch als Erstes gezähmt?
++ den Hund (aus dem Wolf)
+- das Pferd
+- die Katze
+= Der Hund stammt vom Wolf ab und begleitete schon die Jäger und Sammler.
+
+Wie heißt der Mann aus der Kupfersteinzeit, der 1991 im Gletschereis der Alpen gefunden wurde?
++ Ötzi
+- Lucy
+- Tutanchamun
+= Ötzi lebte vor etwa 5300 Jahren. Seine Kleidung und Ausrüstung verraten viel über das Leben damals.
+
+Wie nennt man die Zeit, aus der es noch keine schriftlichen Quellen gibt?
++ Vorgeschichte (Ur- und Frühgeschichte)
+- Mittelalter
+- Neuzeit
+= Was wir über diese Zeit wissen, stammt aus Funden wie Werkzeugen, Knochen und Gefäßen.
+
+In welcher Reihenfolge folgen die Zeitalter aufeinander?
++ Steinzeit – Bronzezeit – Eisenzeit
+- Bronzezeit – Steinzeit – Eisenzeit
+- Eisenzeit – Bronzezeit – Steinzeit
+= Die Zeitalter sind nach dem wichtigsten Werkstoff für Werkzeuge und Waffen benannt.
+
+Was ist ein Faustkeil?
++ ein vielseitiges Steinwerkzeug zum Schneiden, Schaben und Hacken
+- eine Waffe aus Bronze
+- ein Musikinstrument aus Knochen
+= Der Faustkeil war über sehr lange Zeit das wichtigste Allzweckwerkzeug der Altsteinzeit.
+
+Warum konnten die Menschen der Jungsteinzeit Vorräte anlegen?
++ Sie ernteten Getreide, das sich lange lagern ließ.
+- Sie jagten jeden Tag ein Mammut.
+- Sie kauften Nahrung auf dem Markt.
+= Getreide hält sich in Gefäßen und Gruben lange. So kamen die Menschen besser durch den Winter.
+
+Was erzählen uns Höhlenmalereien wie die in Lascaux (Frankreich)?
++ welche Tiere die Menschen kannten und jagten
+- wie die Menschen ihre Häuser bauten
+- welche Könige damals herrschten
+= Auf den Bildern sind vor allem Tiere zu sehen: Pferde, Hirsche, Wisente, Auerochsen.
+
+Wonach ist die Kultur der ersten Bauern in Mitteleuropa benannt?
++ nach ihren Tongefäßen mit Bandverzierungen (Bandkeramik)
+- nach ihren Häusern aus Stein
+- nach ihren Werkzeugen aus Eisen
+= Die Bandkeramiker lebten vor etwa 7500 Jahren – auch in Sachsen.
+
+Wie sah ein Haus der Jungsteinzeit meist aus?
++ ein großes Langhaus aus Holz, Flechtwerk und Lehm
+- ein Zelt aus Fellen
+- ein Haus aus Ziegelsteinen mit Glasfenstern
+= In den Langhäusern lebten große Familien mit ihren Vorräten.
+
+Wo lebten die Menschen der Altsteinzeit im Winter oft?
+~ Wo suchten Jäger und Sammler in der Eiszeit Schutz vor Kälte?
++ in Höhlen, unter Felsdächern oder in Zelten aus Fellen
+- in Steinhäusern mit Ziegeldach
+- in Burgen aus Holz
+= Sie brauchten Schutz vor Kälte, Wind und wilden Tieren.
+
+Was veränderte die Nutzung des Feuers für die Menschen?
++ Sie konnten sich wärmen, Fleisch garen und Tiere fernhalten.
+- Sie konnten damit Metall schmelzen und Schwerter schmieden.
+- Sie brauchten keine Kleidung mehr.
+= Feuer gab Wärme, Licht und Schutz. Gegartes Fleisch war leichter zu essen.
+
+Was war ein Mammut?
++ ein ausgestorbener, behaarter Verwandter des Elefanten
+- ein großer Höhlenbär
+- ein Wildpferd der Eiszeit
+= Mammuts lebten in der Eiszeit. Die Menschen nutzten Fleisch, Fell, Knochen und Stoßzähne.
+
+Welche Tiere jagten die Menschen in der Eiszeit in Mitteleuropa häufig?
++ Rentiere und Wildpferde
+- Zebras und Giraffen
+- Kängurus und Koalas
+= Die Rentierherden zogen im Jahreslauf umher. Die Jäger folgten ihnen.
+
+Was bedeutet das Wort „sesshaft“?
+~ Ein Mensch ist „sesshaft“. Was heißt das?
++ an einem festen Ort wohnen
+- immer umherziehen
+- auf dem Meer leben
+= In der Jungsteinzeit wurden die Menschen sesshaft, weil sie ihre Felder pflegen mussten.
+
+Welche Pflanzen bauten die ersten Bauern in Mitteleuropa an?
++ Getreide wie Emmer und Einkorn
+- Kartoffeln und Mais
+- Tomaten und Paprika
+= Kartoffeln, Mais und Tomaten kamen erst nach 1492 aus Amerika nach Europa.
+
+Welche Tiere hielten die Bauern der Jungsteinzeit?
++ Rinder, Schafe, Ziegen und Schweine
+- Truthähne und Lamas
+- Elefanten und Kamele
+= Die Tiere lieferten Fleisch, Milch, Wolle und Leder.
+
+Wie nennt man Menschen, die Funde aus der Vergangenheit ausgraben und erforschen?
++ Archäologen
+- Astronomen
+- Meteorologen
+= Astronomen erforschen die Sterne, Meteorologen das Wetter.
+
+Was ist eine Sachquelle?
+~ Ein Faustkeil ist eine Sachquelle. Was ist damit gemeint?
++ ein Gegenstand aus der Vergangenheit, zum Beispiel ein Werkzeug
+- ein Text in einem alten Buch
+- eine Erzählung der Großeltern
+= Texte sind Textquellen. Erzählungen von Zeitzeugen sind mündliche Quellen.
+
+Wozu dienten Mahlsteine in der Jungsteinzeit?
++ um Getreidekörner zu Mehl zu zerreiben
+- um Feuer zu machen
+- als Waffe bei der Jagd
+= Aus dem Mehl wurden Brei und Fladenbrot gemacht.
+
+Welche neue Technik kam in der Jungsteinzeit auf?
++ das Töpfern von Gefäßen aus Ton
+- das Gießen von Eisen
+- das Drucken von Büchern
+= In Tongefäßen konnte man Vorräte lagern und kochen.
+
+Was veränderte sich durch die Sesshaftigkeit bei der Arbeit?
++ Es gab mehr Arbeitsteilung und neue Tätigkeiten wie Töpfern und Weben.
+- Alle Menschen gingen nur noch jagen.
+- Niemand musste mehr arbeiten.
+= Nicht alle mussten nun dasselbe tun. Manche wurden zum Beispiel besonders gute Handwerker.
+
+Welche andere Menschenart lebte während der Eiszeit in Europa?
++ der Neandertaler
+- die Römer
+- die Germanen
+= Der Neandertaler starb vor etwa 40.000 Jahren aus. Benannt ist er nach einem Fundort bei Düsseldorf.
+
+# Altes Ägypten | Geschichte | Kl. 5
+Warum nennt man Ägypten ein „Geschenk des Nils“?
++ Die Nilüberschwemmung brachte fruchtbaren Schlamm auf die Felder.
+- Der Nil brachte Gold aus den Bergen.
+- Am Nil regnete es besonders viel.
+= Ohne den Nil wäre Ägypten fast nur Wüste. Der Schlamm machte die Landwirtschaft möglich.
+
+Wer stand an der Spitze des ägyptischen Staates?
++ der Pharao
+- der Kaiser
+- der Konsul
+= Der Pharao galt als Sohn des Sonnengottes und als Gott auf Erden.
+
+Wozu dienten die großen Pyramiden von Gizeh?
++ als Grabmäler für Pharaonen
+- als Kornspeicher
+- als Wohnhäuser für Priester
+= In den Pyramiden sollten die Pharaonen für ihr Leben nach dem Tod geschützt ruhen.
+
+Wie heißt die Bilderschrift der alten Ägypter?
++ Hieroglyphen
+- Keilschrift
+- Runen
+= Hieroglyphen bedeutet „heilige Zeichen“. Die Keilschrift stammt aus Mesopotamien.
+
+Wer schrieb im alten Ägypten Ernten, Steuern und Befehle auf?
++ die Schreiber
+- die Bauern
+- die Sklaven
+= Nur wenige konnten schreiben. Schreiber hatten deshalb ein hohes Ansehen.
+
+Mit welchem Fund konnte man die Hieroglyphen entziffern?
++ mit dem Stein von Rosette
+- mit dem Grab des Tutanchamun
+- mit der Sphinx von Gizeh
+= Der Stein trägt denselben Text in drei Schriften. 1822 entzifferte Jean-François Champollion damit die Hieroglyphen.
+
+Warum mumifizierten die Ägypter ihre Toten?
++ Sie glaubten, der Körper müsse für das Leben nach dem Tod erhalten bleiben.
+- Sie wollten Krankheiten heilen.
+- Sie wollten die Toten im Tempel ausstellen.
+= Der Körper sollte für das Jenseits unversehrt bleiben.
+
+Welche Gruppe war im alten Ägypten am größten?
++ die Bauern
+- die Priester
+- die Beamten
+= Die Bauern ernährten alle anderen und mussten Abgaben leisten.
+
+Wessen fast unberührtes Grab entdeckte Howard Carter 1922?
++ das Grab des Tutanchamun
+- das Grab des Cheops
+- das Grab der Kleopatra
+= Die Grabbeigaben, z. B. die goldene Totenmaske, sind heute weltberühmt.
+
+Worauf schrieben die Ägypter häufig?
++ auf Papyrus
+- auf gedrucktes Papier
+- auf Schiefertafeln
+= Papyrus wurde aus der gleichnamigen Pflanze am Nil hergestellt.
+
+Was gehört zu den Merkmalen einer Hochkultur?
++ Schrift, Verwaltung und große Bauwerke
+- ein Leben als Jäger und Sammler
+- Wohnen in Höhlen
+= Dazu kommen Arbeitsteilung, Religion mit Priestern und eine Herrscherin oder ein Herrscher.
+
+Wie hieß der Sonnengott der Ägypter?
++ Re (auch Ra)
+- Zeus
+- Jupiter
+= Zeus war ein griechischer, Jupiter ein römischer Gott.
+
+Wo liegt Ägypten?
++ im Nordosten Afrikas
+- in Südamerika
+- in Ostasien
+= Ägypten liegt am Nil und grenzt an das Mittelmeer.
+
+Warum mussten die Ägypter den Beginn der Nilflut genau vorhersagen?
++ um rechtzeitig zu säen und zu ernten
+- um Schiffe für den Krieg zu bauen
+- um die Pyramiden zu schützen
+= Dafür beobachteten sie den Himmel und entwickelten einen Kalender mit 365 Tagen.
+
+Wie leiteten die Ägypter Wasser auf Felder, die weiter vom Nil entfernt lagen?
++ über Bewässerungskanäle
+- mit Aquädukten aus Stein
+- mit Wasserleitungen aus Metall
+= Die Kanäle mussten gemeinsam gebaut und gepflegt werden. Dafür brauchte man eine gute Verwaltung.
+
+Was war ein Wesir?
++ der höchste Beamte nach dem Pharao
+- ein ägyptischer Gott
+- ein Bauer am Nil
+= Der Wesir leitete die Verwaltung im Auftrag des Pharaos.
+
+Welches Tier verehrten die Ägypter besonders und verbanden es mit der Göttin Bastet?
++ die Katze
+- das Pferd
+- den Elefanten
+= Katzen wurden sogar mumifiziert und bestattet.
+
+Wie heißt die Figur mit Löwenkörper und Menschenkopf bei Gizeh?
++ die Sphinx
+- der Minotaurus
+- der Greif
+= Der Minotaurus stammt aus griechischen Sagen.
+
+Welche Pyramide ist die größte in Gizeh?
++ die Cheops-Pyramide
+- die Pyramide des Tutanchamun
+- die Pyramide der Kleopatra
+= Sie war ursprünglich rund 146 Meter hoch. Tutanchamun und Kleopatra hatten keine Pyramiden.
+
+Wer baute die Pyramiden nach heutigem Wissen?
++ Tausende Arbeiter und Handwerker, die versorgt und bezahlt wurden
+- Außerirdische
+- nur Sklaven aus fremden Ländern
+= Funde von Arbeitersiedlungen bei Gizeh zeigen, wie die Arbeiter lebten.
+
+Was gaben die Ägypter ihren Toten mit ins Grab?
++ Grabbeigaben wie Nahrung, Schmuck und Figuren
+- gar nichts
+- nur Münzgeld
+= Die Toten sollten im Jenseits gut versorgt sein.
+
+Wie bezahlten die Bauern im alten Ägypten ihre Abgaben meist?
++ mit einem Teil ihrer Ernte
+- mit Münzen
+- mit Papiergeld
+= Münzen gab es im alten Ägypten lange Zeit nicht.
+
+Wer war Hatschepsut?
++ eine Frau, die als Pharao herrschte
+- eine Göttin des Nils
+- eine berühmte Schreiberin
+= Hatschepsut regierte etwa 20 Jahre lang und ließ viele Bauwerke errichten.
+
+Welcher Gott wird mit Schakalkopf dargestellt und war für die Toten zuständig?
++ Anubis
+- Re
+- Zeus
+= Anubis galt als Beschützer der Toten und der Einbalsamierung.
+
+Was ist ein Obelisk?
++ ein hoher, spitzer Steinpfeiler mit Inschriften
+- ein Grab unter der Erde
+- ein Boot aus Papyrus
+= Obelisken standen oft paarweise vor Tempeln.
+
+# Griechen und Römer | Geschichte | Kl. 5/6
+In welcher griechischen Stadt entstand die Demokratie?
++ Athen
+- Sparta
+- Rom
+= In Athen entschied die Volksversammlung über wichtige Fragen.
+
+Was bedeutet „Demokratie“?
++ Herrschaft des Volkes
+- Herrschaft eines Einzelnen
+- Herrschaft der Götter
+= Das Wort kommt aus dem Griechischen: demos = Volk, kratia = Herrschaft.
+
+Wer durfte in der Volksversammlung Athens mitbestimmen?
++ nur erwachsene männliche Bürger
+- alle Einwohner, auch Frauen und Sklaven
+- nur der König
+= Frauen, Sklaven und Fremde waren ausgeschlossen. Mitbestimmen durfte nur eine Minderheit.
+
+Zu Ehren welches Gottes fanden die Olympischen Spiele statt?
++ Zeus
+- Poseidon
+- Mars
+= Die Spiele fanden in Olympia statt, einem Heiligtum des Zeus.
+
+Wann wurde Rom der Sage nach gegründet?
++ 753 v. Chr.
+- 753 n. Chr.
+- 1453 n. Chr.
+= Merkspruch: „Sieben, fünf, drei – Rom schlüpft aus dem Ei.“
+
+Wer gründete Rom der Sage nach?
++ Romulus
+- Caesar
+- Augustus
+= Der Sage nach wurden Romulus und sein Bruder Remus von einer Wölfin gesäugt.
+
+Wer war der erste römische Kaiser?
++ Augustus
+- Julius Caesar
+- Nero
+= Caesar war Diktator, aber kein Kaiser. Augustus herrschte ab 27 v. Chr.
+
+Was war der Limes?
++ eine befestigte Grenze des Römischen Reiches zu den Germanen
+- eine römische Wasserleitung
+- ein Wagenrennen im Circus
+= Der Limes bestand aus Palisaden, Wällen, Mauern und Wachtürmen.
+
+Wozu dienten Aquädukte?
++ Sie leiteten Wasser in die Städte.
+- Sie schützten vor Angriffen.
+- Sie waren Theater.
+= Manche Aquädukte führten das Wasser über weite Strecken mit leichtem Gefälle.
+
+Welche Sprache sprachen die Römer?
++ Latein
+- Griechisch
+- Italienisch
+= Aus dem Latein entstanden später Italienisch, Französisch, Spanisch und andere Sprachen.
+
+Wie heißt die Schlacht im Jahr 9 n. Chr., in der Germanen unter Arminius drei römische Legionen besiegten?
++ Varusschlacht
+- Schlacht bei Marathon
+- Schlacht bei den Thermopylen
+= Benannt ist sie nach dem römischen Feldherrn Varus.
+
+Wer hatte in der frühen Römischen Republik die meiste Macht?
++ die Patrizier (reiche Adelsfamilien)
+- die Plebejer
+- die Sklaven
+= Die Plebejer erkämpften sich nach und nach mehr Rechte.
+
+Wie nennt man die griechischen Stadtstaaten?
++ Poleis (Einzahl: Polis)
+- Provinzen
+- Legionen
+= Jede Polis hatte ihre eigenen Gesetze, zum Beispiel Athen und Sparta.
+
+Welche griechische Polis war für die strenge Erziehung ihrer Jungen zu Kriegern bekannt?
++ Sparta
+- Athen
+- Olympia
+= In Sparta lebten Jungen ab etwa sieben Jahren in Gruppen und wurden militärisch ausgebildet.
+
+Wo wohnten die griechischen Götter der Sage nach?
++ auf dem Olymp
+- in Olympia
+- auf dem Kapitol
+= Der Olymp ist ein Berg. Olympia war ein Heiligtum des Zeus, in dem die Spiele stattfanden.
+
+Wie oft fanden die Olympischen Spiele in der Antike statt?
++ alle vier Jahre
+- jedes Jahr
+- alle zehn Jahre
+= Während der Spiele sollte in Griechenland Frieden herrschen.
+
+Was war eine römische Legion?
++ eine große Einheit des römischen Heeres
+- ein römischer Tempel
+- ein römisches Gesetz
+= Eine Legion bestand aus mehreren Tausend Soldaten.
+
+Wie heißt das große Amphitheater in Rom, in dem Gladiatoren kämpften?
++ Kolosseum
+- Pantheon
+- Forum
+= Das Pantheon war ein Tempel für alle Götter, das Forum der Marktplatz.
+
+Was war das Forum in einer römischen Stadt?
++ der zentrale Platz für Markt, Politik und Gericht
+- ein Badehaus
+- eine Kaserne
+= Am Forum standen Tempel, Läden und Gebäude für Versammlungen.
+
+Wie nennt man die römischen Badehäuser?
++ Thermen
+- Aquädukte
+- Amphitheater
+= In den Thermen trafen sich die Menschen zum Baden, Sport und Reden.
+
+Welcher Vulkan begrub im Jahr 79 n. Chr. die Stadt Pompeji?
++ der Vesuv
+- der Ätna
+- der Olymp
+= Unter der Asche blieb die Stadt erhalten. Heute zeigt sie, wie Römer lebten.
+
+Wer wurde 44 v. Chr. in Rom ermordet?
++ Gaius Julius Caesar
+- Augustus
+- Romulus
+= Senatoren töteten ihn, weil sie fürchteten, er wolle König werden.
+
+Was bedeutet der Ausdruck „Brot und Spiele“?
++ Herrscher hielten das Volk mit Essen und Unterhaltung zufrieden.
+- Die Römer aßen nur Brot.
+- Kinder spielten in Bäckereien.
+= Getreide wurde verteilt, und es gab Wagenrennen und Gladiatorenkämpfe.
+
+Welche Stadt am Rhein wurde von den Römern gegründet?
++ Köln
+- Dresden
+- Leipzig
+= Der Name kommt von „Colonia“. Sachsen lag nie im Römischen Reich.
+
+Welches römische Zahlzeichen steht für 10?
+~ Welche Zahl bedeutet das römische Zeichen X?
++ X bedeutet 10
+- X bedeutet 5
+- X bedeutet 50
+= V steht für 5, L für 50, C für 100.
+
+Wie hießen die Vertreter der Plebejer, die Beschlüsse mit „Veto“ verhindern konnten?
++ Volkstribune
+- Konsuln
+- Senatoren
+= „Veto“ ist Latein und heißt „Ich verbiete“.
+
+# Mittelalter | Geschichte | Kl. 6
+Wie nennt man die Ordnung, in der ein Herr Land verleiht und dafür Treue und Dienste bekommt?
++ Lehnswesen
+- Demokratie
+- Absolutismus
+= Der Lehnsherr gab ein Lehen, der Lehnsmann (Vasall) schwor Treue und leistete Kriegsdienst.
+
+Wer stand an der Spitze der Lehnspyramide?
++ der König
+- der Ritter
+- der Bauer
+= Der König verlieh Land an Fürsten. Diese gaben Teile davon an Ritter weiter.
+
+Was bedeutet „Grundherrschaft“?
++ Bauern bewirtschaften das Land eines Grundherrn und müssen Abgaben und Dienste leisten.
+- Bauern besitzen eigenes Land und sind völlig frei.
+- Der König verteilt Land an die Städte.
+= Viele Bauern waren unfrei. Sie leisteten Frondienste und gaben einen Teil der Ernte ab.
+
+Welche drei Stände gab es nach der Vorstellung im Mittelalter?
++ Geistliche, Adel und Bauern
+- Bürger, Arbeiter und Beamte
+- Kaiser, Papst und Ritter
+= Die Lehre lautete: Die einen beten, die anderen kämpfen, die dritten arbeiten.
+
+In welchem Jahr wurde Karl der Große in Rom zum Kaiser gekrönt?
++ 800
+- 1000
+- 476
+= Papst Leo III. krönte ihn am Weihnachtstag des Jahres 800.
+
+Was bedeutet der Spruch „Stadtluft macht frei“?
++ Wer ein Jahr und einen Tag in der Stadt lebte, war frei von seinem Grundherrn.
+- In der Stadt war die Luft sauberer als auf dem Land.
+- Bürger mussten keine Steuern zahlen.
+= Das galt in vielen, aber nicht in allen Städten.
+
+Wie hießen die Zusammenschlüsse der Handwerker in der Stadt?
++ Zünfte
+- Lehen
+- Orden
+= Die Zünfte regelten Preise, Qualität und Ausbildung (Lehrling – Geselle – Meister).
+
+Nach welcher Regel lebten viele Mönche?
++ „Bete und arbeite“ (ora et labora)
+- „Teile und herrsche“
+- „Brot und Spiele“
+= Die Regel geht auf Benedikt von Nursia zurück.
+
+Was waren die Kreuzzüge?
++ Kriegszüge christlicher Heere, vor allem um Jerusalem zu erobern
+- Pilgerreisen nach Rom ohne Waffen
+- Handelsreisen nach China
+= Der erste Kreuzzug begann 1096. Auf allen Seiten gab es viele Opfer.
+
+Wer ließ 929 die Burg Meißen gründen?
++ König Heinrich I.
+- Karl der Große
+- August der Starke
+= Meißen gilt deshalb als „Wiege Sachsens“.
+
+Wie wurde ein Junge im Mittelalter zum Ritter?
++ Page – Knappe – Ritterschlag
+- Mönch – Abt – Ritter
+- Lehrling – Geselle – Meister
+= „Lehrling – Geselle – Meister“ ist der Weg im Handwerk.
+
+Was fand man um 1168 bei Freiberg im Erzgebirge?
++ Silber
+- Erdöl
+- Steinkohle
+= Das Silber machte die Markgrafen von Meißen reich. Freiberg wuchs schnell zur Bergstadt.
+
+Welche Zeit nennt man ungefähr Mittelalter?
++ etwa von 500 bis 1500 n. Chr.
+- etwa von 3000 bis 1000 v. Chr.
+- etwa von 1800 bis 1900
+= Es liegt zwischen Antike und Neuzeit.
+
+Wie hieß die Abgabe von einem Zehntel der Ernte an die Kirche?
++ der Zehnt
+- der Zoll
+- die Maut
+= Die Bauern mussten außerdem Abgaben an ihren Grundherrn leisten.
+
+Was ist ein Lehen?
+~ Ein König vergibt ein Lehen. Was gibt er?
++ Land oder ein Amt, das ein Herr verleiht
+- eine Burgmauer
+- ein Kirchenlied
+= Wer ein Lehen bekam, schuldete dem Herrn Treue und Dienste.
+
+Wie heißt der höchste und stärkste Turm einer Burg?
++ Bergfried
+- Palas
+- Zwinger
+= Der Palas war das Wohngebäude. Der Zwinger war der Bereich zwischen zwei Mauern.
+
+Was war ein Turnier?
++ ein Kampfspiel der Ritter
+- ein Gottesdienst
+- ein Markttag
+= Turniere dienten als Übung und als Fest für den Adel.
+
+Welche Krankheit tötete ab 1347 Millionen Menschen in Europa?
++ die Pest
+- die Grippe
+- die Masern
+= Etwa ein Drittel der Menschen in Europa starb daran.
+
+Wo wurden Bücher im Mittelalter meist von Hand abgeschrieben?
++ in Klöstern
+- in Fabriken
+- in Druckereien
+= Druckereien gab es erst ab etwa 1450.
+
+Welche Sprache benutzte die Kirche im Mittelalter?
++ Latein
+- Deutsch
+- Englisch
+= Gottesdienste und viele Bücher waren auf Latein.
+
+Wer war im Mittelalter das Oberhaupt der Kirche im Westen?
++ der Papst
+- der Kaiser
+- der Abt
+= Ein Abt leitete ein Kloster.
+
+Was war die Hanse?
++ ein Bund von Kaufleuten und Handelsstädten
+- ein Ritterorden
+- eine Burg an der Ostsee
+= Lübeck war ihr wichtigstes Zentrum.
+
+Was war ein Markgraf?
++ ein Fürst, der ein Grenzgebiet (eine Mark) verwaltete
+- ein Händler auf dem Markt
+- ein Bauer mit eigenem Land
+= Aus der Mark Meißen entstand später Sachsen.
+
+Wie nennt man eine Reise zu einem heiligen Ort, um dort zu beten?
++ Pilgerfahrt
+- Kreuzzug
+- Turnier
+= Kreuzzüge waren Kriegszüge. Pilger reisten zum Beispiel nach Rom oder Santiago de Compostela.
+
+Was wurde ein Lehrling nach seiner Ausbildung bei einem Meister?
++ Geselle
+- Ritter
+- Mönch
+= Viele Gesellen gingen danach auf Wanderschaft, um zu lernen.
+
+# Reformation, 30-jähriger Krieg, Absolutismus | Geschichte | Kl. 7
+In welchem Jahr veröffentlichte Martin Luther seine 95 Thesen?
++ 1517
+- 1492
+- 1618
+= Der Tag der Veröffentlichung, der 31. Oktober, ist heute Reformationstag – in Sachsen ein Feiertag.
+
+Wogegen richteten sich Luthers Thesen vor allem?
++ gegen den Ablasshandel
+- gegen den Kaiser
+- gegen die Bauern
+= Luther kritisierte, dass man sich mit Geld von Sündenstrafen freikaufen sollte.
+
+Was versprach ein Ablassbrief?
++ den Erlass von Sündenstrafen gegen Geld
+- Befreiung von allen Steuern
+- einen Platz im Stadtrat
+= Mit dem Geld wurde unter anderem der Neubau des Petersdoms in Rom bezahlt.
+
+Wo übersetzte Luther das Neue Testament ins Deutsche?
++ auf der Wartburg
+- in Rom
+- in Dresden
+= Dort versteckte ihn 1521/22 der sächsische Kurfürst Friedrich der Weise.
+
+Welche Erfindung half, Luthers Schriften schnell zu verbreiten?
++ der Buchdruck mit beweglichen Buchstaben
+- die Dampfmaschine
+- das Telefon
+= Johannes Gutenberg hatte den Buchdruck um 1450 erfunden.
+
+Welches Ereignis gilt als Beginn des Dreißigjährigen Krieges?
++ der Prager Fenstersturz 1618
+- die Schlacht bei Lützen 1632
+- der Westfälische Frieden 1648
+= Protestantische Adlige warfen kaiserliche Statthalter aus einem Fenster der Prager Burg.
+
+Mit welchem Frieden endete der Dreißigjährige Krieg?
++ mit dem Westfälischen Frieden 1648
+- mit dem Augsburger Religionsfrieden 1555
+- mit dem Frieden von Versailles 1919
+= Verhandelt wurde in Münster und Osnabrück.
+
+Wie versorgten sich viele Söldnerheere im Dreißigjährigen Krieg?
++ Sie plünderten Dörfer und Städte, durch die sie zogen.
+- Sie bekamen Essen aus Lagerhäusern des Kaisers.
+- Sie bauten selbst Getreide an.
+= Für die Landbevölkerung war das eine Katastrophe. Man sagte: „Der Krieg ernährt den Krieg.“
+
+Welcher schwedische König fiel 1632 in der Schlacht bei Lützen, nahe Leipzig?
++ Gustav II. Adolf
+- Karl XII.
+- Ludwig XIV.
+= Schweden kämpfte auf der Seite der Protestanten.
+
+Welcher Satz wird Ludwig XIV. zugeschrieben?
++ „Der Staat bin ich.“
+- „Ich kam, sah und siegte.“
+- „Wir sind das Volk.“
+= Wahrscheinlich hat er ihn nie so gesagt. Er passt aber zu seinem Herrschaftsverständnis.
+
+Was bedeutet Absolutismus?
++ Ein Herrscher regiert allein und ist nicht an Gesetze oder ein Parlament gebunden.
+- Das Volk wählt seine Regierung.
+- Der Papst regiert alle Länder.
+= „absolutus“ heißt „losgelöst“ – von den Gesetzen.
+
+Wie hieß das prächtige Schloss Ludwigs XIV.?
++ Versailles
+- Sanssouci
+- Neuschwanstein
+= Am Hof von Versailles mussten die Adligen dem König dienen und ihn bewundern.
+
+Welcher sächsische Kurfürst ließ Dresden im Barock prächtig ausbauen, zum Beispiel den Zwinger?
++ August der Starke
+- Friedrich der Große
+- Heinrich I.
+= August der Starke war auch König von Polen. Er nahm sich Ludwig XIV. zum Vorbild.
+
+Wer erreichte 1492 Amerika und hielt es für Indien?
++ Christoph Kolumbus
+- Vasco da Gama
+- Martin Luther
+= Vasco da Gama fand 1498 den Seeweg nach Indien.
+
+Wie nennt man die Anhänger der Reformation in Deutschland?
++ Protestanten
+- Hugenotten
+- Katholiken
+= Hugenotten nannte man die Protestanten in Frankreich.
+
+Vor welchem Reichstag sollte Luther 1521 seine Lehre widerrufen?
++ vor dem Reichstag in Worms
+- vor dem Reichstag in Augsburg
+- vor dem Stadtrat in Leipzig
+= Luther widerrief nicht. Danach wurde er geächtet.
+
+Was regelte der Augsburger Religionsfrieden von 1555?
++ Der Landesherr bestimmte die Konfession seiner Untertanen.
+- Alle mussten katholisch werden.
+- Jeder durfte seine Religion frei wählen.
+= Man fasste es später so zusammen: „Wessen Land, dessen Religion“.
+
+Was forderten die Bauern 1525 in den Zwölf Artikeln unter anderem?
++ die Abschaffung der Leibeigenschaft
+- den Bau neuer Burgen
+- die Wahl eines neuen Papstes
+= Sie beriefen sich dabei auf die Bibel.
+
+Wie endete der Bauernkrieg 1525?
++ Die Heere der Fürsten besiegten die Bauern blutig.
+- Die Bauern übernahmen die Macht im Reich.
+- Es gab keine Kämpfe, nur Verhandlungen.
+= Bei Frankenhausen in Thüringen wurden Tausende Bauern getötet.
+
+Wer war Thomas Müntzer?
++ ein Prediger, der im Bauernkrieg die aufständischen Bauern unterstützte
+- ein Papst
+- ein König von Schweden
+= Er wurde 1525 nach der Niederlage hingerichtet.
+
+Wer war Wallenstein?
++ ein Feldherr des Kaisers im Dreißigjährigen Krieg
+- ein schwedischer König
+- ein Reformator
+= Er wurde 1634 ermordet.
+
+Wie viele Menschen im Reich starben ungefähr im Dreißigjährigen Krieg?
+~ Welcher Teil der Bevölkerung im Reich kam im Dreißigjährigen Krieg ungefähr ums Leben?
++ etwa ein Drittel, in manchen Gegenden mehr
+- fast niemand
+- alle Menschen
+= Viele starben nicht in Schlachten, sondern an Hunger und Seuchen.
+
+Wer waren die Hugenotten?
++ Protestanten in Frankreich
+- Ritter des Papstes
+- Bauern aus Sachsen
+= 1685 nahm ihnen Ludwig XIV. ihre Rechte. Viele flohen, zum Beispiel nach Brandenburg.
+
+In welchem Kunststil wurde der Dresdner Zwinger gebaut?
++ Barock
+- Gotik
+- Romanik
+= Der Barock liebte Pracht, Schwung und viel Schmuck.
+
+Was war ein stehendes Heer?
++ ein Heer, das dauerhaft bestand, auch in Friedenszeiten
+- ein Heer, das nur im Krieg angeworben wurde
+- ein Heer aus Bauern, die nebenbei kämpften
+= Es kostete viel Geld, sicherte aber die Macht des Königs.
+
+Woher bekam Ludwig XIV. vor allem das Geld für Hof, Schlösser und Heer?
++ aus den Steuern des Dritten Standes
+- vom Papst
+- aus Spenden des Adels
+= Adel und Geistliche mussten kaum Steuern zahlen.
+
+# Revolutionen und Industrialisierung | Geschichte | Kl. 7/8
+Mit welchem Ereignis begann am 14. Juli 1789 die Französische Revolution?
++ mit dem Sturm auf die Bastille
+- mit der Hinrichtung des Königs
+- mit der Kaiserkrönung Napoleons
+= Die Bastille war ein Gefängnis in Paris und ein Zeichen für die Macht des Königs.
+
+Welcher Leitspruch gehört zur Französischen Revolution?
++ Freiheit, Gleichheit, Brüderlichkeit
+- Einigkeit und Recht und Freiheit
+- Gott, König, Vaterland
+= „Einigkeit und Recht und Freiheit“ stammt aus dem Lied der Deutschen (1841).
+
+Welcher Stand musste vor 1789 in Frankreich fast alle Steuern zahlen?
++ der Dritte Stand
+- der Adel
+- die Geistlichen
+= Zum Dritten Stand gehörten Bauern, Handwerker und Bürger – fast die ganze Bevölkerung.
+
+Was steht am Anfang der Erklärung der Menschen- und Bürgerrechte von 1789?
++ Die Menschen sind frei und gleich an Rechten geboren.
+- Der König regiert von Gottes Gnaden.
+- Nur Adlige dürfen Ämter übernehmen.
+= Die Rechte galten damals aber nicht für alle: Frauen blieben zum Beispiel ausgeschlossen.
+
+Wer krönte sich 1804 selbst zum Kaiser der Franzosen?
++ Napoleon Bonaparte
+- Ludwig XVI.
+- Maximilien Robespierre
+= Napoleon setzte sich die Krone in Paris selbst auf.
+
+Wo wurde Napoleon 1813 in der „Völkerschlacht“ besiegt?
++ bei Leipzig
+- bei Waterloo
+- bei Austerlitz
+= Daran erinnert das Völkerschlachtdenkmal. Endgültig verlor Napoleon 1815 bei Waterloo.
+
+Wo tagte 1848/49 das erste frei gewählte gesamtdeutsche Parlament?
++ in der Paulskirche in Frankfurt am Main
+- im Reichstag in Berlin
+- in der Frauenkirche in Dresden
+= Die Verfassung der Paulskirche trat nie in Kraft. Die Revolution scheiterte.
+
+In welchem Land begann die Industrialisierung?
++ in England
+- in Russland
+- in Italien
+= Kohle, Eisen, Kapital und neue Erfindungen kamen dort zuerst zusammen.
+
+Welche Maschine trieb die Industrialisierung an und wurde von James Watt verbessert?
++ die Dampfmaschine
+- der Elektromotor
+- der Verbrennungsmotor
+= Dampfmaschinen trieben Webstühle, Pumpen und später Lokomotiven an.
+
+Zwischen welchen Städten fuhr ab 1839 die erste deutsche Ferneisenbahn?
++ Leipzig und Dresden
+- Hamburg und München
+- Köln und Berlin
+= Die allererste deutsche Eisenbahn fuhr schon 1835 – aber nur 6 km von Nürnberg nach Fürth.
+
+Was meint man mit der „sozialen Frage“?
++ die Not der Arbeiterfamilien: lange Arbeitszeiten, niedrige Löhne, schlechte Wohnungen
+- den Streit darüber, wer König wird
+- den Streit zwischen Katholiken und Protestanten
+= Auch Kinder mussten oft in Fabriken arbeiten.
+
+Was führte Bismarck in den 1880er-Jahren ein?
++ Kranken-, Unfall- und Rentenversicherung
+- das Wahlrecht für Frauen
+- den Achtstundentag
+= Bismarck wollte damit auch die Arbeiter von der Sozialdemokratie fernhalten.
+
+Wann wurde das Deutsche Kaiserreich gegründet?
++ 1871
+- 1848
+- 1918
+= Wilhelm I. wurde im Spiegelsaal von Versailles zum Deutschen Kaiser ausgerufen.
+
+Welcher französische König wurde 1793 hingerichtet?
++ Ludwig XVI.
+- Ludwig XIV.
+- Napoleon
+= Ludwig XIV. lebte etwa hundert Jahre früher.
+
+Was waren die Generalstände?
++ eine Versammlung von Vertretern der drei Stände
+- eine Armee des Königs
+- ein Gericht in Paris
+= Sie traten 1789 zum ersten Mal seit 1614 wieder zusammen.
+
+Wie nannten sich die Vertreter des Dritten Standes im Juni 1789?
++ Nationalversammlung
+- Reichstag
+- Senat
+= Sie wollten Frankreich eine Verfassung geben.
+
+Wer forderte 1791 in einer eigenen Erklärung gleiche Rechte für Frauen?
++ Olympe de Gouges
+- Marie Antoinette
+- Jeanne d'Arc
+= Ihre Forderungen wurden damals nicht erfüllt. Sie wurde 1793 hingerichtet.
+
+Was war die „Schreckensherrschaft“ 1793/94?
++ eine Zeit, in der Tausende angebliche Feinde der Revolution hingerichtet wurden
+- eine friedliche Zeit nach der Revolution
+- die Herrschaft Napoleons
+= An ihrer Spitze stand Robespierre, der 1794 selbst hingerichtet wurde.
+
+Welches Gesetzbuch ließ Napoleon 1804 einführen?
++ den Code civil
+- das Grundgesetz
+- die Zwölf Artikel
+= Er galt auch in Teilen Deutschlands und regelte zum Beispiel Eigentum und Ehe.
+
+Welcher Kongress ordnete Europa 1814/15 nach Napoleon neu?
++ der Wiener Kongress
+- der Westfälische Frieden
+- die Paulskirche
+= Sachsen verlor dabei einen großen Teil seines Gebiets an Preußen.
+
+Was ist eine Fabrik?
++ ein Betrieb, in dem viele Menschen arbeitsteilig mit Maschinen produzieren
+- die Werkstatt eines einzelnen Handwerkers
+- ein Bauernhof
+= In Fabriken wurde in großen Mengen produziert.
+
+Welcher Rohstoff war für Dampfmaschinen besonders wichtig?
++ Kohle
+- Erdöl
+- Uran
+= Mit Kohle wurde das Wasser erhitzt, das den Dampf erzeugte.
+
+Wie nennt man einen Zusammenschluss von Arbeitern, die gemeinsam bessere Löhne fordern?
++ Gewerkschaft
+- Zunft
+- Kloster
+= Zünfte waren Vereinigungen der Handwerker im Mittelalter.
+
+Was ist ein Streik?
++ Arbeiter legen gemeinsam die Arbeit nieder, um Forderungen durchzusetzen.
+- Arbeiter feiern ein Fest in der Fabrik.
+- Der Besitzer schließt die Fabrik für immer.
+= Streiks waren im 19. Jahrhundert oft verboten oder wurden bestraft.
+
+Welche sächsische Stadt nannte man wegen ihrer vielen Fabriken „sächsisches Manchester“?
++ Chemnitz
+- Meißen
+- Görlitz
+= Manchester war eine wichtige Industriestadt in England.
+
+Wer war Reichskanzler, als 1871 das Deutsche Kaiserreich gegründet wurde?
++ Otto von Bismarck
+- Friedrich Ebert
+- Philipp Scheidemann
+= Kaiser wurde Wilhelm I., Kanzler wurde Bismarck.
+
+# Erster Weltkrieg | Geschichte | Kl. 8
+Welches Ereignis löste 1914 den Ersten Weltkrieg aus?
++ das Attentat von Sarajevo
+- der Überfall auf Polen
+- der Sturm auf die Bastille
+= Am 28. Juni 1914 wurde der österreichische Thronfolger in Sarajevo erschossen.
+
+Wer wurde in Sarajevo ermordet?
++ Erzherzog Franz Ferdinand
+- Kaiser Wilhelm II.
+- Kaiser Franz Joseph
+= Franz Ferdinand und seine Frau Sophie wurden von Gavrilo Princip erschossen.
+
+Welche Länder gehörten zu den Mittelmächten?
++ das Deutsche Reich und Österreich-Ungarn
+- Frankreich und Großbritannien
+- Russland und Serbien
+= Später kamen das Osmanische Reich und Bulgarien dazu.
+
+Was ist ein Stellungskrieg?
++ Die Armeen graben sich in Schützengräben ein, die Front bewegt sich kaum.
+- Panzer stoßen schnell weit ins Land vor.
+- Der Krieg wird nur auf dem Meer geführt.
+= Im Westen erstarrte die Front schon Ende 1914.
+
+Welche Schlacht von 1916 wurde zum Sinnbild für das massenhafte Sterben?
++ Verdun
+- Tannenberg
+- Lützen
+= Bei Verdun starben in zehn Monaten Hunderttausende Soldaten.
+
+Welche Waffe setzte das deutsche Heer 1915 bei Ypern erstmals in großem Umfang ein?
++ Giftgas
+- die Atombombe
+- Raketen
+= Danach setzten beide Seiten Gas ein. Gasmasken wurden zur Ausrüstung.
+
+Was sah der Schlieffen-Plan vor?
++ Frankreich schnell über Belgien besiegen, dann gegen Russland kämpfen
+- Russland zuerst besiegen, Frankreich nicht angreifen
+- nur auf dem Meer gegen England kämpfen
+= Der Plan scheiterte 1914 an der Marne.
+
+Was trug dazu bei, dass die USA 1917 in den Krieg eintraten?
++ der uneingeschränkte U-Boot-Krieg Deutschlands
+- ein deutscher Angriff auf New York
+- eine Bitte des Zaren
+= Deutsche U-Boote versenkten auch Schiffe neutraler Länder.
+
+Wann trat der Waffenstillstand in Kraft, der die Kämpfe beendete?
++ am 11. November 1918
+- am 1. September 1939
+- am 28. Juni 1914
+= Der 1. September 1939 ist der Beginn des Zweiten Weltkriegs.
+
+Wie heißt der Friedensvertrag mit Deutschland von 1919?
++ Versailler Vertrag
+- Westfälischer Frieden
+- Wiener Kongress
+= Deutschland verlor Gebiete und musste Reparationen zahlen.
+
+Was erlebten viele Menschen in Deutschland im „Steckrübenwinter“ 1916/17?
++ Hunger, weil Lebensmittel knapp waren
+- einen besonders warmen Winter
+- große Siegesfeiern
+= Statt Kartoffeln gab es oft nur Steckrüben, die eigentlich als Tierfutter dienten.
+
+Warum zogen 1914 viele Soldaten begeistert in den Krieg?
++ Viele glaubten an einen kurzen Krieg und einen schnellen Sieg.
+- Sie wussten, dass der Krieg vier Jahre dauern würde.
+- Sie wurden dafür sehr gut bezahlt.
+= Die Begeisterung war vor allem in Städten und im Bürgertum groß. Auf dem Land waren viele eher besorgt.
+
+Wer war 1914 deutscher Kaiser?
++ Wilhelm II.
+- Wilhelm I.
+- Franz Joseph
+= Franz Joseph war Kaiser von Österreich-Ungarn.
+
+Welche Länder waren 1914 mit Frankreich verbündet?
++ Großbritannien und Russland
+- das Deutsche Reich und Österreich-Ungarn
+- Italien und Bulgarien
+= Dieses Bündnis nennt man Entente.
+
+Was versteht man unter dem „Blankoscheck“ vom Juli 1914?
++ Das Deutsche Reich sicherte Österreich-Ungarn bedingungslose Unterstützung zu.
+- Das Deutsche Reich bezahlte Russland für den Frieden.
+- Serbien bot Österreich-Ungarn Geld an.
+= Damit wurde ein Krieg gegen Serbien wahrscheinlicher.
+
+Durch welches neutrale Land marschierte das deutsche Heer 1914 nach Frankreich?
++ Belgien
+- Schweiz
+- Dänemark
+= Deshalb trat Großbritannien in den Krieg ein.
+
+Welche neue Waffe setzte die britische Armee 1916 erstmals ein?
++ Panzer
+- Atombombe
+- Düsenflugzeug
+= Die ersten Panzer waren langsam und fielen oft aus.
+
+Wie nennt man das Gelände zwischen den feindlichen Schützengräben?
++ Niemandsland
+- Grenzland
+- Heimatfront
+= Wer es überqueren wollte, geriet in starkes Feuer.
+
+Wer siegte 1914 bei Tannenberg und wurde später Reichspräsident?
++ Paul von Hindenburg
+- Otto von Bismarck
+- Friedrich Ebert
+= Hindenburg wurde 1925 Reichspräsident.
+
+Welches Land schied nach seiner Revolution 1917 aus dem Krieg aus?
++ Russland
+- Frankreich
+- Großbritannien
+= 1918 schloss es mit Deutschland den Frieden von Brest-Litowsk.
+
+Was ist mit „Heimatfront“ gemeint?
++ Auch die Menschen zu Hause wurden für den Krieg eingespannt, zum Beispiel in Rüstungsbetrieben.
+- eine Front direkt an der deutschen Grenze
+- ein Graben vor dem eigenen Dorf
+= Lebensmittel wurden knapp und viele Familien warteten auf Nachricht von der Front.
+
+Welche Arbeit übernahmen viele Frauen während des Krieges?
++ Sie arbeiteten in Fabriken, Straßenbahnen und Lazaretten.
+- Sie kämpften in den Schützengräben an der Westfront.
+- Sie durften nicht mehr arbeiten.
+= Viele Männer waren Soldaten. Frauen ersetzten sie in vielen Berufen.
+
+Womit begann im November 1918 die Revolution in Deutschland?
++ mit dem Aufstand der Matrosen in Kiel
+- mit dem Sturm auf die Bastille
+- mit dem Fall der Mauer
+= Die Matrosen weigerten sich, zu einer letzten Seeschlacht auszulaufen.
+
+Was legte Artikel 231 des Versailler Vertrags fest?
++ Deutschland und seine Verbündeten waren verantwortlich für den Krieg und seine Schäden.
+- Deutschland durfte ein großes Heer behalten.
+- Deutschland bekam neue Kolonien.
+= Viele Deutsche empfanden diesen „Kriegsschuldartikel“ als Demütigung.
+
+Etwa wie viele Soldaten starben im Ersten Weltkrieg?
++ rund 10 Millionen
+- etwa 10.000
+- rund 100 Millionen
+= Dazu kamen Millionen tote Zivilisten.
+
+# Weimarer Republik und NS-Zeit | Geschichte | Kl. 9
+Wer rief am 9. November 1918 in Berlin die deutsche Republik aus?
++ Philipp Scheidemann
+- Otto von Bismarck
+- Paul von Hindenburg
+= Am selben Tag rief Karl Liebknecht eine „freie sozialistische Republik“ aus.
+
+Seit wann dürfen Frauen in Deutschland wählen?
++ seit 1918 (erste Wahl im Januar 1919)
+- seit 1871
+- seit 1949
+= Zur Nationalversammlung 1919 wurden 37 Frauen gewählt.
+
+Was war 1923 ein großes Problem in Deutschland?
++ Die Inflation: Das Geld verlor fast völlig seinen Wert.
+- Es gab zu viele Arbeitsplätze.
+- Deutschland hatte keine Regierung.
+= Im November 1923 kostete ein Brot Milliarden Mark. Ersparnisse waren nichts mehr wert.
+
+Wann wurde Adolf Hitler zum Reichskanzler ernannt?
++ am 30. Januar 1933
+- am 9. November 1918
+- am 1. September 1939
+= Reichspräsident Hindenburg ernannte ihn.
+
+Was erlaubte das „Ermächtigungsgesetz“ vom März 1933?
++ Die Regierung durfte Gesetze ohne den Reichstag beschließen.
+- Alle Bürger durften frei ihre Meinung sagen.
+- Der Reichstag durfte den Kanzler absetzen.
+= Damit war die Gewaltenteilung aufgehoben. Nur die SPD stimmte im Reichstag dagegen.
+
+Was bedeutet „Gleichschaltung“?
++ Parteien, Gewerkschaften und Vereine wurden im Sinne der NSDAP umgebaut oder verboten.
+- Alle Menschen bekamen den gleichen Lohn.
+- Alle Länder bekamen gleich viele Abgeordnete.
+= Ab Juli 1933 war die NSDAP die einzige erlaubte Partei.
+
+Was legten die „Nürnberger Gesetze“ von 1935 fest?
++ Sie nahmen Jüdinnen und Juden die Bürgerrechte und verboten Ehen mit Nichtjuden.
+- Sie gaben allen Deutschen das Wahlrecht.
+- Sie regelten den Bau der Autobahnen.
+= Sie waren ein wichtiger Schritt der Entrechtung der jüdischen Bevölkerung.
+
+Was geschah in der Nacht vom 9. auf den 10. November 1938?
++ Synagogen brannten, jüdische Geschäfte wurden zerstört, Menschen misshandelt und verschleppt.
+- Die Berliner Mauer fiel.
+- Der Reichstag brannte.
+= Die Nationalsozialisten nannten es „Reichskristallnacht“. Heute spricht man vom Novemberpogrom.
+
+Womit begann der Zweite Weltkrieg in Europa?
++ mit dem deutschen Überfall auf Polen am 1. September 1939
+- mit dem Attentat von Sarajevo
+- mit dem Angriff auf Pearl Harbor
+= Großbritannien und Frankreich erklärten Deutschland daraufhin den Krieg.
+
+Wie nennt man den Völkermord an den europäischen Jüdinnen und Juden?
++ Holocaust (hebräisch: Shoah)
+- Novemberrevolution
+- Kalter Krieg
+= Rund sechs Millionen Jüdinnen und Juden wurden ermordet.
+
+Was war die Hitlerjugend?
++ die Jugendorganisation der NSDAP, die Kinder und Jugendliche im Sinne des NS erziehen sollte
+- ein freier Sportverein
+- eine Widerstandsgruppe
+= Ab 1939 war die Mitgliedschaft Pflicht.
+
+Was geschah am 13. und 14. Februar 1945 in Dresden?
++ Luftangriffe zerstörten große Teile der Innenstadt.
+- Die Stadt wurde zur Hauptstadt erklärt.
+- Dort endete der Krieg mit einem Vertrag.
+= Bis zu 25.000 Menschen starben. Die Frauenkirche stürzte zwei Tage später ein.
+
+Wann endete der Zweite Weltkrieg in Europa?
++ am 8. Mai 1945
+- am 9. November 1918
+- am 3. Oktober 1990
+= An diesem Tag trat die bedingungslose Kapitulation der Wehrmacht in Kraft.
+
+Wer wurde 1919 der erste Reichspräsident?
++ Friedrich Ebert
+- Paul von Hindenburg
+- Adolf Hitler
+= Ebert war Sozialdemokrat. Nach seinem Tod 1925 wurde Hindenburg gewählt.
+
+In welcher Stadt beriet die Nationalversammlung 1919 die neue Verfassung?
++ Weimar
+- Berlin
+- München
+= Deshalb spricht man von der Weimarer Republik.
+
+Was war eine Schwäche der Weimarer Verfassung?
++ Der Reichspräsident konnte mit Notverordnungen ohne Parlament regieren.
+- Es gab keine Wahlen.
+- Frauen durften nicht wählen.
+= Das regelte Artikel 48. Ab 1930 wurde er oft genutzt.
+
+Womit begann 1929 die Weltwirtschaftskrise?
++ mit dem Börsenkrach in New York
+- mit dem Versailler Vertrag
+- mit dem Hitlerputsch
+= Banken brachen zusammen, Firmen schlossen, Millionen Menschen wurden arbeitslos.
+
+Was geschah im November 1923 in München?
++ Hitler versuchte, mit einem Putsch die Macht zu erobern.
+- Die Republik wurde ausgerufen.
+- Der Reichstag brannte.
+= Der Putsch scheiterte. Hitler kam für kurze Zeit in Haft.
+
+Wie viele Arbeitslose gab es Anfang 1932 ungefähr in Deutschland?
++ rund 6 Millionen
+- rund 60.000
+- rund 60 Millionen
+= Die Not machte viele Menschen offen für radikale Parteien.
+
+Was folgte unmittelbar auf den Reichstagsbrand im Februar 1933?
++ Eine Notverordnung setzte wichtige Grundrechte außer Kraft.
+- Die Monarchie wurde wieder eingeführt.
+- Hitler trat als Kanzler zurück.
+= Danach konnten politische Gegner ohne Gerichtsverfahren verhaftet werden.
+
+Was war die Gestapo?
++ die Geheime Staatspolizei der Nationalsozialisten
+- eine Jugendgruppe
+- ein Sportverein
+= Sie verfolgte politische Gegner und jeden, der als Feind galt.
+
+Was waren Konzentrationslager?
++ Lager, in denen Menschen ohne Gerichtsurteil eingesperrt, gequält und ermordet wurden
+- Ferienlager für Jugendliche
+- Kasernen der Wehrmacht
+= Eines der ersten entstand im März 1933 in Dachau.
+
+Wer war Sophie Scholl?
++ Mitglied der Widerstandsgruppe „Weiße Rose“
+- Ministerin in der NS-Regierung
+- eine Sportlerin der Olympischen Spiele 1936
+= Sie wurde 1943 mit ihrem Bruder Hans hingerichtet.
+
+Wer verübte am 20. Juli 1944 ein Attentat auf Hitler?
++ Claus Schenk Graf von Stauffenberg
+- Georg Elser
+- Hermann Göring
+= Georg Elser hatte schon 1939 allein ein Attentat versucht.
+
+Was war der „Bund Deutscher Mädel“?
++ der Teil der Hitlerjugend für Mädchen
+- ein Parlament für Frauen
+- eine Widerstandsgruppe
+= Mädchen sollten dort auf ihre Rolle als Mutter im NS-Staat vorbereitet werden.
+
+Was meinten die Nationalsozialisten mit „Volksgemeinschaft“?
++ eine angeblich geschlossene Gemeinschaft, aus der Jüdinnen, Juden und viele andere ausgegrenzt wurden
+- eine Gemeinschaft aller Menschen weltweit
+- einen Verein für Volkstanz
+= Wer nicht dazugehören sollte, wurde ausgeschlossen und verfolgt.
+
+# Geteiltes Deutschland und DDR | Geschichte | Kl. 10
+In welchem Jahr wurden die Bundesrepublik und die DDR gegründet?
++ 1949
+- 1945
+- 1961
+= Die Bundesrepublik im Mai, die DDR im Oktober 1949.
+
+Woran erinnert der 17. Juni 1953?
++ an den Volksaufstand in der DDR, den sowjetische Panzer niederschlugen
+- an den Bau der Berliner Mauer
+- an die Gründung der DDR
+= Ausgelöst wurde er durch höhere Arbeitsnormen. Es gab Proteste in vielen Städten, auch in Dresden und Leipzig.
+
+Wann wurde die Berliner Mauer gebaut?
++ am 13. August 1961
+- am 17. Juni 1953
+- am 9. November 1989
+= Bis dahin waren rund drei Millionen Menschen aus der DDR geflohen.
+
+Wie nannte die DDR-Führung die Mauer offiziell?
++ „antifaschistischer Schutzwall“
+- „Eiserner Vorhang“
+- „Limes“
+= Tatsächlich sollte sie die eigenen Bürger an der Flucht hindern.
+
+Was war die Stasi?
++ das Ministerium für Staatssicherheit, die Geheimpolizei der DDR
+- eine Sportmannschaft der DDR
+- das Parlament der DDR
+= Die Stasi überwachte die Bevölkerung mit vielen inoffiziellen Mitarbeitern.
+
+Welche Partei bestimmte in der DDR die Politik?
++ die SED
+- die CDU
+- die NSDAP
+= SED heißt Sozialistische Einheitspartei Deutschlands.
+
+In welcher Stadt fanden im Herbst 1989 die großen Montagsdemonstrationen statt?
++ in Leipzig
+- in München
+- in Bonn
+= Am 9. Oktober 1989 demonstrierten etwa 70.000 Menschen friedlich.
+
+Welcher Ruf war 1989 auf den Demonstrationen zu hören?
++ „Wir sind das Volk!“
+- „Alle Macht den Räten!“
+- „Der Staat bin ich!“
+= Später hieß es auch „Wir sind ein Volk!“.
+
+Wann fiel die Berliner Mauer?
++ am 9. November 1989
+- am 3. Oktober 1990
+- am 13. August 1961
+= Nach einer missverständlichen Pressekonferenz öffneten Grenzer die Übergänge.
+
+Wann wurde Deutschland wiedervereinigt?
++ am 3. Oktober 1990
+- am 9. November 1989
+- am 8. Mai 1945
+= Der 3. Oktober ist heute der Tag der Deutschen Einheit.
+
+Was meint man mit dem „Kalten Krieg“?
++ den Konflikt zwischen Ost und West ohne direkten Krieg zwischen den USA und der Sowjetunion
+- einen Krieg im Winter
+- einen Krieg zwischen Deutschland und Frankreich
+= Dazu gehörten Wettrüsten, Spionage und Stellvertreterkriege.
+
+Zu welchem Militärbündnis gehörte die DDR?
++ zum Warschauer Pakt
+- zur NATO
+- zur Europäischen Union
+= Die Bundesrepublik gehörte zur NATO.
+
+Was ist Planwirtschaft?
++ Der Staat legt fest, was produziert wird und was es kostet.
+- Angebot und Nachfrage bestimmen die Preise.
+- Jeder Betrieb entscheidet frei über seine Waren.
+= In der DDR gab es dadurch oft Mangel, zum Beispiel lange Wartezeiten auf ein Auto.
+
+In wie viele Besatzungszonen wurde Deutschland 1945 aufgeteilt?
++ vier
+- zwei
+- sechs
+= Die Zonen gehörten zu den USA, Großbritannien, Frankreich und der Sowjetunion.
+
+Welche Besatzungsmacht kontrollierte Sachsen ab Juli 1945?
++ die Sowjetunion
+- die USA
+- Großbritannien
+= Amerikanische Truppen hatten Westsachsen nur bis Juli 1945 besetzt.
+
+Was war die Luftbrücke 1948/49?
++ die Versorgung West-Berlins mit Flugzeugen während der Blockade
+- eine Brücke über die Elbe
+- ein neuer Flughafen in Dresden
+= Die Sowjetunion hatte die Wege nach West-Berlin gesperrt.
+
+Wer führte als SED-Chef die DDR von 1971 bis 1989?
++ Erich Honecker
+- Walter Ulbricht
+- Helmut Kohl
+= Vor ihm war Walter Ulbricht der mächtigste Politiker der DDR.
+
+Wer war der erste Bundeskanzler der Bundesrepublik?
++ Konrad Adenauer
+- Helmut Kohl
+- Willy Brandt
+= Adenauer regierte von 1949 bis 1963.
+
+Wie hieß die staatliche Jugendorganisation der DDR?
++ FDJ (Freie Deutsche Jugend)
+- Hitlerjugend
+- Weiße Rose
+= Für Jüngere gab es die Pionierorganisation „Ernst Thälmann“.
+
+Was war der Schießbefehl an der innerdeutschen Grenze?
++ Grenzsoldaten sollten Flüchtende notfalls mit der Waffe aufhalten.
+- Soldaten sollten nur in die Luft schießen.
+- Soldaten durften nie schießen.
+= Hunderte Menschen starben bei Fluchtversuchen.
+
+Welches Auto wurde in Zwickau gebaut und war in der DDR weit verbreitet?
++ der Trabant
+- der VW Käfer
+- der Mercedes
+= Auf einen Trabant mussten viele Familien über zehn Jahre warten.
+
+Was war der „Runde Tisch“ 1989/90?
++ Gespräche zwischen alter Regierung und neuen Bürgerbewegungen
+- ein Möbelstück im Palast der Republik
+- ein Treffen der NATO
+= Dort wurde unter anderem über freie Wahlen und die Auflösung der Stasi gesprochen.
+
+Wann fand die erste freie Wahl zur Volkskammer der DDR statt?
++ am 18. März 1990
+- am 9. November 1989
+- am 7. Oktober 1949
+= Vorher gab es keine freien Wahlen in der DDR.
+
+Was meinte man mit dem „Eisernen Vorhang“?
++ die streng bewachte Grenze zwischen Ost- und Westeuropa
+- einen Theatervorhang in Ost-Berlin
+- eine Mauer um Moskau
+= Der Begriff wurde 1946 durch Winston Churchill bekannt.
+
+Welches Land öffnete im Sommer 1989 seine Grenze zu Österreich?
++ Ungarn
+- Polen
+- die Tschechoslowakei
+= Tausende DDR-Bürger flohen auf diesem Weg in den Westen.
+
+Wie hieß die Geheimpolizei der DDR, deren Akten Betroffene seit 1992 lesen können?
+~ Bei welcher Behörde der DDR lagen Akten über Millionen Menschen?
++ Staatssicherheit (Stasi)
+- Gestapo
+- Volkskammer
+= Seit 1992 können Betroffene ihre Stasi-Akten lesen.
+
+# Wortarten | Deutsch | Kl. 5/6
+„Die Ritter ritten zur alten Burg.“ Welche Wortart ist „alten“?
++ Adjektiv
+- Nomen
+- Verb
+= Adjektive sagen, wie etwas ist: die alte Burg.
+
+„Die Bauern ernteten im Herbst das Getreide.“ Welche Wortart ist „ernteten“?
++ Verb
+- Adjektiv
+- Pronomen
+= Verben sagen, was jemand tut. „ernteten“ steht im Präteritum.
+
+„Der Mönch schrieb das Buch sorgfältig ab.“ Welche Wortart ist „Mönch“?
++ Nomen
+- Verb
+- Adverb
+= Vor ein Nomen kann man einen Artikel setzen: der Mönch.
+
+„Sie wohnten in einem Langhaus.“ Welche Wortart ist „Sie“?
++ Pronomen
+- Artikel
+- Nomen
+= Pronomen stehen für ein Nomen, hier zum Beispiel für „die Bauern“.
+
+„Die Ägypter bauten Pyramiden am Nil.“ Welche Wortart ist „am“?
++ Präposition (verschmolzen mit dem Artikel)
+- Konjunktion
+- Adjektiv
+= „am“ ist aus „an dem“ entstanden. Präpositionen zeigen oft einen Ort an.
+
+„Die Römer kamen und die Germanen flohen.“ Welche Wortart ist „und“?
++ Konjunktion
+- Präposition
+- Adverb
+= Konjunktionen verbinden Wörter oder Sätze.
+
+„Der Pharao trug eine goldene Krone.“ Welches Wort ist ein Artikel?
++ eine
+- trug
+- goldene
+= „der“ und „eine“ sind Artikel: bestimmt und unbestimmt.
+
+Woran erkennst du ein Nomen am leichtesten?
++ Man kann einen Artikel davorsetzen.
+- Es steht immer am Satzanfang.
+- Es endet immer auf „-ung“.
+= Nomen schreibt man groß: der Ritter, die Burg, das Schwert.
+
+Wie heißt der Komparativ (die erste Steigerung) von „alt“?
++ älter
+- am ältesten
+- alt
+= Grundform alt – Komparativ älter – Superlativ am ältesten.
+
+„Gestern besuchten wir die Burg Meißen.“ Welches Wort ist ein Adverb?
++ Gestern
+- besuchten
+- Burg
+= Adverbien sagen, wann, wo oder wie etwas geschieht.
+
+„Der Händler verkaufte dem Bauern einen Pflug.“ Wie viele Nomen stehen im Satz?
++ drei
+- zwei
+- vier
+= Händler, Bauern und Pflug sind Nomen.
+
+„Beim lesen der Quelle half das Glossar.“ Welches Wort ist falsch geschrieben?
++ lesen – richtig ist „Lesen“
+- Quelle – richtig ist „quelle“
+- Glossar – richtig ist „glossar“
+= Nach „beim“ wird das Verb zum Nomen und großgeschrieben.
+
+„Die Pest kam 1347 nach Europa.“ Welche Wortart ist „kam“?
++ Verb
+- Nomen
+- Adjektiv
+= „kam“ ist eine Form von „kommen“ im Präteritum.
+
+„Der kluge Schreiber notierte die Ernte.“ Welche Wortart ist „kluge“?
++ Adjektiv
+- Adverb
+- Verb
+= Das Adjektiv beschreibt das Nomen „Schreiber“ genauer.
+
+„Die Händler reisten mit ihren Waren nach Leipzig.“ Welche Wortart ist „mit“?
++ Präposition
+- Konjunktion
+- Pronomen
+= Präpositionen stehen vor einem Nomen oder Pronomen: mit ihren Waren.
+
+„Sie verkauften Salz, weil es wertvoll war.“ Welche Wortart ist „weil“?
++ Konjunktion
+- Präposition
+- Adverb
+= „weil“ verbindet den Hauptsatz mit einem Nebensatz.
+
+„Die Ritter trafen sich dort.“ Welche Wortart ist „dort“?
++ Adverb
+- Präposition
+- Pronomen
+= „dort“ sagt, wo etwas geschieht.
+
+Welche Zeitform steht in „Die Römer bauten Straßen.“?
++ Präteritum
+- Präsens
+- Perfekt
+= Präsens: sie bauen. Perfekt: sie haben gebaut.
+
+Welche Zeitform steht in „Die Römer haben Straßen gebaut.“?
++ Perfekt
+- Präteritum
+- Plusquamperfekt
+= Das Perfekt bildet man mit „haben“ oder „sein“ und dem Partizip.
+
+Welches Wort ist ein Verb im Infinitiv?
++ ernten
+- Ernte
+- erntete
+= Der Infinitiv ist die Grundform und endet meist auf -en.
+
+„Das Schwert des Ritters war scharf.“ In welchem Fall steht „des Ritters“?
++ Genitiv
+- Dativ
+- Akkusativ
+= Frage: Wessen Schwert?
+
+„Der Bauer gab dem Grundherrn die Abgaben.“ In welchem Fall steht „dem Grundherrn“?
++ Dativ
+- Akkusativ
+- Nominativ
+= Frage: Wem gab der Bauer die Abgaben?
+
+Welches dieser Wörter ist ein Adjektiv?
++ mutig
+- Mut
+- ermutigen
+= „Mut“ ist ein Nomen, „ermutigen“ ein Verb.
+
+Welches Wort ist ein unbestimmter Artikel?
++ ein
+- der
+- die
+= Der unbestimmte Artikel heißt ein, eine, ein.
+
+Wie heißt der Superlativ von „groß“?
++ am größten
+- größer
+- großartig
+= Grundform groß – Komparativ größer – Superlativ am größten.
+
+# Satzglieder | Deutsch | Kl. 6/7
+„Karl der Große ließ viele Klöster gründen.“ Was ist das Subjekt?
++ Karl der Große
+- viele Klöster
+- ließ gründen
+= Frage: Wer oder was ließ Klöster gründen?
+
+„Die Söldner plünderten das Dorf.“ Welches Satzglied ist „das Dorf“?
++ Akkusativobjekt
+- Dativobjekt
+- Subjekt
+= Frage: Wen oder was plünderten die Söldner?
+
+„Der König gab dem Ritter ein Lehen.“ Welches Satzglied ist „dem Ritter“?
++ Dativobjekt
+- Akkusativobjekt
+- Subjekt
+= Frage: Wem gab der König ein Lehen?
+
+Mit welcher Frage findest du das Subjekt?
++ Wer oder was?
+- Wen oder was?
+- Wem?
+= „Wen oder was?“ fragt nach dem Akkusativobjekt, „Wem?“ nach dem Dativobjekt.
+
+„1517 veröffentlichte Luther seine Thesen.“ Welches Satzglied ist „1517“?
++ adverbiale Bestimmung der Zeit
+- adverbiale Bestimmung des Ortes
+- Akkusativobjekt
+= Frage: Wann veröffentlichte Luther seine Thesen?
+
+„Die Bauern arbeiteten auf den Feldern.“ Was für ein Satzglied ist „auf den Feldern“?
++ adverbiale Bestimmung des Ortes
+- adverbiale Bestimmung der Zeit
+- Dativobjekt
+= Frage: Wo arbeiteten die Bauern?
+
+„Wegen der Hungersnot verließen viele Familien ihr Dorf.“ Was für ein Satzglied ist „Wegen der Hungersnot“?
++ adverbiale Bestimmung des Grundes
+- adverbiale Bestimmung der Art und Weise
+- Subjekt
+= Frage: Warum verließen sie ihr Dorf?
+
+Mit welcher Probe findest du heraus, welche Wörter zusammen ein Satzglied bilden?
++ mit der Umstellprobe
+- mit der Weglassprobe
+- mit der Klangprobe
+= Was beim Umstellen zusammenbleibt, ist ein Satzglied.
+
+„Die Römer bauten lange Straßen.“ Was ist das Prädikat?
++ bauten
+- Die Römer
+- lange Straßen
+= Das Prädikat ist das Verb des Satzes.
+
+„Mit großer Mühe errichteten die Ägypter die Pyramiden.“ Was für ein Satzglied ist „Mit großer Mühe“?
++ adverbiale Bestimmung der Art und Weise
+- adverbiale Bestimmung des Ortes
+- Akkusativobjekt
+= Frage: Wie errichteten die Ägypter die Pyramiden?
+
+„Der Mönch half dem Kranken.“ Welches Satzglied ist „dem Kranken“?
++ Dativobjekt
+- Akkusativobjekt
+- Subjekt
+= Frage: Wem half der Mönch? „helfen“ verlangt immer den Dativ.
+
+„Im Herbst brachten die Bauern die Ernte ein.“ Welches Satzglied ist „die Ernte“?
++ Akkusativobjekt
+- Subjekt
+- Dativobjekt
+= Frage: Wen oder was brachten die Bauern ein?
+
+„Die Archäologen fanden im Moor eine Leiche.“ Was ist das Subjekt?
++ Die Archäologen
+- im Moor
+- eine Leiche
+= Frage: Wer oder was fand etwas?
+
+„Die Archäologen fanden im Moor eine Leiche.“ Welches Satzglied ist „im Moor“?
++ adverbiale Bestimmung des Ortes
+- Akkusativobjekt
+- adverbiale Bestimmung der Zeit
+= Frage: Wo fanden sie die Leiche?
+
+„Nach der Schlacht kehrten die Soldaten heim.“ Welches Satzglied ist „Nach der Schlacht“?
++ adverbiale Bestimmung der Zeit
+- adverbiale Bestimmung des Ortes
+- Subjekt
+= Frage: Wann kehrten die Soldaten heim?
+
+„Der Pharao schenkte dem Priester einen Tempel.“ Welches Satzglied ist „einen Tempel“?
++ Akkusativobjekt
+- Dativobjekt
+- Subjekt
+= Frage: Wen oder was schenkte der Pharao?
+
+„Den Bauern gehörte das Land nicht.“ Welches Satzglied ist „Den Bauern“?
++ Dativobjekt
+- Subjekt
+- Akkusativobjekt
+= Frage: Wem gehörte das Land nicht? Das Subjekt ist „das Land“.
+
+„Das Land gehörte dem Grundherrn.“ Was ist das Subjekt?
++ Das Land
+- dem Grundherrn
+- gehörte
+= Frage: Wer oder was gehörte dem Grundherrn?
+
+Mit welcher Frage findest du das Dativobjekt?
++ Wem?
+- Wen oder was?
+- Wer oder was?
+= Beispiel: Der Mönch half dem Kranken. – Wem half er?
+
+„Aus Angst vor der Pest flohen viele Menschen.“ Welches Satzglied ist „Aus Angst vor der Pest“?
++ adverbiale Bestimmung des Grundes
+- adverbiale Bestimmung der Zeit
+- Akkusativobjekt
+= Frage: Warum flohen viele Menschen?
+
+Wie viele Satzglieder hat der Satz „Luther übersetzte auf der Wartburg die Bibel.“?
++ vier
+- drei
+- sechs
+= Luther | übersetzte | auf der Wartburg | die Bibel – das zeigt die Umstellprobe.
+
+„Die Schüler schrieben ihre Antworten schnell auf.“ Welches Satzglied ist „schnell“?
++ adverbiale Bestimmung der Art und Weise
+- adverbiale Bestimmung der Zeit
+- Subjekt
+= Frage: Wie schrieben sie die Antworten auf?
+
+„Seit 1990 ist Deutschland wiedervereinigt.“ Welches Satzglied ist „Seit 1990“?
++ adverbiale Bestimmung der Zeit
+- Subjekt
+- adverbiale Bestimmung des Grundes
+= Frage: Seit wann ist Deutschland wiedervereinigt?
+
+An welcher Stelle steht das gebeugte Verb im Aussagesatz?
++ an zweiter Satzgliedstelle
+- immer ganz am Ende
+- immer ganz am Anfang
+= Beispiel: Im Herbst | ernteten | die Bauern | das Getreide.
+
+„Die Mönche gaben den Armen Brot.“ Wie viele Objekte hat der Satz?
++ zwei: ein Dativobjekt und ein Akkusativobjekt
+- eins: nur ein Akkusativobjekt
+- keins
+= Wem gaben sie etwas? – den Armen. Wen oder was? – Brot.
+
+# das oder dass | Deutsch | Kl. 6–8
+„Luther hoffte, ___ sich die Kirche ändert.“
++ dass
+- das
+= „dass“ leitet einen Nebensatz ein. Man kann nicht „dieses“ oder „welches“ einsetzen.
+
+„Das Schloss, ___ Ludwig XIV. bauen ließ, steht in Versailles.“
++ das
+- dass
+= Man kann „welches“ einsetzen. Es ist ein Relativpronomen.
+
+„___ Volk stürmte die Bastille.“
++ Das
+- Dass
+= Hier ist „das“ ein Artikel vor dem Nomen „Volk“.
+
+„Es ist bekannt, ___ die Römer gute Straßen bauten.“
++ dass
+- das
+= Nach „es ist bekannt“ folgt ein dass-Satz.
+
+„Die Mauer fiel so plötzlich, ___ viele es kaum glauben konnten.“
++ dass
+- das
+= Merke: „so …, dass …“
+
+„___ war ein harter Winter für die Bauern.“
++ Das
+- Dass
+= Man kann „dieses“ einsetzen: „Dieses war ein harter Winter.“
+
+Mit welcher Ersatzprobe prüfst du „das“?
++ Man kann „dieses“, „jenes“ oder „welches“ einsetzen.
+- Man kann „weil“ einsetzen.
+- Man kann „und“ einsetzen.
+= Passt keines dieser Wörter, schreibt man „dass“.
+
+„Das Pferd, ___ der Ritter ritt, war schnell.“
++ das
+- dass
+= Man kann „welches“ einsetzen.
+
+„Wusstest du, ___ Ötzi über 5000 Jahre alt ist?“
++ dass
+- das
+= „dass“ leitet einen Nebensatz ein.
+
+„Der Mönch schrieb ein Buch, ___ heute im Museum liegt.“
++ das
+- dass
+= Man kann „welches“ einsetzen.
+
+„Ich glaube, ___ ___ Quiz schwer ist.“
++ dass das
+- das dass
+- das das
+- dass dass
+= Erst die Konjunktion „dass“, dann der Artikel „das“ vor „Quiz“.
+
+Welche Wortart ist „dass“?
++ Konjunktion
+- Artikel
+- Pronomen
+= „dass“ ist immer eine Konjunktion und leitet einen Nebensatz ein.
+
+„Es war klar, ___ der Winter hart wird.“
++ dass
+- das
+= Man kann weder „dieses“ noch „welches“ einsetzen.
+
+„Das Buch, ___ der Mönch abschrieb, ist wertvoll.“
++ das
+- dass
+= Man kann „welches“ einsetzen. Es ist ein Relativpronomen.
+
+„Ich hoffe, ___ wir die Burg verteidigen.“
++ dass
+- das
+= Nach „ich hoffe“ folgt ein dass-Satz.
+
+„___ Kloster lag auf einem Berg.“
++ Das
+- Dass
+= Hier ist „das“ der Artikel von „Kloster“.
+
+„Viele wussten nicht, ___ der Krieg so lange dauern würde.“
++ dass
+- das
+= „dass“ leitet einen Nebensatz ein.
+
+„Ist ___ die richtige Antwort?“
++ das
+- dass
+= Man kann „dies“ einsetzen: Ist dies die richtige Antwort?
+
+„Er sagte, ___ ___ Schwert scharf sei.“
++ dass das
+- das dass
+- das das
+- dass dass
+= Erst die Konjunktion „dass“, dann der Artikel „das“ vor „Schwert“.
+
+„Das Dorf, ___ abbrannte, wurde neu aufgebaut.“
++ das
+- dass
+= Man kann „welches“ einsetzen.
+
+„Wichtig ist, ___ du die Erklärung genau liest.“
++ dass
+- das
+= „dass“ leitet einen Nebensatz ein.
+
+„___ du die Frage genau liest, ist wichtig.“
++ Dass
+- Das
+= Auch am Satzanfang kann ein dass-Satz stehen. Ersatzprobe: „Dieses du die Frage liest“ ergibt keinen Sinn.
+
+„Das Lied, ___ sie sangen, war sehr alt.“
++ das
+- dass
+= Man kann „welches“ einsetzen.
+
+„Wir sahen, ___ ___ Tor offen stand.“
++ dass das
+- das dass
+- das das
+= Konjunktion „dass“ plus Artikel „das“ vor „Tor“.
+
+„Es regnete so stark, ___ der Fluss über die Ufer trat.“
++ dass
+- das
+= Merke: „so …, dass …“
+
+# Kommasetzung | Deutsch | Kl. 7–9
+„Die Bauern waren arm weil sie hohe Abgaben zahlen mussten.“ Wo fehlt das Komma?
++ vor „weil“
+- nach „weil“
+- nach „Abgaben“
+= Nebensätze mit „weil“ werden durch Komma abgetrennt.
+
+Welcher Satz ist richtig?
++ Der Ritter, der die Burg verteidigte, war erschöpft.
+- Der Ritter der die Burg verteidigte, war erschöpft.
+- Der Ritter, der die Burg verteidigte war erschöpft.
+= Ein eingeschobener Relativsatz bekommt vorne und hinten ein Komma.
+
+Steht in einer einfachen Aufzählung ein Komma vor „und“?
++ Nein.
+- Ja, immer.
+- Nur bei mehr als drei Gliedern.
+= „Ötzi trug Schuhe, eine Hose, einen Mantel und eine Mütze.“
+
+Welcher Satz ist richtig?
++ Als die Mauer fiel, feierten viele Menschen.
+- Als die Mauer fiel feierten viele Menschen.
+- Als die Mauer, fiel feierten viele Menschen.
+= Der Nebensatz „Als die Mauer fiel“ wird mit Komma abgetrennt.
+
+„Napoleon, der Kaiser der Franzosen, verlor 1813 bei Leipzig.“ Warum stehen hier Kommas?
++ Der Einschub (Apposition) wird durch Kommas abgetrennt.
+- Vor jedem Nomen steht ein Komma.
+- Weil eine Jahreszahl folgt.
+= Eine Apposition erklärt ein Nomen genauer und steht zwischen Kommas.
+
+Wo muss ein Komma stehen? „Die Römer kämpften tapfer aber sie verloren die Schlacht.“
++ vor „aber“
+- nach „aber“
+- nach „Römer“
+= Vor „aber“, „sondern“ und „doch“ steht ein Komma.
+
+Welcher Satz ist richtig?
++ Ich weiß nicht, ob die Quelle echt ist.
+- Ich weiß nicht ob, die Quelle echt ist.
+- Ich weiß, nicht ob die Quelle echt ist.
+= Der Nebensatz beginnt mit „ob“. Davor steht das Komma.
+
+„Wenn es regnete wurden die Wege matschig.“ Wo fehlt das Komma?
++ nach „regnete“
+- nach „Wenn“
+- nach „Wege“
+= Der Nebensatz endet mit dem Verb „regnete“. Dort steht das Komma.
+
+Welcher Satz ist richtig?
++ „Wir sind das Volk!“, riefen die Demonstranten.
+- „Wir sind das Volk!“ riefen die Demonstranten.
+- „Wir sind das Volk“! riefen die Demonstranten.
+= Nach der wörtlichen Rede steht vor dem Begleitsatz ein Komma – auch nach einem Ausrufezeichen.
+
+„Luther sagte er könne nicht widerrufen.“ Wo fehlt das Komma?
++ nach „sagte“
+- nach „Luther“
+- nach „könne“
+= Auch ohne „dass“ ist „er könne nicht widerrufen“ ein Nebensatz.
+
+Warum steht hier ein Komma? „Er kam, sah und siegte.“
++ Es ist eine Aufzählung.
+- Vor „sah“ beginnt ein Nebensatz.
+- Nach „kam“ steht immer ein Komma.
+= Die Verben werden aufgezählt. Vor „und“ steht kein Komma.
+
+Welcher Satz ist richtig?
++ Die Söldner, die durch das Dorf zogen, nahmen das Vieh mit.
+- Die Söldner die durch das Dorf zogen, nahmen das Vieh mit.
+- Die Söldner, die durch das Dorf zogen nahmen das Vieh mit.
+= Der Relativsatz ist eingeschoben: Komma davor und danach.
+
+„Die Ritter kämpften, die Bauern arbeiteten und die Mönche beteten.“ Warum steht nach „kämpften“ ein Komma?
++ Es werden Hauptsätze aufgezählt.
+- Vor jedem Verb steht ein Komma.
+- Danach beginnt ein Nebensatz.
+= Vor „und“ steht bei dieser Aufzählung kein Komma.
+
+Welcher Satz ist richtig?
++ Nachdem der Krieg zu Ende war, kehrten die Soldaten heim.
+- Nachdem der Krieg, zu Ende war kehrten die Soldaten heim.
+- Nachdem der Krieg zu Ende war kehrten die Soldaten heim.
+= Der Nebensatz endet mit dem Verb „war“. Dort steht das Komma.
+
+„Ich glaube dass die Antwort stimmt.“ Wo fehlt das Komma?
++ vor „dass“
+- nach „dass“
+- nach „Antwort“
+= Vor einem dass-Satz steht ein Komma.
+
+Welcher Satz ist richtig?
++ Der Pharao, der sehr mächtig war, ließ eine Pyramide bauen.
+- Der Pharao der sehr mächtig war, ließ eine Pyramide bauen.
+- Der Pharao, der sehr mächtig war ließ eine Pyramide bauen.
+= Der eingeschobene Relativsatz steht zwischen zwei Kommas.
+
+Welcher Satz ist richtig?
++ Ötzi trug Schuhe, eine Hose und einen Mantel.
+- Ötzi trug Schuhe, eine Hose, und einen Mantel.
+- Ötzi trug, Schuhe eine Hose und einen Mantel.
+= In der Aufzählung steht vor „und“ kein Komma.
+
+„Die Römer bauten nicht nur Straßen sondern auch Brücken.“ Wo fehlt das Komma?
++ vor „sondern“
+- nach „sondern“
+- nach „Römer“
+= Vor „sondern“ steht immer ein Komma.
+
+Welcher Satz ist richtig?
++ Der Händler fragte: „Was kostet das Salz?“
+- Der Händler fragte, „Was kostet das Salz?“
+- Der Händler fragte: „Was kostet das Salz“?
+= Vor der wörtlichen Rede steht ein Doppelpunkt. Das Fragezeichen gehört in die Anführungszeichen.
+
+Welcher Satz ist richtig?
++ „Ich komme mit“, sagte der Knappe.
+- „Ich komme mit.“, sagte der Knappe.
+- „Ich komme mit“ sagte der Knappe.
+= Steht der Begleitsatz danach, fällt der Punkt weg, und es folgt ein Komma.
+
+„Ja ich habe die Quelle gelesen.“ Wo fehlt das Komma?
++ nach „Ja“
+- nach „habe“
+- nach „Quelle“
+= Antwortwörter wie „ja“ und „nein“ werden mit Komma abgetrennt.
+
+„Obwohl es kalt war gingen die Kinder hinaus.“ Wo fehlt das Komma?
++ nach „war“
+- nach „Obwohl“
+- nach „Kinder“
+= Der Nebensatz mit „obwohl“ endet beim Verb „war“.
+
+„Leipzig, Dresden und Chemnitz liegen in Sachsen.“ Warum steht nach „Leipzig“ ein Komma?
++ Es ist eine Aufzählung.
+- Nach Städtenamen steht immer ein Komma.
+- Danach beginnt ein Nebensatz.
+= Die Glieder einer Aufzählung trennt man mit Kommas, vor „und“ nicht.
+
+Welcher Satz ist richtig?
++ Als Luther die Thesen veröffentlichte, war er Mönch.
+- Als Luther, die Thesen veröffentlichte war er Mönch.
+- Als Luther die Thesen veröffentlichte war er, Mönch.
+= Der Nebensatz mit „als“ wird durch Komma abgetrennt.
+
+# Literatur und Textsorten | Deutsch | Kl. 5–8
+Welche Textsorte hat oft Tiere als Hauptfiguren und endet mit einer Lehre?
++ Fabel
+- Märchen
+- Sachtext
+= Bekannte Fabeldichter sind Äsop und Lessing.
+
+Was ist typisch für ein Märchen?
++ „Es war einmal“, Zauberwesen und ein glückliches Ende
+- genaue Orts- und Zeitangaben
+- Zahlen und Tabellen
+= Märchen spielen an keinem genauen Ort und zu keiner genauen Zeit.
+
+Was ist eine Ballade?
++ ein Gedicht, das eine spannende Geschichte erzählt
+- ein Bericht in der Zeitung
+- ein Brief an einen Freund
+= Balladen verbinden Gedicht, Erzählung und Drama.
+
+Wer schrieb die Ballade „Erlkönig“?
++ Johann Wolfgang von Goethe
+- Friedrich Schiller
+- die Brüder Grimm
+= Goethe schrieb sie 1782.
+
+Wer sammelte die „Kinder- und Hausmärchen“?
++ die Brüder Grimm
+- Goethe und Schiller
+- Hans Christian Andersen
+= Andersen schrieb seine Märchen selbst. Die Grimms sammelten überlieferte Märchen.
+
+Was ist eine Strophe?
++ ein Abschnitt eines Gedichts aus mehreren Versen
+- eine einzelne Zeile eines Gedichts
+- der Titel eines Gedichts
+= Eine einzelne Zeile heißt Vers.
+
+Welches Reimschema hat ein Kreuzreim?
++ abab
+- aabb
+- abba
+= aabb ist ein Paarreim, abba ein umarmender Reim.
+
+Was ist eine Sage?
++ eine Erzählung mit wahrem Kern, die ausgeschmückt wurde
+- eine erfundene Geschichte mit sprechenden Tieren
+- ein Text, der nur Tatsachen enthält
+= Sagen nennen oft echte Orte oder Personen.
+
+Was will ein Sachtext vor allem?
++ über Tatsachen informieren
+- unterhalten und spannend sein
+- zum Lachen bringen
+= Sachtexte stehen zum Beispiel in Lexika, Schulbüchern und Zeitungen.
+
+Welcher Erzähler kennt die Gedanken und Gefühle aller Figuren?
++ der auktoriale (allwissende) Erzähler
+- der Ich-Erzähler
+- der personale Erzähler
+= Der personale Erzähler erzählt aus der Sicht einer Figur.
+
+Was ist eine Metapher?
++ ein bildlicher Ausdruck ohne „wie“, z. B. „Sie hat ein Herz aus Stein.“
+- ein Vergleich mit „wie“, z. B. „stark wie ein Bär“
+- ein Reim am Zeilenende
+= Ein Vergleich verwendet „wie“ oder „als“, die Metapher nicht.
+
+Was gehört in eine Inhaltsangabe?
++ das Wichtigste in eigenen Worten, im Präsens, ohne wörtliche Rede
+- alle Einzelheiten im Präteritum
+- die eigene Meinung und viele Zitate
+= Die Inhaltsangabe beginnt mit einem Einleitungssatz: Titel, Autor, Textsorte, Thema.
+
+Wer schrieb die Ballade „Die Bürgschaft“?
++ Friedrich Schiller
+- Johann Wolfgang von Goethe
+- Theodor Fontane
+= Sie erzählt von Freundschaft und Treue.
+
+Wer schrieb das Gedicht „Herr von Ribbeck auf Ribbeck im Havelland“?
++ Theodor Fontane
+- Friedrich Schiller
+- die Brüder Grimm
+= Darin geht es um einen Birnbaum auf dem Grab des Herrn von Ribbeck.
+
+Was ist ein Vers?
++ eine Zeile in einem Gedicht
+- ein Abschnitt aus mehreren Zeilen
+- der Titel eines Gedichts
+= Mehrere Verse bilden eine Strophe.
+
+Welches Reimschema hat ein Paarreim?
++ aabb
+- abab
+- abba
+= Zwei Verse, die direkt aufeinander folgen, reimen sich.
+
+Welches Reimschema hat ein umarmender Reim?
++ abba
+- aabb
+- abab
+= Der Reim a „umarmt“ den Reim b.
+
+Was ist eine Personifikation?
++ Dinge oder Tiere bekommen menschliche Eigenschaften, z. B. „Der Wind singt.“
+- ein Vergleich mit „wie“
+- ein Reim am Ende einer Zeile
+= Der Wind kann nicht wirklich singen – er wird wie ein Mensch beschrieben.
+
+Was ist ein Vergleich?
++ ein bildlicher Ausdruck mit „wie“ oder „als“, z. B. „stark wie ein Bär“
+- ein Ausdruck ohne „wie“, z. B. „Er ist ein Bär.“
+- eine Zeile ohne Reim
+= „Er ist ein Bär“ wäre eine Metapher.
+
+Was ist ein Ich-Erzähler?
++ Eine Figur erzählt selbst aus ihrer Sicht.
+- Der Erzähler weiß alles über alle Figuren.
+- Es gibt keinen Erzähler.
+= Der Ich-Erzähler kennt nur seine eigenen Gedanken.
+
+Wie nennt man die Hauptfigur einer Geschichte?
++ Protagonist
+- Antagonist
+- Autor
+= Der Antagonist ist der Gegenspieler. Der Autor hat die Geschichte geschrieben.
+
+Was ist ein Drama?
++ ein Text für die Bühne, der aus Dialogen besteht
+- ein Gedicht ohne Reim
+- ein Zeitungsbericht
+= Dramen sind in Akte und Szenen eingeteilt.
+
+Welches Märchen stammt aus der Sammlung der Brüder Grimm?
++ Hänsel und Gretel
+- Die kleine Meerjungfrau
+- Pinocchio
+= „Die kleine Meerjungfrau“ schrieb Hans Christian Andersen, „Pinocchio“ Carlo Collodi.
+
+Was ist typisch für einen Bericht?
++ sachlich, beantwortet die W-Fragen, meist im Präteritum
+- spannend, mit vielen Gefühlen und wörtlicher Rede
+- in Versen und Strophen
+= Ein Bericht informiert, eine Erzählung unterhält.
+
+Woran erkennst du eine Fabel?
+~ Welche Merkmale hat eine Fabel?
++ Tiere handeln wie Menschen, am Ende steht oft eine Lehre.
+- Es gibt Zauberer, Feen und einen Schatz.
+- Ein wahres Ereignis wird sachlich berichtet.
+= Die Tiere stehen für menschliche Eigenschaften: der schlaue Fuchs, der stolze Löwe.
+</script>
+<script type="text/plain" id="fragen-eigene">
+</script>
+
+<script>
+{
+const ORIGINAL='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const W=1280,H=720,CODE='TURM7';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('wissensburg-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('wissensburg-'+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- Fragen ---------- */
+function parse(text,eigen){
+  const packs=[],fehler=[];let p=null,q=null,qz=0;
+  const fin=()=>{if(!q)return;
+    if(q.richtig&&q.falsch.length){if(!p){p={titel:'Eigene Fragen',fach:'Eigene',klasse:'',fragen:[]};packs.push(p)}p.fragen.push(q)}
+    else fehler.push('Zeile '+qz+': „'+q.q.slice(0,50)+'“ – es fehlt '+(q.richtig?'eine falsche (−)':'die richtige (+)')+' Antwort.');q=null};
+  text.replace(/\r/g,'').split('\n').forEach((raw,i)=>{const t=raw.trim();
+    if(t.startsWith('#')){fin();const[ti,fa,kl]=t.replace(/^#+/,'').split('|').map(s=>s.trim());p={titel:ti||'Eigene Fragen',fach:fa||(eigen?'Eigene':'Sonstiges'),klasse:kl||'',fragen:[]};packs.push(p);return}
+    if(!t){fin();return}
+    const c=t[0];
+    if(q&&'+-–=−~'.includes(c)){const v=t.slice(1).trim();
+      if(c==='~'){if(v)q.alt.push(v)}else if(c==='+'){if(!q.richtig)q.richtig=v}else if(c==='=')q.erkl=(q.erkl?q.erkl+' ':'')+v;else if(v)q.falsch.push(v);return}
+    if(q&&!q.richtig&&!q.falsch.length){q.q+=' '+t;return}
+    fin();q={q:t,alt:[],richtig:'',falsch:[],erkl:''};qz=i+1});
+  fin();
+  const out=packs.filter(x=>x.fragen.length),cnt={};
+  out.forEach(x=>{const k=eigen?'e':(x.fach[0]||'x').toLowerCase();cnt[k]=(cnt[k]||0)+1;x.id=k+cnt[k];x.eigen=!!eigen});
+  return{packs:out,fehler};
+}
+const EINGEBAUT=$('#fragen-eingebaut').textContent;
+const EIGEN_SEITE=$('#fragen-eigene').textContent.replace(/<\\\/script/gi,'</script').trim();
+let eigenText=store.get('eigene',null);if(eigenText==null)eigenText=EIGEN_SEITE;
+let PACKS=[];
+function ladePakete(){PACKS=[...parse(EINGEBAUT,false).packs,...parse(eigenText,true).packs]}
+ladePakete();
+
+/* ---------- Einstellungen ---------- */
+const S=Object.assign({sets:['g1'],welt:'burg',diff:'normal',wellen:10,modus:'zeitlupe',strafe:'pause',ton:true,name:''},store.get('einst',{}));
+const P=new URLSearchParams(location.search);
+if(P.get('set'))S.sets=P.get('set').split(',').map(s=>s.trim());
+if(['6','10','15'].includes(P.get('wellen')))S.wellen=+P.get('wellen');if(P.get('wellen')==='endlos')S.wellen=0;
+if(['burg','nil','limes','erz'].includes(P.get('welt')))S.welt=P.get('welt');
+if(['pause','zeitlupe','normal'].includes(P.get('modus')))S.modus=P.get('modus');
+if(['leicht','normal','schwer'].includes(P.get('stufe')))S.diff=P.get('stufe');
+if(!['pause','abzug','frei'].includes(S.strafe))S.strafe='pause';
+if(['pause','abzug','frei'].includes(P.get('strafe')))S.strafe=P.get('strafe');
+const saveS=()=>store.set('einst',S);
+
+const BG=document.createElement('canvas');BG.width=W;BG.height=H;
+/* ---------- Welten ---------- */
+const WELTEN={
+  burg:{name:'Wissensburg',info:'Wiese und Ritterburg',ziel:'Wissensburg',baum:'laub',baeume:46,
+    path:[[-40,160],[250,160],[250,560],[560,560],[560,260],[860,260],[860,600],[1070,600],[1070,385],[1170,385]],
+    slots:[[140,255],[370,205],[150,470],[405,420],[410,660],[700,160],[705,420],[760,675],[960,200],[965,455],[965,690],[1180,565]],
+    pal:{g1:'#8fd16a',g2:'#68b04e',fleck:'255,255,200',halm:'#4f9a3c',p1:'#9c7442',p2:'#e3c58c',p3:'#ebd29f',k1:'#c9a86c',k2:'#f3e2bd',blumen:['#fff','#ffe14d','#ff8fb1','#b9a6ff']}},
+  nil:{hp:1.12,name:'Pyramide am Nil',info:'Wüste, Palmen, Nil',ziel:'Wissenspyramide',baum:'palme',baeume:30,
+    path:[[-40,600],[210,600],[210,280],[450,280],[450,560],[720,560],[720,210],[990,210],[990,480],[1150,480]],
+    slots:[[330,395],[850,315],[590,455],[80,485],[1080,325],[340,515],[830,435],[320,185],[610,335],[560,655],[1000,575],[120,335]],
+    pal:{g1:'#f4dca6',g2:'#e0bb76',fleck:'255,245,210',halm:'#d0a964',p1:'#7d6e5c',p2:'#cbbfa8',p3:'#d8cdb8',k1:'#a99a83',k2:'#ece3d3',blumen:null}},
+  limes:{hp:1.12,name:'Kastell am Limes',info:'Wald und Römerstraße',ziel:'Kastell',baum:'misch',baeume:62,
+    path:[[-40,380],[170,380],[170,170],[470,170],[470,600],[770,600],[770,330],[1010,330],[1010,560],[1150,560]],
+    slots:[[880,445],[310,265],[610,495],[60,245],[1100,405],[560,275],[860,565],[380,465],[870,235],[90,475],[680,395],[1000,655]],
+    pal:{g1:'#7fb465',g2:'#4f8a45',fleck:'230,255,200',halm:'#3e7536',p1:'#5e5a52',p2:'#a8a294',p3:'#b9b3a5',k1:'#8c867a',k2:'#d4cec2',blumen:['#fff','#ffe14d']}},
+  erz:{hp:1.12,name:'Bergstadt im Erzgebirge',info:'Schnee und Silberbergwerk',ziel:'Bergstadt',baum:'tanne',baeume:52,schnee:true,
+    path:[[-40,250],[290,250],[290,610],[560,610],[560,180],[830,180],[830,610],[1040,610],[1040,430],[1150,430]],
+    slots:[[940,475],[420,495],[690,285],[150,345],[670,485],[100,155],[970,355],[450,305],[200,515],[920,245],[720,595],[1090,685]],
+    pal:{g1:'#f5f9fd',g2:'#d9e4f0',fleck:'255,255,255',halm:'#c3d3e3',p1:'#8f9aa6',p2:'#cdd6df',p3:'#dde4ea',k1:'#aab5c0',k2:'#ffffff',blumen:null}}
+};
+function pfad(P){const S=[];let L=0;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);S.push({a,b,l,s:L});L+=l}return{S,L}}
+Object.entries(WELTEN).forEach(([k,w])=>w.id=k);
+let WELT=WELTEN.burg,PATH,SEG,PLEN,SLOTS;
+function posAt(d,S=SEG){for(const s of S)if(d<=s.s+s.l){const t=Math.max(0,d-s.s)/s.l;return[s.a[0]+(s.b[0]-s.a[0])*t,s.a[1]+(s.b[1]-s.a[1])*t]}const L=S[S.length-1].b;return[L[0],L[1]]}
+function distPath(x,y,S=SEG){let m=1e9;for(const s of S){const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1];const t=clamp(((x-s.a[0])*dx+(y-s.a[1])*dy)/(s.l*s.l),0,1);m=Math.min(m,Math.hypot(x-s.a[0]-dx*t,y-s.a[1]-dy*t))}return m}
+function setWelt(id){WELT=WELTEN[id]||WELTEN.burg;PATH=WELT.path;SLOTS=WELT.slots;const p=pfad(PATH);SEG=p.S;PLEN=p.L;drawBG(BG,WELT)}
+
+const TT={
+  bogen:{name:'Bogenturm',kosten:50,kurz:'schießt schnell auf ein Ziel',lv:[{rng:150,dmg:9,cd:.7},{rng:165,dmg:15,cd:.6},{rng:180,dmg:24,cd:.5}]},
+  katapult:{name:'Katapult',kosten:70,kurz:'Steine treffen ganze Gruppen',lv:[{rng:175,dmg:16,cd:2,spl:55},{rng:185,dmg:27,cd:1.8,spl:65},{rng:195,dmg:42,cd:1.6,spl:75}]},
+  glocke:{name:'Glockenturm',kosten:60,kurz:'bremst alle Gegner in der Nähe',lv:[{rng:115,dmg:3,cd:1,slow:.35},{rng:130,dmg:5,cd:1,slow:.45},{rng:145,dmg:8,cd:1,slow:.55}]},
+  armbrust:{name:'Armbrust',kosten:90,kurz:'trifft weit und sehr stark',lv:[{rng:260,dmg:38,cd:2.2},{rng:285,dmg:64,cd:2},{rng:310,dmg:105,cd:1.8}]}
+};
+const kosten=(typ,lv)=>lv===1?TT[typ].kosten:Math.round(TT[typ].kosten*(lv===2?1.2:1.8)/5)*5;
+const ET={
+  normal:{hp:32,spd:52,r:15,col:'#8b5cf6',dk:'#5b30b8',leben:1,gold:5},
+  flitzer:{hp:18,spd:95,r:11,col:'#e8c51a',dk:'#a88a00',leben:1,gold:4},
+  brocken:{hp:120,spd:34,r:21,col:'#7b8794',dk:'#4b5563',leben:2,gold:12},
+  boss:{hp:900,spd:24,r:34,col:'#4c1d95',dk:'#2a0f57',leben:10,gold:50}
+};
+const DIFF={leicht:{hp:.62,leben:25},normal:{hp:1,leben:20},schwer:{hp:1.3,leben:15}};
+const MOD={pause:0,zeitlupe:.25,normal:1},START_GOLD=50;
+const hpScale=w=>(.6+.22*(w-1)+.035*(w-1)**2+(w>10?.12*(w-10)**2:0))*DIFF[S.diff].hp*(WELT.hp||1);
+
+function makeWave(w,last){
+  const n=6+2*w,f=w>=3?2*w-3:0,b=w>=4?Math.floor((w-2)*.8):0,L=[];
+  for(let i=0;i<n;i++)L.push(['normal',i/n]);
+  for(let i=0;i<f;i++)L.push(['flitzer',(i+.5)/f]);
+  for(let i=0;i<b;i++)L.push(['brocken',(i+.7)/b+.02]);
+  L.sort((a,c)=>a[1]-c[1]);
+  const q=L.map(([t])=>({t,gap:t==='flitzer'?.45:t==='brocken'?1.3:.85}));
+  if(last)q.push({t:'boss',gap:2.5});
+  return q;
+}
+
+/* ---------- Spielzustand ---------- */
+let G=null,pool=[];
+function fragenAus(){return PACKS.filter(p=>S.sets.includes(p.id)).flatMap(p=>p.fragen.map(f=>({...f,pack:p.titel})))}
+function nextFrage(){if(!pool.length)pool=shuffle(fragenAus());return pool.shift()}
+function newGame(){
+  pool=shuffle(fragenAus());
+  G={state:'bau',wave:0,waves:S.wellen||Infinity,gold:START_GOLD,lives:DIFF[S.diff].leben,maxLives:DIFF[S.diff].leben,
+    slots:SLOTS.map(([x,y])=>({x,y,t:null})),en:[],shots:[],fx:[],queue:[],spawnT:0,cd:0,speed:1,paused:false,time:0,
+    blitz:0,frage:null,pop:-1,hover:-1,qcd:0,stat:{r:0,f:0,serie:0,best:0,falsch:[],gelernt:[]},flash:0};G.cd=45;
+  hud();
+}
+
+/* ---------- Zeichnen ---------- */
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
+const cv=$('#cv'),cx=cv.getContext('2d');
+const circ=(c,x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+const ell=(c,x,y,rx,ry)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()};
+const poly=(c,pts)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function drawBG(cv,w){
+  const c=cv.getContext('2d'),R=rng(7),P=w.pal,{S,L}=pfad(w.path),dp=(x,y)=>distPath(x,y,S),[gx,gy]=w.path[w.path.length-1];
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,P.g1);g.addColorStop(1,P.g2);c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(let i=0;i<26;i++){c.fillStyle=`rgba(${P.fleck},${.07+R()*.08})`;ell(c,R()*W,R()*H,60+R()*120,30+R()*60)}
+  c.strokeStyle=P.halm;c.lineWidth=2;
+  for(let i=0;i<520;i++){const x=R()*W,y=60+R()*H;c.beginPath();if(w.id==='nil'){c.arc(x,y,6+R()*8,3.6,5.8)}else{c.moveTo(x,y);c.lineTo(x-3,y-7);c.moveTo(x,y);c.lineTo(x+3,y-8)}c.stroke()}
+  const frei=[];
+  if(w.id==='burg'){c.fillStyle='#4e8f3f';ell(c,420,300,66,36);c.fillStyle='#5aa9d6';ell(c,420,298,60,31);c.fillStyle='#8fd0f0';ell(c,405,290,26,9);c.fillStyle='#3f8a35';circ(c,452,312,7);circ(c,388,309,5);frei.push([420,300,85])}
+  if(w.id==='erz'){c.fillStyle='#b9cfe2';ell(c,695,390,62,34);c.fillStyle='#d7e8f6';ell(c,695,388,56,29);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(660,384);c.lineTo(700,380);c.moveTo(690,396);c.lineTo(728,392);c.stroke();frei.push([695,390,80])}
+  if(w.id==='nil'){
+    c.fillStyle='#2f7fb8';c.fillRect(0,58,W,58);c.fillStyle='#4aa0d6';for(let x=0;x<W;x+=46){ell(c,x+R()*20,84+R()*14,18,3)}
+    c.fillStyle='#5c9a3c';for(let x=0;x<W;x+=9){const h=8+R()*14;c.fillRect(x,114-h*.2,3,h)}
+    c.fillStyle='#7fb24f';for(let x=4;x<W;x+=13){c.fillRect(x,116,2,6+R()*8)}}
+  if(w.id==='limes'){for(let i=0;i<18;i++){const x=R()*W,y=80+R()*(H-90);if(dp(x,y)<50)continue;c.fillStyle='#8a8a80';ell(c,x,y,10+R()*8,6+R()*4);c.fillStyle='#a6a69c';ell(c,x-3,y-2,5,3)}}
+  const way=(lw,col)=>{c.strokeStyle=col;c.lineWidth=lw;c.lineJoin='round';c.lineCap='round';c.beginPath();w.path.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
+  way(60,P.p1);way(48,P.p2);way(30,P.p3);
+  for(let i=0;i<260;i++){const[x,y]=posAt(R()*L,S);c.fillStyle=R()<.5?P.k1:P.k2;circ(c,x+(R()-.5)*40,y+(R()-.5)*40,1.5+R()*2)}
+  if(P.blumen)for(let i=0;i<90;i++){const x=R()*W,y=70+R()*(H-70);if(dp(x,y)<40)continue;c.fillStyle=P.blumen[i%P.blumen.length];circ(c,x,y,2.6);c.fillStyle='#ffcc33';circ(c,x,y,1)}
+  const[sx,sy]=w.path[0];for(let i=0;i<14;i++){c.fillStyle=`rgba(60,30,110,${.08+R()*.1})`;circ(c,R()*70,sy-50+R()*100,20+R()*30)}
+  const trees=[];
+  for(let i=0;i<600&&trees.length<w.baeume;i++){const x=20+R()*(W-40),y=90+R()*(H-110);
+    if(dp(x,y)<62||w.slots.some(([a,b])=>Math.hypot(a-x,b-y)<62)||(x>gx-70&&y>gy-260&&y<gy+150)||(w.id==='nil'&&y<150)||frei.some(([a,b,r])=>Math.hypot(a-x,b-y)<r)||trees.some(([a,b])=>Math.hypot(a-x,b-y)<34))continue;trees.push([x,y,.75+R()*.5,R()])}
+  trees.sort((a,b)=>a[1]-b[1]).forEach(([x,y,s,r])=>baum(c,w.baum==='misch'?(r<.55?'tanne':'laubdunkel'):w.baum,x,y,s,w.schnee));
+  if(w.id==='erz'){c.fillStyle='#fff';for(let i=0;i<160;i++)circ(c,R()*W,60+R()*H,1+R()*1.8);
+    c.fillStyle='rgba(0,0,0,.12)';ell(c,82,600,20,6);c.fillStyle='#fff';circ(c,80,590,16);circ(c,80,566,11);c.fillStyle='#2b2118';circ(c,76,563,1.6);circ(c,84,563,1.6);c.fillStyle='#e8752a';poly(c,[[80,566],[92,568],[80,569]]);c.fillStyle='#2b2118';c.fillRect(71,550,18,4);c.fillRect(74,538,12,13)}
+  ({burg:zielBurg,nil:zielPyramide,limes:zielKastell,erz:zielBerg})[w.id](c,gx,gy,w.ziel);
+}
+function baum(c,typ,x,y,s,schnee){
+  c.fillStyle='rgba(0,0,0,.18)';ell(c,x+6,y+4,22*s,8*s);
+  if(typ==='palme'){c.strokeStyle='#8a6034';c.lineWidth=7*s;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+10*s,y-30*s,x+4*s,y-58*s);c.stroke();
+    const tx=x+4*s,ty=y-58*s;c.fillStyle='#3f8a35';for(let i=0;i<7;i++){c.save();c.translate(tx,ty);c.rotate(-Math.PI/2+(i-3)*.55);ell(c,18*s,0,20*s,5*s);c.restore()}
+    c.fillStyle='#5aa646';for(let i=0;i<4;i++){c.save();c.translate(tx,ty);c.rotate(-Math.PI/2+(i-1.5)*.7);ell(c,13*s,-2*s,13*s,3.5*s);c.restore()}c.fillStyle='#6b4423';circ(c,tx-3*s,ty+3*s,3*s);circ(c,tx+3*s,ty+4*s,3*s);return}
+  if(typ==='tanne'){c.fillStyle='#6b4423';c.fillRect(x-3*s,y-10*s,6*s,12*s);
+    [[0,34,26],[-16,26,19],[-30,18,13]].forEach(([dy,w2,h2],i)=>{c.fillStyle=['#1f5e3a','#246b42','#2c7a4b'][i];poly(c,[[x-w2*s*.9,y-10*s+dy*s],[x+w2*s*.9,y-10*s+dy*s],[x,y-10*s+dy*s-h2*s*1.4]]);
+      if(schnee){c.fillStyle='#fff';poly(c,[[x-w2*s*.35,y-10*s+dy*s-h2*s*.85],[x+w2*s*.35,y-10*s+dy*s-h2*s*.85],[x,y-10*s+dy*s-h2*s*1.4]])}});
+    if(schnee){c.fillStyle='rgba(255,255,255,.9)';ell(c,x-8*s,y-12*s,8*s,2.5*s);ell(c,x+9*s,y-20*s,6*s,2*s)}return}
+  const d=typ==='laubdunkel';
+  c.fillStyle='#7a4f2a';c.fillRect(x-4*s,y-14*s,8*s,18*s);
+  c.fillStyle=d?'#245f2c':'#2f7a35';circ(c,x,y-28*s,20*s);circ(c,x-14*s,y-18*s,14*s);circ(c,x+14*s,y-18*s,14*s);
+  c.fillStyle=d?'#357a39':'#46a04a';circ(c,x-4*s,y-32*s,13*s);c.fillStyle=d?'#4c9447':'#6cc05e';circ(c,x-8*s,y-36*s,6*s);
+}
+function schild(c,x,y,t){c.font='bold 15px "Comic Sans MS","Comic Neue",cursive';const w2=c.measureText(t).width+20;c.fillStyle='#fffaf0';c.strokeStyle='#2b2118';c.lineWidth=2;c.beginPath();c.roundRect(x-w2/2,y-13,w2,26,6);c.fill();c.stroke();c.fillStyle='#7a2e12';c.textAlign='center';c.fillText(t,x,y+5)}
+function zielBurg(c,gx,gy,name){
+  c.save();c.translate(gx-1170,gy-385);
+  c.fillStyle='rgba(0,0,0,.2)';ell(c,1215,505,90,16);
+  c.fillStyle='#b9b2a5';c.fillRect(1140,300,140,200);
+  c.fillStyle='#a29b8e';for(let y=310;y<500;y+=22)for(let x=1140+(y%44?0:14);x<1280;x+=28)c.fillRect(x,y,26,2);
+  c.fillStyle='#b9b2a5';for(let x=1140;x<1280;x+=24)c.fillRect(x,286,14,16);
+  const tower=(x,w,top)=>{c.fillStyle='#c4bdb0';c.fillRect(x,top,w,500-top);c.fillStyle='#a29b8e';c.fillRect(x+w-8,top,8,500-top);
+    c.fillStyle='#d8452b';poly(c,[[x-8,top],[x+w+8,top],[x+w/2,top-52]]);c.fillStyle='#b23620';poly(c,[[x+w/2,top-52],[x+w+8,top],[x+w/2,top]]);
+    c.fillStyle='#3a2f28';c.fillRect(x+w/2-5,top+24,10,16);
+    c.strokeStyle='#5a4a3a';c.lineWidth=2;c.beginPath();c.moveTo(x+w/2,top-52);c.lineTo(x+w/2,top-78);c.stroke();
+    c.fillStyle='#f2b632';poly(c,[[x+w/2,top-78],[x+w/2+22,top-71],[x+w/2,top-64]])};
+  tower(1196,48,236);tower(1252,40,262);
+  c.fillStyle='#3a2f28';c.beginPath();c.moveTo(1148,430);c.lineTo(1148,392);c.arc(1172,392,24,Math.PI,0);c.lineTo(1196,430);c.fill();
+  c.fillStyle='#8a5a2b';c.beginPath();c.moveTo(1152,430);c.lineTo(1152,394);c.arc(1172,394,20,Math.PI,0);c.lineTo(1192,430);c.fill();
+  c.strokeStyle='#5c3a1e';c.lineWidth=2;for(let x=1158;x<1190;x+=8){c.beginPath();c.moveTo(x,382);c.lineTo(x,430);c.stroke()}
+  schild(c,1194,347,name);c.restore();
+}
+function zielPyramide(c,gx,gy,name){
+  const by=gy+44,ax=gx+90,ay=gy-230;
+  c.fillStyle='rgba(0,0,0,.15)';ell(c,ax+40,by+6,190,18);
+  c.fillStyle='#e8c983';poly(c,[[gx-80,by],[ax,ay],[ax+260,by]]);c.fillStyle='#c9a564';poly(c,[[ax,ay],[ax+260,by],[ax+60,by]]);
+  c.strokeStyle='rgba(120,90,40,.35)';c.lineWidth=1.5;for(let y=ay+20;y<by;y+=18){const t=(y-ay)/(by-ay);c.beginPath();c.moveTo(ax-(ax-gx+80)*t,y);c.lineTo(ax+260*t,y);c.stroke()}
+  c.fillStyle='#f6e2a6';poly(c,[[ax,ay],[ax-9,ay+16],[ax+9,ay+16]]);
+  c.fillStyle='#d6b26a';c.fillRect(gx-24,gy-46,48,8);c.fillStyle='#3a2f28';c.fillRect(gx-17,gy-38,34,52);c.fillStyle='#2b2118';c.fillRect(gx-17,gy-38,34,6);
+  c.fillStyle='#d9c07c';c.fillRect(gx-40,gy-98,10,86);poly(c,[[gx-40,gy-98],[gx-30,gy-98],[gx-35,gy-112]]);
+  schild(c,ax-30,gy-80,name);
+}
+function zielKastell(c,gx,gy,name){
+  const t=gy-100,b=gy+105;
+  c.fillStyle='rgba(0,0,0,.2)';ell(c,1215,b+4,90,14);
+  for(let x=gx+30;x<1290;x+=12){c.fillStyle=(x/12)%2?'#8a5a2b':'#7a4f26';c.fillRect(x,t+18,11,b-t-18);poly(c,[[x,t+18],[x+11,t+18],[x+5.5,t+6]])}
+  c.fillStyle='#5c3a1e';c.fillRect(gx+30,t+60,1280-gx,4);c.fillRect(gx+30,b-30,1280-gx,4);
+  const turm=x=>{c.fillStyle='#c8c0b0';c.fillRect(x,t-6,34,b-t+6);c.fillStyle='#ada594';c.fillRect(x+26,t-6,8,b-t+6);c.fillStyle='#b23620';poly(c,[[x-6,t-6],[x+40,t-6],[x+17,t-26]]);c.fillStyle='#3a2f28';c.fillRect(x+11,t+12,12,14)};
+  turm(gx-34);turm(gx+30);
+  c.fillStyle='#c8c0b0';c.fillRect(gx-6,gy-60,40,20);
+  c.fillStyle='#3a2f28';c.beginPath();c.moveTo(gx-6,gy+48);c.lineTo(gx-6,gy-16);c.arc(gx+14,gy-16,20,Math.PI,0);c.lineTo(gx+34,gy+48);c.fill();
+  c.fillStyle='#7a4f26';c.fillRect(gx-3,gy-12,34,60);c.strokeStyle='#4a3020';c.lineWidth=2;for(let x=gx+3;x<gx+31;x+=7){c.beginPath();c.moveTo(x,gy-12);c.lineTo(x,gy+48);c.stroke()}
+  c.strokeStyle='#5a4a3a';c.lineWidth=3;c.beginPath();c.moveTo(1225,t+20);c.lineTo(1225,t-50);c.moveTo(1205,t-46);c.lineTo(1245,t-46);c.stroke();
+  c.fillStyle='#b8231d';c.fillRect(1207,t-44,36,30);c.fillStyle='#f2b632';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText('SPQR',1225,t-25);
+  schild(c,gx+14,gy-80,name);
+}
+function zielBerg(c,gx,gy,name){
+  const haus=(x,y,w,h,col)=>{c.fillStyle='rgba(0,0,0,.15)';ell(c,x+w/2,y+h+3,w*.6,6);c.fillStyle=col;c.fillRect(x,y,w,h);c.fillStyle='#5b3b24';poly(c,[[x-8,y],[x+w+8,y],[x+w/2,y-w*.55]]);c.fillStyle='#fff';poly(c,[[x-8,y],[x+w/2,y-w*.55],[x+w/2,y-w*.55+8],[x-2,y+2]]);poly(c,[[x+w+8,y],[x+w/2,y-w*.55],[x+w/2,y-w*.55+8],[x+w+2,y+2]]);
+    c.fillStyle='#ffe9a0';c.fillRect(x+8,y+14,12,12);c.fillRect(x+w-20,y+14,12,12);c.strokeStyle='#5b3b24';c.lineWidth=2;c.strokeRect(x+8,y+14,12,12);c.strokeRect(x+w-20,y+14,12,12)};
+  haus(gx+60,gy-150,56,56,'#e9d7b5');haus(gx+40,gy+82,62,56,'#d9c0a0');
+  c.fillStyle='#efe6d6';c.fillRect(1222,gy-190,40,250);c.fillStyle='#d8cdb9';c.fillRect(1252,gy-190,10,250);
+  c.fillStyle='#3d6b4a';c.beginPath();c.ellipse(1242,gy-205,20,22,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.ellipse(1236,gy-214,10,7,0,0,7);c.fill();
+  c.fillStyle='#3d6b4a';c.fillRect(1240,gy-245,4,22);c.fillStyle='#f2b632';circ(c,1242,gy-248,5);
+  c.fillStyle='#fffaf0';circ(c,1242,gy-150,11);c.strokeStyle='#2b2118';c.lineWidth=2;c.beginPath();c.arc(1242,gy-150,11,0,7);c.moveTo(1242,gy-150);c.lineTo(1242,gy-158);c.moveTo(1242,gy-150);c.lineTo(1248,gy-150);c.stroke();
+  c.fillStyle='#8f9aa6';c.beginPath();c.moveTo(gx-40,gy+60);c.quadraticCurveTo(gx+20,gy-110,gx+90,gy+60);c.fill();c.fillStyle='#fff';c.beginPath();c.moveTo(gx-26,gy-6);c.quadraticCurveTo(gx+20,gy-110,gx+70,gy-6);c.quadraticCurveTo(gx+20,gy-60,gx-26,gy-6);c.fill();
+  c.fillStyle='#2b2118';c.beginPath();c.moveTo(gx-4,gy+50);c.lineTo(gx-4,gy-6);c.arc(gx+20,gy-6,24,Math.PI,0);c.lineTo(gx+44,gy+50);c.fill();
+  c.strokeStyle='#7a4f26';c.lineWidth=7;c.beginPath();c.moveTo(gx-6,gy+50);c.lineTo(gx-6,gy-16);c.lineTo(gx+46,gy-16);c.lineTo(gx+46,gy+50);c.stroke();
+  c.fillStyle='#5b3b24';c.fillRect(gx+2,gy+40,36,8);c.fillStyle='#8a8f96';circ(c,gx+8,gy+50,4);circ(c,gx+32,gy+50,4);
+  schild(c,gx+20,gy-46,'Glück auf!');schild(c,gx+40,gy-222,name);
+}
+function star(c,x,y,r){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath();c.fill()}
+function drawTower(c,typ,lv,x,y,anim=0,ang=0){
+  c.save();c.translate(x,y);const s=1+(lv-1)*.07;c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.25)';ell(c,0,12,26,9);
+  if(typ==='bogen'){
+    c.fillStyle='#7a4f2a';c.fillRect(-17,-34,6,46);c.fillRect(11,-34,6,46);
+    c.strokeStyle='#5c3a1e';c.lineWidth=3;c.beginPath();c.moveTo(-14,8);c.lineTo(14,-26);c.moveTo(14,8);c.lineTo(-14,-26);c.stroke();
+    c.fillStyle='#a8743f';c.beginPath();c.roundRect(-22,-42,44,10,3);c.fill();
+    c.fillStyle='#2f6db5';c.fillRect(-6,-56,12,14);c.fillStyle='#f1c9a0';circ(c,0,-60,5);
+    c.save();c.translate(0,-50);c.rotate(ang);c.strokeStyle='#5c3a1e';c.lineWidth=2.5;c.beginPath();c.arc(6,0,11,-1.2,1.2);c.stroke();c.restore();
+    c.fillStyle=lv>2?'#f2b632':'#d8452b';poly(c,[[-26,-64],[26,-64],[0,-88]]);
+  }else if(typ==='katapult'){
+    c.fillStyle='#7a4f2a';c.fillRect(-24,-6,48,10);
+    c.fillStyle='#4a3020';circ(c,-15,6,8);circ(c,15,6,8);c.fillStyle='#a8743f';circ(c,-15,6,3);circ(c,15,6,3);
+    c.fillStyle='#8b5a2b';poly(c,[[-10,-4],[-2,-30],[2,-30],[10,-4]]);
+    const a=2.4+(-1.0-2.4)*Math.sin(Math.min(1,anim*2)*Math.PI/2);
+    c.save();c.translate(0,-28);c.rotate(a);c.fillStyle='#6b4423';c.fillRect(-3,-3,34,6);c.fillStyle='#4a3020';circ(c,32,0,7);if(anim<.2){c.fillStyle='#8d8d8d';circ(c,32,-3,5)}c.restore();
+    c.fillStyle='#5c3a1e';circ(c,0,-28,4);
+  }else if(typ==='glocke'){
+    c.fillStyle='#bdb6a8';c.fillRect(-17,-52,34,62);c.fillStyle='#a19a8c';c.fillRect(9,-52,8,62);
+    c.fillStyle='#958e80';for(let yy=-44;yy<8;yy+=12)c.fillRect(-17,yy,34,2);
+    c.fillStyle='#3a2f28';c.beginPath();c.moveTo(-10,-30);c.lineTo(-10,-46);c.arc(0,-46,10,Math.PI,0);c.lineTo(10,-30);c.fill();
+    c.save();c.translate(0,-54);c.rotate(Math.sin(anim*25)*anim*.5);c.fillStyle='#f2b632';c.beginPath();c.moveTo(-8,16);c.quadraticCurveTo(-8,2,0,2);c.quadraticCurveTo(8,2,8,16);c.closePath();c.fill();c.fillStyle='#c98a10';circ(c,0,17,2.5);c.restore();
+    c.fillStyle=lv>2?'#f2b632':'#5a7fa8';poly(c,[[-22,-52],[22,-52],[0,-78]]);
+  }else{
+    c.fillStyle='#9aa3ad';c.fillRect(-18,-44,36,54);c.fillStyle='#7d8690';c.fillRect(10,-44,8,54);
+    for(let xx=-18;xx<18;xx+=12){c.fillStyle='#9aa3ad';c.fillRect(xx,-52,8,9)}
+    c.fillStyle='#6b737c';for(let yy=-34;yy<8;yy+=12)c.fillRect(-18,yy,36,2);
+    c.save();c.translate(0,-56);c.rotate(ang);c.fillStyle='#6b4423';c.fillRect(-4,-3,26,6);c.strokeStyle='#3a2a1a';c.lineWidth=3;c.beginPath();c.arc(14,0,12,-1.3,1.3);c.stroke();
+    c.strokeStyle='#ddd';c.lineWidth=1;c.beginPath();c.moveTo(14+12*Math.cos(1.3),-12*Math.sin(1.3));c.lineTo(4,0);c.lineTo(14+12*Math.cos(1.3),12*Math.sin(1.3));c.stroke();c.restore();
+    c.fillStyle='#d8452b';c.fillRect(-2,-74,3,14);c.fillStyle=lv>2?'#f2b632':'#2f6db5';poly(c,[[1,-74],[18,-69],[1,-64]]);
+  }
+  c.restore();
+  c.fillStyle='#f2b632';c.strokeStyle='#5a3d00';c.lineWidth=1.5;
+  for(let i=0;i<lv;i++){const sx=x-(lv-1)*9+i*18;star(c,sx,y+24,7);c.stroke()}
+}
+function drawEnemy(c,e){
+  const T=ET[e.typ],[x,y]=posAt(e.d),[nx,ny]=posAt(e.d+6),dx=nx-x,dy=ny-y,ln=Math.hypot(dx,dy)||1;
+  const bob=Math.abs(Math.sin(e.anim*(e.typ==='flitzer'?14:8)))*(T.r*.25),sq=Math.sin(e.anim*16)*.06,r=T.r;
+  c.fillStyle='rgba(0,0,0,.22)';ell(c,x,y+r*.8,r*.95,r*.32);
+  const yy=y-bob;
+  c.fillStyle=T.dk;ell(c,x,yy+2,r*(1+sq),r*(1-sq));c.fillStyle=T.col;ell(c,x,yy,r*(1+sq)*.94,r*(1-sq)*.92);
+  c.fillStyle='rgba(255,255,255,.35)';ell(c,x-r*.35,yy-r*.4,r*.3,r*.18);
+  if(e.slowT>0){c.strokeStyle='#7fd3ff';c.lineWidth=3;c.beginPath();c.ellipse(x,yy,r+3,r*.95+3,0,0,7);c.stroke()}
+  const ex=dx/ln*r*.25,ey=dy/ln*r*.2;
+  c.fillStyle='#fff';circ(c,x-r*.32+ex,yy-r*.15+ey,r*.3);circ(c,x+r*.32+ex,yy-r*.15+ey,r*.3);
+  c.fillStyle='#1b1030';circ(c,x-r*.32+ex*1.6,yy-r*.15+ey*1.6,r*.14);circ(c,x+r*.32+ex*1.6,yy-r*.15+ey*1.6,r*.14);
+  c.strokeStyle='#1b1030';c.lineWidth=Math.max(1.5,r*.1);c.beginPath();c.arc(x+ex,yy+r*.3+ey,r*.22,.2,Math.PI-.2);c.stroke();
+  if(e.typ==='boss'){c.fillStyle='#f2b632';poly(c,[[x-16,yy-r+4],[x-16,yy-r-12],[x-8,yy-r-4],[x,yy-r-16],[x+8,yy-r-4],[x+16,yy-r-12],[x+16,yy-r+4]])}
+  if(e.hp<e.max){const w=Math.max(28,r*2);c.fillStyle='#0008';c.fillRect(x-w/2-1,yy-r-16,w+2,7);c.fillStyle=e.hp/e.max>.4?'#4ade80':'#f87171';c.fillRect(x-w/2,yy-r-15,w*e.hp/e.max,5)}
+}
+
+function render(){
+  const c=cx;c.drawImage(BG,0,0);
+  if(!G)return;
+  const sel=G.pop>=0?G.pop:G.hover;
+  if(sel>=0){const s=G.slots[sel];if(s.t){const L=TT[s.t.typ].lv[s.t.lv-1];c.fillStyle='rgba(255,255,255,.16)';c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();c.arc(s.x,s.y,L.rng,0,7);c.fill();c.stroke()}}
+  G.slots.forEach((s,i)=>{if(s.t)return;
+    c.fillStyle='rgba(0,0,0,.2)';ell(c,s.x,s.y+6,30,12);
+    c.fillStyle=i===sel?'#f6e7c2':'#cfc5b2';ell(c,s.x,s.y,30,14);c.fillStyle=i===sel?'#fff4d6':'#ded5c3';ell(c,s.x,s.y-3,26,11);
+    c.fillStyle='#6b5b48';c.fillRect(s.x-9,s.y-5,18,4);c.fillRect(s.x-2,s.y-12,4,18)});
+  const items=[];G.slots.forEach(s=>{if(s.t)items.push([s.y,()=>{drawTower(c,s.t.typ,s.t.lv,s.x,s.y,s.t.anim,s.t.ang)}])});
+  G.en.forEach(e=>items.push([posAt(e.d)[1],()=>drawEnemy(c,e)]));
+  items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
+  G.shots.forEach(s=>{
+    if(s.k==='stein'){const t=s.t/s.dur,x=s.x0+(s.tx-s.x0)*t,y=s.y0+(s.ty-s.y0)*t-Math.sin(t*Math.PI)*80;c.fillStyle='rgba(0,0,0,.2)';ell(c,s.x0+(s.tx-s.x0)*t,s.y0+(s.ty-s.y0)*t,5,2);c.fillStyle='#7d7d7d';circ(c,x,y,6);c.fillStyle='#a5a5a5';circ(c,x-2,y-2,2.5)}
+    else{const a=Math.atan2(s.vy,s.vx),l=s.k==='bolzen'?16:12;c.strokeStyle=s.k==='bolzen'?'#2b2118':'#6b4423';c.lineWidth=s.k==='bolzen'?3:2;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x-Math.cos(a)*l,s.y-Math.sin(a)*l);c.stroke();c.fillStyle='#ccc';circ(c,s.x,s.y,2)}});
+  G.fx.forEach(f=>{const p=f.t/f.life;c.globalAlpha=1-p;
+    if(f.k==='ring'){c.strokeStyle=f.col||'#ffe066';c.lineWidth=3;c.beginPath();c.arc(f.x,f.y,f.r*p,0,7);c.stroke()}
+    else if(f.k==='puff'){c.fillStyle=f.col;for(let i=0;i<6;i++){const a=i*1.05+f.x;circ(c,f.x+Math.cos(a)*f.r*p,f.y+Math.sin(a)*f.r*p,f.r*.35*(1-p)+2)}}
+    else if(f.k==='txt'){c.fillStyle=f.col;c.strokeStyle='#2b2118';c.lineWidth=4;c.font='bold '+(f.sz||22)+'px "Comic Sans MS","Comic Neue",cursive';c.textAlign='center';c.strokeText(f.txt,f.x,f.y-p*36);c.fillText(f.txt,f.x,f.y-p*36)}
+    c.globalAlpha=1});
+  if(G.flash>0){c.fillStyle=`rgba(255,250,200,${G.flash*.8})`;c.fillRect(0,0,W,H);
+    c.strokeStyle=`rgba(255,220,60,${G.flash})`;c.lineWidth=5;G.en.forEach(e=>{const[x,y]=posAt(e.d);c.beginPath();c.moveTo(x+10,0);c.lineTo(x-12,y*.4);c.lineTo(x+8,y*.7);c.lineTo(x,y);c.stroke()})}
+}
+
+/* ---------- Logik ---------- */
+function fx(o){G.fx.push(Object.assign({t:0,life:.8},o))}
+function hit(e,d){if(e.dead)return;e.hp-=d;if(e.hp<=0){e.dead=true;const[x,y]=posAt(e.d);fx({k:'puff',x,y,r:ET[e.typ].r+10,col:ET[e.typ].col,life:.5})}}
+function update(dt){
+  G.time+=dt;if(G.qcd>0)G.qcd-=dt;
+  if(G.state==='welle'){
+    G.spawnT-=dt;
+    if(G.queue.length&&G.spawnT<=0){const q=G.queue.shift(),T=ET[q.t],hp=T.hp*hpScale(G.wave)*(q.t==='boss'?Math.min(1,.4+.06*G.wave):1);G.en.push({typ:q.t,d:0,hp,max:hp,anim:Math.random()*3,slowT:0,slow:0});G.spawnT=q.gap}
+    if(!G.queue.length&&!G.en.length){
+      if(G.wave>=G.waves){ende(true);return}
+      G.state='bau';G.cd=25;toast('Welle '+G.wave+' geschafft!');ton('bau');hud();
+    }
+  }else if(G.state==='bau'){G.cd-=dt;if(G.cd<=0)startWave()}
+  for(const e of G.en){
+    const f=e.slowT>0?1-e.slow:1;e.slowT-=dt;e.d+=ET[e.typ].spd*f*dt;e.anim+=dt*f;
+    if(e.d>=PLEN&&!e.dead){e.dead=true;e.leak=true;G.lives-=ET[e.typ].leben;fx({k:'txt',x:PATH[PATH.length-1][0]+20,y:PATH[PATH.length-1][1]-90,txt:'−'+ET[e.typ].leben+' ❤',col:'#ff6b5b',life:1.1});ton('leak');hud();
+      if(G.lives<=0){G.lives=0;hud();ende(false);return}}
+  }
+  for(const s of G.slots){const t=s.t;if(!t)continue;const L=TT[t.typ].lv[t.lv-1];t.cd-=dt;t.anim=Math.max(0,t.anim-dt);
+    if(t.cd>0)continue;
+    const inR=G.en.filter(e=>!e.dead&&(()=>{const[x,y]=posAt(e.d);return Math.hypot(x-s.x,y-s.y)<=L.rng})());
+    if(!inR.length)continue;
+    t.cd=L.cd;
+    if(t.typ==='glocke'){t.anim=1;fx({k:'ring',x:s.x,y:s.y-40,r:L.rng,life:.6,col:'#ffe066'});inR.forEach(e=>{hit(e,L.dmg);if(e.slowT<=0||L.slow>e.slow)e.slow=L.slow;e.slowT=1.2});continue}
+    const tg=inR.reduce((a,b)=>b.d>a.d?b:a),[tx,ty]=posAt(tg.d);t.ang=Math.atan2(ty-(s.y-50),tx-s.x);
+    if(t.typ==='katapult'){t.anim=.5;const dur=Math.hypot(tx-s.x,ty-s.y)/380+.25,[px,py]=posAt(tg.d+ET[tg.typ].spd*(tg.slowT>0?1-tg.slow:1)*dur);G.shots.push({k:'stein',x0:s.x+8,y0:s.y-40,tx:px,ty:py,t:0,dur,dmg:L.dmg,spl:L.spl})}
+    else G.shots.push({k:t.typ==='bogen'?'pfeil':'bolzen',x:s.x,y:s.y-(t.typ==='bogen'?56:58),tg,vx:0,vy:0,spd:t.typ==='bogen'?620:900,dmg:L.dmg});
+  }
+  G.shots=G.shots.filter(s=>{
+    if(s.k==='stein'){s.t+=dt;if(s.t>=s.dur){fx({k:'ring',x:s.tx,y:s.ty,r:s.spl,life:.35,col:'#d6c4a0'});G.en.forEach(e=>{if(e.dead)return;const[x,y]=posAt(e.d);if(Math.hypot(x-s.tx,y-s.ty)<=s.spl)hit(e,s.dmg)});return false}return true}
+    const[tx,ty]=s.tg.dead?[s.lx??s.x,s.ly??s.y]:posAt(s.tg.d);s.lx=tx;s.ly=ty;
+    const dx=tx-s.x,dy=ty-s.y,d=Math.hypot(dx,dy),st=s.spd*dt;
+    if(d<=st+4){if(!s.tg.dead)hit(s.tg,s.dmg);return false}
+    s.vx=dx/d;s.vy=dy/d;s.x+=s.vx*st;s.y+=s.vy*st;return true});
+  G.en=G.en.filter(e=>!e.dead);
+  G.fx=G.fx.filter(f=>(f.t+=dt)<f.life);
+  if(G.flash>0)G.flash=Math.max(0,G.flash-dt*1.5);
+}
+function startWave(){if(!G||G.state!=='bau')return;G.wave++;const boss=isFinite(G.waves)?G.wave===G.waves:G.wave%10===0;G.queue=makeWave(G.wave,boss);G.state='welle';G.spawnT=.3;
+  toast(boss?(isFinite(G.waves)?'Letzte Welle – der Riesen-Vergessling kommt!':'Welle '+G.wave+' – ein Riesen-Vergessling kommt!'):'Welle '+G.wave+' kommt!');hud()}
+function blitz(){if(!G||G.blitz<1||!G.en.length||G.frage||G.state==='ende')return;G.blitz--;const d=45*hpScale(Math.max(1,G.wave));G.en.forEach(e=>hit(e,d));G.flash=1;ton('blitz');hud()}
+
+/* ---------- Bauen & Fragen ---------- */
+function build(i,typ){const s=G.slots[i];s.t={typ,lv:1,inv:kosten(typ,1),cd:.3,anim:0,ang:0};fx({k:'puff',x:s.x,y:s.y,r:34,col:'#f6e7c2',life:.5});fx({k:'txt',x:s.x,y:s.y-70,txt:TT[typ].name+'!',col:'#ffe066'});ton('bau')}
+function upgrade(i){const t=G.slots[i].t;if(!t||t.lv>=3)return;const s=G.slots[i];
+  t.lv++;t.inv+=kosten(t.typ,t.lv);fx({k:'ring',x:s.x,y:s.y-30,r:50,life:.5,col:'#f2b632'});fx({k:'txt',x:s.x,y:s.y-80,txt:'Stufe '+t.lv+'!',col:'#ffe066'});ton('bau')}
+
+const LOHN=20,Q_PAUSE=4,LESEZEIT=5;
+function lohn(serie){return LOHN+(serie>=6?10:serie>=3?5:0)}
+function kaufen(preis,tat){
+  if(!G||G.state==='ende')return;
+  if(G.gold<preis){toast('Es fehlen noch '+(preis-G.gold)+' Münzen – beantworte Fragen!');winkFrage();return}
+  G.gold-=preis;tat();hud();
+}
+function winkFrage(){const b=$('#frageBtn');b.classList.remove('wink');void b.offsetWidth;b.classList.add('wink')}
+function frageHolen(){
+  if(!G||G.frage||G.state==='ende'||G.paused)return;
+  if(G.qcd>0){toast('Nächste Frage in '+Math.ceil(G.qcd)+' s');return}
+  zuPop();
+  const f=nextFrage();if(!f){toast('Keine Fragen ausgewählt.');return}
+  const wieder=G.stat.falsch.some(x=>x.q===f.q)&&!G.stat.gelernt.some(x=>x.q===f.q);
+  const txt=f.alt&&f.alt.length&&Math.random()<.5?f.alt[Math.random()*f.alt.length|0]:f.q;
+  let opts,ok,vorschlag=null;
+  if(Math.random()<.3){vorschlag=Math.random()<.5?f.richtig:f.falsch[Math.random()*f.falsch.length|0];opts=['Ja, das stimmt.','Nein, das stimmt nicht.'];ok=vorschlag===f.richtig?0:1}
+  else{opts=shuffle([f.richtig,...shuffle(f.falsch.slice()).slice(0,3)]);ok=opts.indexOf(f.richtig)}
+  G.frage={f,opts,ok,txt,vorschlag,wieder,done:false};
+  $('#fZiel').textContent=wieder?`Diese Frage war schon einmal dran – jetzt richtig = +${lohn(G.stat.serie+1)+10} Münzen`:`Richtig = +${lohn(G.stat.serie+1)} Münzen`;
+  $('#fPack').textContent=f.pack;$('#fText').innerHTML=esc(txt)+(vorschlag!=null?`<span class="vorschlag">Antwort: „${esc(vorschlag)}“<br>Stimmt das?</span>`:'');
+  $('#fAntw').innerHTML=opts.map((o,i)=>`<button data-i="${i}"><span class="k">${i+1}</span><span>${esc(o)}</span></button>`).join('');
+  $('#fAntw').style.gridTemplateColumns=opts.some(o=>o.length>42)?'1fr':'1fr 1fr';
+  $('#fErg').classList.add('hidden');$('#frage').classList.remove('hidden');
+  setTimeout(()=>$('#fAntw button')?.focus({preventScroll:true}),30);
+}
+let leseTimer=null;
+function antwort(i){
+  const F=G?.frage;if(!F||F.done)return;F.done=true;try{speechSynthesis.cancel()}catch(e){}
+  const ok=i===F.ok,st=G.stat;
+  $$('#fAntw button').forEach((b,j)=>{b.disabled=true;if(j===F.ok)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+  let msg,warte=0;
+  if(ok){st.r++;st.serie++;st.best=Math.max(st.best,st.serie);
+    let m=lohn(st.serie),extra='';
+    if(F.wieder){st.gelernt.push(F.f);m+=10;extra+=' Fehler ausgebessert: +10 extra!'}
+    else if(st.serie>=3)extra+=` Serie ${st.serie}!`;
+    if(st.serie%3===0){G.blitz=Math.min(3,G.blitz+1);extra+=' ⚡ Wissensblitz geladen!'}
+    G.gold+=m;ton('ok');
+    msg=`<b>Richtig! +${m} Münzen.${extra}</b>${esc(F.f.erkl||'')}`;
+  }else{st.f++;st.serie=0;ton('no');
+    if(!st.falsch.some(x=>x.q===F.f.q))st.falsch.push(F.f);
+    pool.splice(Math.min(4,pool.length),0,F.f);
+    let ab='';if(S.strafe==='abzug'){const a=Math.min(10,G.gold);G.gold-=a;if(a)ab=` −${a} Münzen.`}
+    warte=S.strafe==='frei'?0:LESEZEIT;
+    msg=`<b>Leider falsch – keine Münzen.${ab} Lies die Erklärung, die Frage kommt wieder!</b>Richtig ist: ${esc(F.f.richtig.replace(/[.!?]$/,''))}. ${esc(F.f.erkl||'')}`;
+  }
+  $('#fMsg').className='msg '+(ok?'ok':'no');$('#fMsg').innerHTML=msg;$('#fErg').classList.remove('hidden');
+  const wb=$('#fWeiter');clearInterval(leseTimer);F.warte=warte;
+  const zeig=()=>{wb.disabled=F.warte>0;wb.textContent=F.warte>0?`Lesen … ${F.warte}`:'Weiter ↵';if(F.warte<=0){clearInterval(leseTimer);wb.focus({preventScroll:true})}};
+  zeig();if(warte)leseTimer=setInterval(()=>{F.warte--;zeig()},1000);
+  hud();
+}
+function frageZu(){const F=G?.frage;if(!F?.done||F.warte>0)return;clearInterval(leseTimer);G.frage=null;G.qcd=Q_PAUSE;$('#frage').classList.add('hidden');hud()}
+
+/* ---------- Popups ---------- */
+const pop=$('#pop');
+function zuPop(){pop.classList.add('hidden');if(G)G.pop=-1}
+function zeigePop(i,html){
+  const s=G.slots[i];G.pop=i;pop.innerHTML=html;pop.classList.remove('hidden');
+  const w=380,h=pop.offsetHeight;let x=s.x+44;if(x+w>W-8)x=s.x-44-w;pop.style.left=clamp(x,8,W-w-8)+'px';pop.style.top=clamp(s.y-h/2,66,H-h-8)+'px';
+  pop.querySelector('.x').onclick=zuPop;
+}
+function oeffneBau(i){
+  zeigePop(i,`<h3>Turm bauen <span class="geld">🪙 ${G.gold}</span><button class="x" aria-label="Schließen">✕</button></h3><div class="pick">${Object.entries(TT).map(([k,t])=>`<button class="tcard" data-t="${k}"${G.gold<t.kosten?' disabled':''}><canvas width="120" height="120"></canvas><span><b>${t.name}</b><small>${t.kurz}</small></span><span class="preis">${t.kosten}</span></button>`).join('')}</div><p class="need">Münzen verdienst du mit richtigen Antworten: <b>❓ Frage</b> oben.</p>`);
+  pop.querySelectorAll('.tcard').forEach(b=>{const c=b.querySelector('canvas').getContext('2d');c.scale(.95,.95);drawTower(c,b.dataset.t,1,63,94);
+    b.onclick=()=>{const t=b.dataset.t;zuPop();kaufen(TT[t].kosten,()=>build(i,t))}});
+  const frei=pop.querySelector('.tcard:not(:disabled)');if(frei)frei.focus({preventScroll:true});else winkFrage();
+}
+function oeffneTurm(i){
+  const t=G.slots[i].t,T=TT[t.typ],L=T.lv[t.lv-1],N=T.lv[t.lv];
+  const werte=L=>t.typ==='glocke'?`bremst um ${Math.round(L.slow*100)} %, Reichweite ${L.rng}`:`Schaden ${L.dmg}, Reichweite ${L.rng}`;
+  zeigePop(i,`<h3>${T.name} <span class="geld">🪙 ${G.gold}</span><span class="sterne">${'★'.repeat(t.lv)}${'☆'.repeat(3-t.lv)}</span><button class="x" aria-label="Schließen">✕</button></h3>
+  <p>${T.kurz}.<br>Jetzt: ${werte(L)}</p>
+  ${N?`<p class="need">Stufe ${t.lv+1}: ${werte(N)}<br>Preis: <b>${kosten(t.typ,t.lv+1)} Münzen</b></p>`:'<p class="need">Höchste Stufe erreicht!</p>'}
+  <div class="row">${N?`<button class="btn gold" id="upBtn"${G.gold<kosten(t.typ,t.lv+1)?' disabled':''}>Verbessern 🪙 ${kosten(t.typ,t.lv+1)}</button>`:''}<button class="btn" id="abBtn">Verkaufen (+${Math.floor(t.inv/2)})</button></div>`);
+  const up=$('#upBtn');if(up){up.onclick=()=>{zuPop();kaufen(kosten(t.typ,t.lv+1),()=>upgrade(i))};if(!up.disabled)up.focus({preventScroll:true})}
+  const ab=$('#abBtn');ab.onclick=()=>{if(ab.dataset.s){G.gold+=Math.floor(t.inv/2);G.slots[i].t=null;zuPop();hud();return}ab.dataset.s=1;ab.textContent='Wirklich verkaufen?';ab.classList.add('red')};
+}
+function klickSlot(i){
+  if(!G||G.state==='ende'||G.frage)return;
+  if(G.pop===i){zuPop();return}
+  const s=G.slots[i];
+  s.t?oeffneTurm(i):oeffneBau(i);
+}
+function slotAt(x,y){let b=-1,m=40;G.slots.forEach((s,i)=>{const d=Math.hypot(s.x-x,(s.y-(s.t?25:0))-y);if(d<m){m=d;b=i}});return b}
+const toStage=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+cv.addEventListener('pointerdown',e=>{if(!G||G.state==='ende')return;const[x,y]=toStage(e),i=slotAt(x,y);if(i>=0)klickSlot(i);else zuPop()});
+cv.addEventListener('pointermove',e=>{if(!G)return;const[x,y]=toStage(e);G.hover=slotAt(x,y);cv.style.cursor=G.hover>=0?'pointer':'default'});
+
+/* ---------- Anzeige ---------- */
+function hud(){
+  if(!G)return;const st=G.stat,n=st.r+st.f;
+  $('#hLeben').textContent=G.lives;$('#hGold').textContent=G.gold;$('#tonBtn').textContent=S.ton?'🔊':'🔇';$('#hWelle').textContent=G.wave+(isFinite(G.waves)?'/'+G.waves:' ∞');$('#hRichtig').textContent=st.r;$('#hQuote').textContent=n?` (${Math.round(st.r/n*100)} %)`:'';
+  $$('#hSerie i').forEach((d,i)=>d.classList.toggle('on',i<st.serie%3));
+  $('#hBlitz').textContent=G.blitz;const bb=$('#blitzBtn');bb.disabled=G.blitz<1;bb.classList.toggle('bereit',G.blitz>0);
+  const fb=$('#frageBtn');fb.disabled=G.qcd>0||G.state==='ende';fb.textContent=G.qcd>0?`❓ Frage in ${Math.ceil(G.qcd)} s`:`❓ Frage (+${lohn(G.stat.serie+1)})`;
+  const wb=$('#welleBtn');
+  if(G.state==='ende'){wb.disabled=true;wb.textContent='Ende'}
+  else if(G.state==='welle'){wb.disabled=true;wb.textContent='Welle '+G.wave+' läuft'}
+  else{wb.disabled=false;wb.textContent=`▶ Welle ${G.wave+1} (${Math.max(0,Math.ceil(G.cd))} s)`}
+  $('#tempoBtn').textContent='×'+G.speed;
+}
+let toastId=0;function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').append(d);const id=++toastId;setTimeout(()=>d.remove(),2400);while($('#toast').children.length>3)$('#toast').firstChild.remove()}
+
+/* ---------- Ton & Vorlesen ---------- */
+let AC=null;
+function ton(k){if(!S.ton)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const seq={ok:[[660,.08],[880,.14]],no:[[240,.12],[180,.2]],bau:[[520,.06],[780,.09]],blitz:[[200,.05],[500,.05],[1000,.25]],leak:[[150,.12]],sieg:[[523,.14],[659,.14],[784,.14],[1046,.3]],aus:[[330,.2],[262,.2],[196,.4]]}[k];
+  let t=AC.currentTime;seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=(k==='no'||k==='leak')?'square':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d})}catch(e){}}
+function vorlesen(){const F=G?.frage;if(!F)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(F.txt.replace(/_{2,}/g,'Lücke')+'. '+(F.vorschlag!=null?'Antwort: '+F.vorschlag+'. Stimmt das? ':'')+F.opts.map((o,i)=>'Antwort '+(i+1)+': '+o).join('. '));u.lang='de-DE';u.rate=.92;speechSynthesis.speak(u)}catch(e){toast('Vorlesen geht auf diesem Gerät nicht.')}}
+
+/* ---------- Ende ---------- */
+function ende(sieg){
+  if(G.state==='ende')return;G.state='ende';zuPop();
+  if(G.frage){G.frage.done=true;G.frage=null;$('#frage').classList.add('hidden')}
+  ton(sieg?'sieg':'aus');hud();
+  const st=G.stat,n=st.r+st.f,q=n?Math.round(st.r/n*100):0,geschafft=sieg?G.waves:Math.max(0,G.wave-1);
+  const endlos=!isFinite(G.waves),rk='rekord-'+S.welt+'-'+S.diff,alt=store.get(rk,0),neu=endlos&&geschafft>alt;if(neu)store.set(rk,geschafft);
+  const stern=(endlos?(geschafft>=10?1:0):(sieg?1:0))+(q>=70?1:0)+(q>=90?1:0);
+  $('#eKopf').textContent=endlos?'Urkunde – Endlos-Modus':sieg?'Urkunde':'Burgbericht';
+  $('#eTitel').textContent=endlos?`${geschafft} ${geschafft===1?'Welle':'Wellen'} gehalten!`:sieg?WELT.ziel+' hält!':WELT.ziel+' ist gefallen …';$('#eAn').textContent=sieg||endlos?'verliehen an':'verteidigt von';
+  $('#eName').value=S.name||'';
+  $('#eStern').textContent='★'.repeat(stern)+'☆'.repeat(3-stern);
+  $('#eText').textContent=endlos?(neu?`Neuer Rekord in dieser Welt (vorher: ${alt} Wellen)!`:`Rekord in dieser Welt: ${Math.max(alt,geschafft)} Wellen.`)+' Wiederhole die Fragen unten und schlag deinen Rekord!':sieg?`für die erfolgreiche Verteidigung von „${WELT.ziel}“ gegen ${G.waves} Wellen Vergesslinge.`:`… aber ${geschafft} von ${G.waves} Wellen wurden abgewehrt. Wiederhole die Fragen unten und versuch es noch einmal!`;
+  $('#eWellen').textContent=endlos?geschafft:geschafft+'/'+G.waves;$('#eRichtig').textContent=st.r+' von '+n;$('#eQuote').textContent=q+' %';$('#eSerie').textContent=st.best;$('#eGelernt').textContent=st.falsch.length?st.gelernt.length+' von '+st.falsch.length:'–';
+  const pk=PACKS.filter(p=>S.sets.includes(p.id)).map(p=>p.titel).join(', ');
+  $('#eDat').textContent='Fragen: '+pk+' · '+new Date().toLocaleDateString('de-DE')+' · Welt: '+WELT.name+' · Schwierigkeit: '+S.diff;
+  $('#eListeTitel').textContent=st.falsch.length?'Das lohnt sich zu wiederholen':'Keine einzige falsche Antwort – stark!';
+  const gel=f=>st.gelernt.some(x=>x.q===f.q);
+  $('#eListe').innerHTML=[...st.falsch.filter(f=>!gel(f)),...st.falsch.filter(gel)].map(f=>`<li>${esc(f.q)}${gel(f)?' <i class="gel">(später richtig)</i>':''}<br><span class="r">✔ ${esc(f.richtig)}</span>${f.erkl?` <span class="e">– ${esc(f.erkl)}</span>`:''}</li>`).join('');
+  setTimeout(()=>{$('#ende').classList.remove('hidden');$('#hud').classList.add('hidden')},sieg?900:1300);
+}
+
+/* ---------- Schleife ---------- */
+let last=performance.now(),hudT=0;
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(G&&G.state!=='ende'&&!G.paused){
+    const f=(G.frage||G.pop>=0)?MOD[S.modus]:1,step=dt*f;
+    for(let k=0;k<G.speed;k++)if(step>0&&G.state!=='ende')update(step);
+    hudT+=dt;if(hudT>.25){hudT=0;hud()}
+  }else if(G&&G.state==='ende'){G.fx=G.fx.filter(f=>(f.t+=dt)<f.life)}
+  render();requestAnimationFrame(loop);
+}
+
+/* ---------- Startbildschirm ---------- */
+function zeigePakete(){
+  const ids=new Set(PACKS.map(p=>p.id));S.sets=S.sets.filter(id=>ids.has(id));
+  const gruppen={};PACKS.forEach(p=>{const k=p.eigen?'Eigene Fragen':p.fach;(gruppen[k]=gruppen[k]||[]).push(p)});
+  $('#packs').innerHTML=Object.entries(gruppen).map(([k,ps])=>`<div class="fach">${esc(k)}</div><div class="chips">${ps.map(p=>`<button class="chip${S.sets.includes(p.id)?' on':''}" data-id="${esc(p.id)}">${esc(p.titel)}<small>${esc(p.klasse?p.klasse+' · ':'')}${p.fragen.length} Fragen</small></button>`).join('')}</div>`).join('');
+  $$('#packs .chip').forEach(b=>b.onclick=()=>{const id=b.dataset.id;S.sets=S.sets.includes(id)?S.sets.filter(x=>x!==id):[...S.sets,id];saveS();zeigePakete()});
+  const n=fragenAus().length;$('#los').disabled=!n;$('#losHint').textContent=n?`${n} Fragen im Spiel.`:'Wähle mindestens ein Fragenpaket.';
+}
+let thumbs=null;
+function zeigeWelten(){
+  if(!thumbs){thumbs={};for(const[k,w]of Object.entries(WELTEN)){const big=document.createElement('canvas');big.width=W;big.height=H;drawBG(big,w);thumbs[k]=big}}
+  $('#welten').innerHTML=Object.entries(WELTEN).map(([k,w])=>`<button class="welt${S.welt===k?' on':''}" data-w="${k}" title="${esc(w.info)}"><canvas width="192" height="108"></canvas>${esc(w.name)}</button>`).join('');
+  $$('#welten .welt').forEach(b=>{b.querySelector('canvas').getContext('2d').drawImage(thumbs[b.dataset.w],0,0,192,108);b.onclick=()=>{S.welt=b.dataset.w;saveS();setWelt(S.welt);zeigeWelten()}});
+}
+function zeigeEinst(){zeigeWelten();$$('.seg').forEach(sg=>{const k=sg.dataset.k,v=k==='ton'?(S.ton?'1':'0'):String(S[k]);sg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.onclick=()=>{S[k]=k==='wellen'?+b.dataset.v:k==='ton'?b.dataset.v==='1':b.dataset.v;saveS();zeigeEinst()}})})}
+$('#eName').oninput=e=>{S.name=e.target.value.trim();saveS()};
+function zumStart(){G=null;$$('.screen').forEach(s=>s.classList.add('hidden'));$('#hud').classList.add('hidden');zuPop();$('#start').classList.remove('hidden');zeigePakete();zeigeEinst()}
+function spielStart(){if(!fragenAus().length)return;setWelt(S.welt);$$('.screen').forEach(s=>s.classList.add('hidden'));newGame();$('#hud').classList.remove('hidden');toast('Klicke auf einen Bauplatz (+) und baue deinen ersten Turm!')}
+$('#los').onclick=spielStart;
+$('#hilfeBtn').onclick=()=>$('#hilfe').classList.remove('hidden');$('#hilfeZu').onclick=()=>$('#hilfe').classList.add('hidden');
+$('#eNochmal').onclick=spielStart;$('#eStart').onclick=zumStart;
+$('#eDruck').onclick=()=>{try{window.print()}catch(e){toast('Drucken geht in dieser Ansicht nicht.')}};
+$('#welleBtn').onclick=()=>{if(G?.state==='bau'){startWave();zuPop()}};
+$('#blitzBtn').onclick=blitz;$('#frageBtn').onclick=frageHolen;
+$('#tempoBtn').onclick=()=>{if(!G)return;G.speed=G.speed===1?2:1;hud()};
+$('#tonBtn').onclick=()=>{S.ton=!S.ton;saveS();hud()};
+const pause=on=>{if(!G||G.state==='ende'||G.frage)return;G.paused=on;$('#pause').classList.toggle('hidden',!on)};
+$('#pauseBtn').onclick=()=>pause(true);$('#weiterBtn').onclick=()=>pause(false);
+$('#menuBtn').onclick=()=>{if(!G)return;if(G.state==='ende'||G.wave===0&&!G.stat.r){zumStart();return}ende(false)};
+$('#fAntw').onclick=e=>{const b=e.target.closest('button');if(b)antwort(+b.dataset.i)};
+$('#fWeiter').onclick=frageZu;$('#fVor').onclick=vorlesen;
+
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea'))return;const k=e.key.toLowerCase();
+  if(G?.frage){if(!G.frage.done){const i='1234'.indexOf(k)>=0?'1234'.indexOf(k):'abcd'.indexOf(k);if(i>=0&&i<G.frage.opts.length){antwort(i);e.preventDefault()}}
+    else if(k==='enter'||k===' '){frageZu();e.preventDefault()}return}
+  if(G&&G.state!=='ende'&&(k==='q'||k==='enter')){frageHolen();e.preventDefault();return}
+  if(!G||G.state==='ende')return;
+  if(k===' '){pause(!G.paused);e.preventDefault()}
+  else if(k==='n'&&!G.paused)startWave();else if(k==='b')blitz();else if(k==='escape')zuPop();
+  else if(k==='f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(err){}}
+});
+
+/* ---------- Lehrkraft ---------- */
+let lkOffen=false;
+$('#lkBtn').onclick=()=>{$('#lk').classList.remove('hidden');zeigeLk(lkOffen?'eigen':null)};
+$('#lkZu').onclick=()=>{$('#lk').classList.add('hidden');zumStart()};
+$('#codeOk').onclick=()=>{if($('#codeIn').value.trim().toUpperCase()===CODE){lkOffen=true;zeigeLk('eigen')}else $('#codeMeld').textContent='Der Code stimmt nicht.'};
+$('#codeIn').onkeydown=e=>{if(e.key==='Enter')$('#codeOk').click()};
+function zeigeLk(t){
+  $('#lkTabs').style.visibility=t?'visible':'hidden';$('#lkCode').classList.toggle('hidden',!!t);
+  ['eigen','alle','link'].forEach(x=>$('#lk'+x[0].toUpperCase()+x.slice(1)).classList.toggle('hidden',x!==t));
+  $$('#lkTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(!t){setTimeout(()=>$('#codeIn').focus(),30);return}
+  if(t==='eigen'){$('#eigenText').value=eigenText;meldEigen()}
+  if(t==='alle')$('#lkAlle').innerHTML=PACKS.map(p=>`<h3>${esc(p.titel)} <small>(${esc(p.fach)}${p.klasse?', '+esc(p.klasse):''} · Kürzel ${esc(p.id)})</small></h3><ol>${p.fragen.map(f=>`<li>${esc(f.q)} <span class="r">→ ${esc(f.richtig)}</span></li>`).join('')}</ol>`).join('');
+}
+$$('#lkTabs button').forEach(b=>b.onclick=()=>zeigeLk(b.dataset.t));
+function meldEigen(extra){const r=parse($('#eigenText').value,true),n=r.packs.reduce((a,p)=>a+p.fragen.length,0);
+  const seite=parse(EIGEN_SEITE,true).packs.reduce((a,p)=>a+p.fragen.length,0);
+  $('#lkMeld').innerHTML=(extra?`<p><b>${esc(extra)}</b></p>`:'')+`<p>Im Textfeld: <b>${n} ${n===1?'Frage':'Fragen'}</b> in ${r.packs.length} Paket(en)${r.packs.length?': '+r.packs.map(p=>esc(p.titel)+' ('+esc(p.id)+')').join(', '):''}.</p>`+
+  (r.fehler.length?`<p class="f">${r.fehler.slice(0,5).map(esc).join('<br>')}${r.fehler.length>5?'<br>…':''}</p>`:'')+
+  (seite&&EIGEN_SEITE!==eigenText?`<p>In der gespeicherten Seite stehen ${seite} eigene Fragen. <button class="btn" id="ausSeite" style="font-size:15px;min-height:36px;padding:2px 10px">Diese laden</button></p>`:'');
+  const a=$('#ausSeite');if(a)a.onclick=()=>{$('#eigenText').value=EIGEN_SEITE;meldEigen()}}
+$('#eigenText').oninput=()=>meldEigen();
+$('#eigenOk').onclick=()=>{eigenText=$('#eigenText').value;store.set('eigene',eigenText);ladePakete();
+  const neu=PACKS.filter(p=>p.eigen).map(p=>p.id);S.sets=[...new Set([...S.sets.filter(id=>!id.startsWith('e')),...neu])];saveS();meldEigen('Übernommen – deine Pakete sind auf dem Startbildschirm ausgewählt.')};
+$('#eigenVorlage').onclick=()=>{const ta=$('#eigenText');ta.value=(ta.value.trim()?ta.value.trim()+'\n\n':'')+EINGEBAUT.trim().replace(/^# (.*?) \|/gm,'# $1 (Kopie) |');meldEigen()};
+function download(name,text,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast('Download: '+name+' (falls nichts passiert: Seite über GitHub öffnen)')}catch(e){toast('Download geht in dieser Ansicht nicht.')}}
+$('#eigenTxt').onclick=()=>download('wissensburg-fragen.txt',$('#eigenText').value,'text/plain');
+$('#eigenDatei').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('#eigenText').value=t;meldEigen('Datei geladen – jetzt „Übernehmen“ klicken.')});e.target.value=''};
+$('#eigenSeite').onclick=()=>{const txt=$('#eigenText').value.replace(/<\/script/gi,'<\\/script');
+  const html=ORIGINAL.replace(/(<script type="text\/plain" id="fragen-eigene">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+'\n'+txt+'\n'+b);
+  download('wissensburg.html',html,'text/html')};
+$('#linkMach').onclick=()=>{const u=new URL(location.href.split('#')[0]);u.search='';u.searchParams.set('set',S.sets.join(','));u.searchParams.set('welt',S.welt);u.searchParams.set('wellen',S.wellen||'endlos');u.searchParams.set('modus',S.modus);u.searchParams.set('stufe',S.diff);u.searchParams.set('strafe',S.strafe);$('#linkOut').value=u.toString().replace(/%2C/g,',')};
+$('#linkCopy').onclick=()=>{const v=$('#linkOut').value;if(!v)return;try{navigator.clipboard.writeText(v).then(()=>toast('Link kopiert'),()=>{$('#linkOut').select()})}catch(e){$('#linkOut').select()}};
+
+/* ---------- Skalierung ---------- */
+const stage=$('#stage');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);stage.style.transform=`translate(-50%,-50%) scale(${s})`;$('#quer').classList.toggle('hidden',!(innerWidth<innerHeight&&innerWidth<700))}
+addEventListener('resize',fit);fit();
+
+setWelt(S.welt);zumStart();requestAnimationFrame(loop);
+window.WB={get G(){return G},lohn,setWelt,WELTEN,newGame,build,upgrade,startWave,update,makeWave,kosten,PACKS:()=>PACKS,S};
+}
+</script>
+<style>
+@media print{
+  html,body{overflow:visible;background:#fff;height:auto}
+  #stage{position:static;transform:none!important;width:auto;height:auto;box-shadow:none;background:#fff}
+  #stage>*:not(#ende){display:none!important}
+  #ende{position:static;background:none;display:block!important}
+  .urk{width:auto;max-height:none;overflow:visible;box-shadow:none;border:3px solid #000}
+  .ebtn{display:none}
+}
+</style>
+</body>
+</html>
