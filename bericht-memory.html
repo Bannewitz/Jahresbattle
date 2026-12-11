@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bericht-Memory</title>
+<meta name="claude:search" content="Memory-Lernspiel zum Thema Bericht für Deutsch Klasse 7. Man deckt Karten auf und findet Paare: W-Fragen und Antworten, Fehler und Merkmale, umgangssprachliche und sachliche Sätze, Satzbilder und Beispielsätze zur wörtlichen Rede. Gestaltet wie eine Schülerzeitungs-Redaktion, spielbar allein oder in zwei Teams am Smartboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fröhlich, klar, für 12-Jährige am Smartboard
+   IDEA: Redaktionstisch der Schülerzeitung – Karten sind Zeitungsschnipsel und Notizzettel
+   PICTURE: das Spielfeld selbst, groß, direkt unter der Leiste
+   COLOUR and TYPE: Druckerschwarz-Blau, Papierweiß, Notizgelb, Pressestempel-Rot; Comic Sans / Comic Neue
+   LAYOUT: Leiste oben, Spielfeld füllt den Rest, Rückmeldezeile darunter */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e9edf2,#11161d);--ink:light-dark(#14202e,#eef2f6);--paper:light-dark(#ffffff,#1d2631);
+ --note:light-dark(#fff3b0,#3b3415);--back:light-dark(#1d3557,#2b4a75);--red:light-dark(#d62828,#ff6b6b);
+ --ok:light-dark(#2a7d3f,#6fd08a);--line:light-dark(#c8d0da,#34404d);--soft:light-dark(#5b6878,#a9b5c3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 "Comic Sans MS","Comic Neue","Chalkboard SE",cursive,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px max(2vw,12px);background:var(--paper);border-bottom:4px solid var(--ink)}
+.bar h1{margin:0;font-size:clamp(24px,2.6vw,36px);line-height:1.05;display:flex;align-items:center;gap:10px}
+.stamp{font-size:.5em;border:3px solid var(--red);color:var(--red);padding:2px 8px;border-radius:6px;transform:rotate(-6deg);display:inline-block}
+.grp{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:6px 14px;border:2px solid var(--ink);border-radius:999px;background:transparent;font-size:16px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.chip:focus-visible,.card:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.sp{flex:1}
+.stat{display:flex;gap:14px;align-items:center;font-size:17px;flex-wrap:wrap}
+.team{padding:4px 12px;border-radius:10px;border:2px solid transparent}
+.team.on{border-color:var(--red);background:var(--note)}
+.team b{font-size:1.25em}
+</style>
+<header class="bar">
+  <h1>Bericht-Memory <span class="stamp">Redaktion 7</span></h1>
+  <div class="grp" id="rounds" role="group" aria-label="Runde wählen"></div>
+  <span class="sp"></span>
+  <div class="grp" role="group" aria-label="Spielmodus">
+    <button class="chip" id="m1" aria-pressed="true">allein</button>
+    <button class="chip" id="m2" aria-pressed="false">2 Teams</button>
+  </div>
+  <button class="chip" id="again">neu mischen</button>
+  <button class="chip" id="fs" title="Taste F">Vollbild</button>
+</header>
+
+<style>
+.info{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px max(2vw,12px) 0}
+.task{font-size:clamp(17px,1.5vw,21px)}
+.task b{color:var(--red)}
+main{flex:1;display:grid;padding:12px max(2vw,12px);gap:clamp(8px,1vw,14px);grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr)}
+@media(max-width:1100px){main{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(140px,auto)}}
+@media(max-width:600px){main{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(120px,auto)}body{font-size:16px}}
+.card{position:relative;border:0;padding:0;background:none;perspective:900px;min-height:120px}
+.in{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
+.card.open .in,.card.done .in{transform:rotateY(180deg)}
+.f{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.back{background:var(--back);color:#fff;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 2px,transparent 2px 14px);border:3px solid rgba(255,255,255,.25)}
+.back span{font-size:clamp(34px,4vw,56px);font-weight:700}
+.back small{font-size:13px;opacity:.8;letter-spacing:.02em}
+.face{transform:rotateY(180deg);background:var(--paper);border:3px solid var(--ink);text-align:center;font-size:clamp(15px,1.25vw,20px);line-height:1.25;overflow-wrap:anywhere}
+.face.b{background:var(--note)}
+.face .k{position:absolute;top:6px;left:8px;font-size:13px;color:var(--soft)}
+.face .t{font-weight:700}
+.face .t.big{font-size:1.6em}
+.card.done .face{border-color:var(--ok);opacity:.75}
+.card.done .face::after{content:"✓";position:absolute;right:8px;bottom:4px;color:var(--ok);font-size:24px;font-weight:700}
+.card.wrong .face{border-color:var(--red);animation:wob .35s}
+@keyframes wob{25%{transform:rotateY(180deg) translateX(-5px)}75%{transform:rotateY(180deg) translateX(5px)}}
+.fb{min-height:64px;margin:0 max(2vw,12px) 12px;padding:10px 16px;border-radius:12px;background:var(--paper);border:2px dashed var(--line);font-size:clamp(17px,1.4vw,21px)}
+.fb.good{border:2px solid var(--ok)}
+.fb.bad{border:2px solid var(--red)}
+</style>
+<div class="info">
+  <div class="task" id="task"></div>
+  <span class="sp"></span>
+  <div class="stat" id="stat"></div>
+</div>
+<main id="board" aria-label="Spielfeld"></main>
+<div class="fb" id="fb" aria-live="polite">Decke zwei Karten auf. Passen sie zusammen, bleiben sie offen.</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,18,28,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov.show{display:flex}
+.dlg{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:16px;max-width:900px;width:100%;max-height:92vh;overflow:auto;padding:clamp(16px,3vw,32px)}
+.dlg h2{margin:0 0 6px;font-size:clamp(28px,3vw,42px);line-height:1.05}
+.dlg table{width:100%;border-collapse:collapse;margin:14px 0;font-size:17px}
+.dlg td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.dlg td:first-child{font-weight:700;width:42%}
+.dlg .row{display:flex;flex-wrap:wrap;gap:10px}
+.dlg .chip.main{background:var(--red);border-color:var(--red);color:#fff}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovh">
+  <div class="dlg">
+    <h2 id="ovh">Geschafft!</h2>
+    <p id="ovp"></p>
+    <h3 style="margin:10px 0 0">Alle Paare zum Abschreiben</h3>
+    <table id="ovt"></table>
+    <div class="row">
+      <button class="chip" id="ovAgain">Runde wiederholen</button>
+      <button class="chip main" id="ovNext">nächste Runde</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const ROUNDS = [
+ { name:"W-Fragen", ka:"W-Frage", kb:"Antwort",
+   task:"Ein Bericht über das <b>Sportfest</b>: Finde zu jeder W-Frage die passende Antwort.",
+   pairs:[
+    ["Wer?","die Klassen 5 bis 7 unserer Oberschule","Wer? nennt die Beteiligten. Das steht in der Einleitung."],
+    ["Was?","das Sportfest der Schule","Was? nennt das Ereignis. Das steht in der Einleitung."],
+    ["Wann?","am Freitag, dem 19. Juni 2026, von 8 bis 13 Uhr","Wann? braucht Datum und Uhrzeit. Das steht in der Einleitung."],
+    ["Wo?","im Heinz-Steyer-Stadion in Dresden","Wo? nennt den genauen Ort. Das steht in der Einleitung."],
+    ["Wie?","zuerst Staffellauf, danach Weitsprung und Ballwurf","Wie? beschreibt den Ablauf in zeitlicher Reihenfolge. Das ist der Hauptteil."],
+    ["Warum?","zum Abschluss des Schuljahres","Warum? nennt den Grund oder Anlass. Das steht im Hauptteil."],
+    ["Welche Folgen?","Die Klasse 7b gewann den Wanderpokal.","Welche Folgen? nennt das Ergebnis. Das ist der Schluss."]]},
+ { name:"Merkmale", ka:"Fehler im Bericht", kb:"Regel",
+   task:"Jeder Satz verstößt gegen eine <b>Regel des Berichts</b>. Finde die passende Regel.",
+   pairs:[
+    ["Ich war mega aufgeregt!","keine eigenen Gefühle","Gefühle gehören in eine Erzählung, nicht in einen Bericht."],
+    ["Ich glaube, Ben hat geschummelt.","keine Vermutungen","Ein Bericht enthält nur, was sicher ist."],
+    ["„Super gemacht!“, rief Frau Lange.","keine wörtliche Rede","Aussagen werden mit eigenen Worten wiedergegeben."],
+    ["Danach gibt es Würstchen.","Zeitform: Präteritum","Richtig wäre: Danach gab es Würstchen."],
+    ["Mein Turnbeutel war übrigens blau.","nur das Wesentliche","Unwichtige Einzelheiten lässt man weg."],
+    ["Die Sonne lachte uns fröhlich ins Gesicht.","sachlich, ohne Ausschmückung","Sprachbilder machen spannend, aber nicht sachlich."],
+    ["Zum Schluss erzähle ich, wie alles begann.","zeitliche Reihenfolge","Ein Bericht erzählt alles in der Reihenfolge, in der es passiert ist."]]},
+ { name:"Sachlich", ka:"umgangssprachlich", kb:"sachlich",
+   task:"Finde zu jedem Satz die <b>sachliche Fassung im Präteritum</b>.",
+   pairs:[
+    ["Die 7b hat alle voll abgezogen.","Die 7b gewann deutlich.","„voll abgezogen“ ist Umgangssprache."],
+    ["Tom ist total schnell gerannt.","Tom lief sehr schnell.","Statt „total“ und Perfekt: sachliches Wort und Präteritum."],
+    ["Lisa hat sich beim Springen voll hingepackt.","Lisa stürzte beim Weitsprung.","„hingepackt“ ist Umgangssprache."],
+    ["Der Ball ist mega weit geflogen.","Der Ball flog 42 Meter weit.","Genaue Angaben statt „mega“."],
+    ["Danach hat's endlich was zu futtern gegeben.","Anschließend gab es ein Mittagessen.","„futtern“ und „endlich“ passen nicht in einen Bericht."],
+    ["Am Ende hat der Chef die Pokale verteilt.","Zum Schluss überreichte der Schulleiter die Pokale.","Personen werden genau benannt."],
+    ["Die Sanitäter sind gleich angedüst.","Die Sanitäter kamen sofort.","„angedüst“ ist Umgangssprache."]]},
+ { name:"Satzzeichen", ka:"Satzbild", kb:"Beispiel",
+   task:"B = Begleitsatz, W = wörtliche Rede. Finde zu jedem <b>Satzbild</b> den passenden Satz. Achte auf jedes Zeichen!",
+   pairs:[
+    ["B: „W.“","Frau Lange sagte: „Alle an den Start.“","Begleitsatz vorn: Doppelpunkt, dann die wörtliche Rede mit Punkt."],
+    ["B: „W!“","Der Schulleiter rief: „Herzlichen Glückwunsch!“","Begleitsatz vorn, Ausruf: Das Ausrufezeichen steht vor dem Schlusszeichen."],
+    ["B: „W?“","Tom fragte: „Wo ist mein Turnbeutel?“","Begleitsatz vorn, Frage: Das Fragezeichen steht vor dem Schlusszeichen."],
+    ["„W“, B.","„Wir haben gewonnen“, jubelte Ben.","Begleitsatz hinten: Der Punkt der wörtlichen Rede fällt weg, dafür kommt ein Komma."],
+    ["„W?“, B.","„Wann ist die Siegerehrung?“, fragte Mia.","Begleitsatz hinten, Frage: Fragezeichen bleibt, trotzdem Komma danach."],
+    ["„W!“, B.","„Lauf schneller!“, riefen die Fans.","Begleitsatz hinten, Ausruf: Ausrufezeichen bleibt, trotzdem Komma danach."],
+    ["„W“, B, „W.“","„Die Zeit“, sagte der Trainer, „ist Schulrekord.“","Begleitsatz eingeschoben: Komma davor und danach."]]},
+];
+ROUNDS.push({ name:"Alles gemischt", mix:true, ka:"", kb:"",
+  task:"Gemischte Runde: <b>Paare aus allen Themen</b>." });
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let timer = 0, cur = 0, teams = false, cards = [], open = [], lock = false, moves = 0, found = 0, turn = 0, score = [0,0], pairs = [];
+
+$("rounds").innerHTML = ROUNDS.map((r,i) => `<button class="chip" data-r="${i}" aria-pressed="${i===0}">${i+1} ${esc(r.name)}</button>`).join("");
+$("rounds").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) start(+b.dataset.r); });
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function pickPairs(r){
+  if (!r.mix) return r.pairs.map((p,i)=>({a:p[0],b:p[1],e:p[2],ka:r.ka,kb:r.kb,id:i}));
+  const all = [];
+  ROUNDS.forEach(x => { if (!x.mix) x.pairs.forEach(p => all.push({a:p[0],b:p[1],e:p[2],ka:x.ka,kb:x.kb})); });
+  return shuffle(all).slice(0,7).map((p,i)=>({...p,id:i}));
+}
+
+function start(i){
+  clearTimeout(timer); cur = i; const r = ROUNDS[i];
+  document.querySelectorAll("#rounds .chip").forEach(b => b.setAttribute("aria-pressed", +b.dataset.r === i));
+  pairs = pickPairs(r);
+  cards = shuffle(pairs.flatMap(p => [{id:p.id,side:"a"},{id:p.id,side:"b"}]));
+  open = []; lock = false; moves = 0; found = 0; turn = 0; score = [0,0];
+  $("task").innerHTML = r.task;
+  $("board").innerHTML = cards.map((c,n) => {
+    const p = pairs[c.id], t = c.side === "a" ? p.a : p.b, k = c.side === "a" ? p.ka : p.kb;
+    const big = (r.name === "W-Fragen" && c.side === "a") || (r.name === "Satzzeichen" && c.side === "a") || (r.mix && t.length < 16);
+    return `<button class="card" data-n="${n}" aria-label="Karte ${n+1}, verdeckt">
+      <span class="in"><span class="f back"><span>?</span><small>Bericht</small></span>
+      <span class="f face ${c.side}"><span class="k">${esc(k)}</span><span class="t${big?" big":""}">${esc(t)}</span></span></span></button>`;
+  }).join("");
+  setFb("Decke zwei Karten auf. Passen sie zusammen, bleiben sie offen.", "");
+  $("ov").classList.remove("show");
+  stat();
+}
+
+function stat(){
+  let h = `<span>Züge: <b>${moves}</b></span><span>Paare: <b>${found} / ${pairs.length}</b></span>`;
+  if (teams) h += `<span class="team ${turn===0?"on":""}">Team 1: <b>${score[0]}</b></span><span class="team ${turn===1?"on":""}">Team 2: <b>${score[1]}</b></span>`;
+  $("stat").innerHTML = h;
+}
+function setFb(t, cls){ const f = $("fb"); f.innerHTML = t; f.className = "fb " + cls; }
+
+$("board").addEventListener("click", e => {
+  const el = e.target.closest(".card"); if (!el || lock) return;
+  const n = +el.dataset.n;
+  if (el.classList.contains("open") || el.classList.contains("done")) return;
+  el.classList.add("open"); el.setAttribute("aria-label", "Karte " + (n+1) + ": " + el.querySelector(".t").textContent);
+  open.push(n);
+  if (open.length < 2) return;
+  moves++;
+  const [x, y] = open, cx = cards[x], cy = cards[y];
+  const ex = $("board").children[x], ey = $("board").children[y];
+  if (cx.id === cy.id && cx.side !== cy.side) {
+    const p = pairs[cx.id];
+    ex.classList.add("done"); ey.classList.add("done"); ex.classList.remove("open"); ey.classList.remove("open");
+    found++; if (teams) score[turn]++;
+    setFb(`<b>Richtig!</b> ${esc(p.a)} → ${esc(p.b)}<br>${esc(p.e)}`, "good");
+    open = []; stat();
+    if (found === pairs.length) timer = setTimeout(finish, 900);
+  } else {
+    lock = true; ex.classList.add("wrong"); ey.classList.add("wrong");
+    setFb(teams ? `Passt nicht. Jetzt ist <b>Team ${turn===0?2:1}</b> dran.` : "Passt nicht. Merk dir, wo die Karten liegen!", "bad");
+    timer = setTimeout(() => {
+      [ex, ey].forEach((c,i) => { c.classList.remove("open","wrong"); c.setAttribute("aria-label", "Karte " + (open[i]+1) + ", verdeckt"); });
+      open = []; lock = false; if (teams) turn = 1 - turn; stat();
+    }, 1500);
+  }
+  stat();
+});
+
+function finish(){
+  const r = ROUNDS[cur];
+  let msg = `Ihr habt alle ${pairs.length} Paare in <b>${moves} Zügen</b> gefunden.`;
+  if (teams) msg = score[0] === score[1] ? `Unentschieden: ${score[0]} zu ${score[1]}!` : `<b>Team ${score[0]>score[1]?1:2}</b> gewinnt mit ${Math.max(...score)} zu ${Math.min(...score)} Paaren.`;
+  $("ovh").textContent = "Geschafft: " + r.name;
+  $("ovp").innerHTML = msg;
+  $("ovt").innerHTML = pairs.map(p => `<tr><td>${esc(p.a)}</td><td>${esc(p.b)}<br><small>${esc(p.e)}</small></td></tr>`).join("");
+  $("ovNext").textContent = cur < ROUNDS.length - 1 ? "nächste Runde: " + ROUNDS[cur+1].name : "von vorn: " + ROUNDS[0].name;
+  $("ov").classList.add("show"); $("ovNext").focus();
+}
+$("ovAgain").addEventListener("click", () => start(cur));
+$("ovNext").addEventListener("click", () => start((cur + 1) % ROUNDS.length));
+$("again").addEventListener("click", () => start(cur));
+function mode(t){ teams = t; $("m1").setAttribute("aria-pressed", !t); $("m2").setAttribute("aria-pressed", t); start(cur); }
+$("m1").addEventListener("click", () => mode(false));
+$("m2").addEventListener("click", () => mode(true));
+function full(){ try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); } catch(e){} }
+$("fs").addEventListener("click", full);
+document.addEventListener("keydown", e => { if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey) full(); if (e.key === "Escape") $("ov").classList.remove("show"); });
+
+start(0);
+}
+</script>
+</body>
+</html>
