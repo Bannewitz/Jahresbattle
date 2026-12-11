@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotstift: Bericht-Check</title>
+<meta name="claude:search" content="Lernspiel zum Bericht für Deutsch Klasse 7. Man ist Chefredaktion, liest drei Berichte und streicht mit dem Rotstift Sätze, die nicht in einen Bericht gehören, und wählt den Grund: Gefühl, Vermutung, wörtliche Rede, Zeitform, Unwichtiges, nicht sachlich oder Meinung. Gestaltet wie ein korrigiertes Manuskript auf dem Redaktionstisch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fröhlich, klar, für 12-Jährige am Smartboard
+   IDEA: Manuskript auf dem Tisch der Chefredaktion – Sätze werden mit dem Rotstift gestrichen
+   PICTURE: das Manuskript-Blatt selbst, groß, mit roten Streichungen und Randnotizen
+   COLOUR and TYPE: Druckerschwarz-Blau, Papierweiß, Notizgelb, Rotstift-Rot; Comic Sans / Comic Neue
+   LAYOUT: Leiste oben, Blatt, darunter Prüfen und Auswertung */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e9edf2,#11161d);--ink:light-dark(#14202e,#eef2f6);--paper:light-dark(#ffffff,#1d2631);
+ --note:light-dark(#fff3b0,#3b3415);--back:light-dark(#1d3557,#2b4a75);--red:light-dark(#d62828,#ff6b6b);
+ --ok:light-dark(#2a7d3f,#6fd08a);--warn:light-dark(#b35c00,#ffb055);--line:light-dark(#c8d0da,#34404d);--soft:light-dark(#5b6878,#a9b5c3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Comic Sans MS","Comic Neue","Chalkboard SE",cursive,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.nav{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px max(2vw,12px);background:var(--back);color:#fff;font-size:15px}
+.nav a{color:#fff;text-decoration:none;padding:4px 10px;border-radius:999px;min-height:32px;display:inline-flex;align-items:center}
+.nav a:hover{background:rgba(255,255,255,.15)}
+.nav a[aria-current=page]{background:#fff;color:#1d3557;font-weight:700}
+.nav a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+<nav class="nav" aria-label="Lernspiele zum Bericht"><span>Lernspiele zum Bericht:</span> <a href="bericht-memory.html">Memory</a> <a href="bericht-satzzeichen.html">Satzzeichen-Werkstatt</a> <a href="bericht-rotstift.html" aria-current="page">Rotstift</a></nav>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px max(2vw,12px);background:var(--paper);border-bottom:4px solid var(--ink)}
+.bar h1{margin:0;font-size:clamp(24px,2.6vw,36px);line-height:1.05;display:flex;align-items:center;gap:10px}
+.stamp{font-size:.5em;border:3px solid var(--red);color:var(--red);padding:2px 8px;border-radius:6px;transform:rotate(-6deg);display:inline-block}
+.sp{flex:1}
+.grp{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:6px 14px;border:2px solid var(--ink);border-radius:999px;background:transparent;font-size:16px}
+.chip[aria-pressed=true],.chip.main{background:var(--ink);color:var(--paper)}
+.chip:disabled{opacity:.4;cursor:default}
+.chip:focus-visible,.s:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.stat{font-size:17px;display:flex;gap:16px;flex-wrap:wrap}
+</style>
+<header class="bar">
+  <h1>Rotstift <span class="stamp">Chefredaktion</span></h1>
+  <div class="grp" id="texts" role="group" aria-label="Text wählen"></div>
+  <span class="sp"></span>
+  <div class="stat" id="stat"></div>
+  <button class="chip" id="fs" title="Taste F">Vollbild</button>
+</header>
+
+<style>
+main{padding:16px max(2vw,12px);max-width:1300px;margin:0 auto}
+.task{font-size:clamp(17px,1.5vw,21px);margin:0 0 12px}
+.task b{color:var(--red)}
+.sheet{position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:6px;padding:clamp(18px,3vw,40px) clamp(18px,3vw,40px) clamp(18px,3vw,40px) clamp(40px,5vw,80px);box-shadow:6px 6px 0 rgba(0,0,0,.18);background-image:linear-gradient(90deg,transparent calc(clamp(40px,5vw,80px) - 14px),light-dark(#f2b8b8,#6b2a2a) calc(clamp(40px,5vw,80px) - 14px),light-dark(#f2b8b8,#6b2a2a) calc(clamp(40px,5vw,80px) - 12px),transparent calc(clamp(40px,5vw,80px) - 12px))}
+.sheet h2{margin:0 0 4px;font-size:clamp(24px,2.4vw,34px);line-height:1.1}
+.sheet .src{margin:0 0 14px;color:var(--soft);font-size:16px}
+.txt{font-size:clamp(19px,1.8vw,26px);line-height:1.9}
+.s{display:inline;border:0;background:transparent;padding:2px 3px;border-radius:6px;text-align:left;font-size:inherit;line-height:inherit}
+.s:hover{background:var(--note)}
+.s.x{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:4px;color:var(--soft)}
+.tag{display:inline-block;font-size:.62em;line-height:1.3;color:#fff;background:var(--red);border-radius:6px;padding:0 6px;margin:0 4px;transform:rotate(-2deg);vertical-align:middle;text-decoration:none}
+.s.good{box-shadow:inset 0 -4px 0 var(--ok)}
+.s.miss{background:light-dark(#ffe3c2,#4a2f10);box-shadow:inset 0 -4px 0 var(--warn)}
+.s.false{box-shadow:inset 0 -4px 0 var(--warn)}
+.mk{font-size:.7em;font-weight:700;margin-left:2px}
+.mk.g{color:var(--ok)}.mk.w{color:var(--warn)}
+</style>
+<main>
+  <p class="task" id="task"></p>
+  <div class="sheet">
+    <h2 id="h"></h2>
+    <p class="src" id="src"></p>
+    <div class="txt" id="txt"></div>
+  </div>
+
+<style>
+.pop{position:fixed;z-index:6;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);width:min(440px,94vw);display:none}
+.pop.show{display:block}
+.pop p{margin:0 0 8px;font-weight:700}
+.pop .grp{gap:8px}
+.pop .chip{font-size:17px}
+.pop .chip.r{border-color:var(--red);color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.fb{margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--paper);border:2px dashed var(--line);font-size:clamp(17px,1.4vw,21px)}
+.fb.done{border:2px solid var(--ink)}
+.fb ul{margin:8px 0 0;padding-left:1.2em}
+.fb li{margin:4px 0}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;margin-top:6px;color:var(--soft)}
+</style>
+  <div class="row">
+    <button class="chip main" id="check">prüfen</button>
+    <button class="chip" id="reset">Streichungen löschen</button>
+    <button class="chip" id="next" disabled>nächster Text</button>
+  </div>
+  <div class="fb" id="fb" aria-live="polite">Tippe auf einen Satz, der nicht in einen Bericht gehört, und wähle den Grund. Noch einmal tippen nimmt die Streichung zurück.</div>
+</main>
+
+<div class="pop" id="pop" role="dialog" aria-label="Grund wählen">
+  <p>Warum streichst du diesen Satz?</p>
+  <div class="grp" id="reasons"></div>
+  <div class="grp" style="margin-top:10px"><button class="chip" id="cancel">doch nicht streichen</button></div>
+</div>
+
+<script>
+{
+const R = { gefuehl:"Gefühl", vermutung:"Vermutung", rede:"wörtliche Rede", zeit:"falsche Zeitform", unwichtig:"Unwichtiges", sprache:"nicht sachlich", meinung:"eigene Meinung" };
+const WHY = { gefuehl:"Gefühle gehören in eine Erzählung, nicht in einen Bericht.", vermutung:"Ein Bericht enthält nur, was sicher ist.", rede:"Aussagen werden ohne wörtliche Rede wiedergegeben.", zeit:"Ein Bericht steht im Präteritum.", unwichtig:"Nur das Wesentliche gehört hinein.", sprache:"Umgangssprache und Ausschmückungen sind nicht sachlich.", meinung:"Die eigene Meinung gehört nicht in einen Bericht." };
+// [Satz, null = gehört hinein | [akzeptierte Gründe]]
+const TEXTS = [
+ { t:"Sportfest im Stadion", src:"Bericht für die Schülerzeitung", s:[
+  ["Am Freitag, dem 19. Juni 2026, fand im Heinz-Steyer-Stadion in Dresden das Sportfest unserer Schule statt.", null],
+  ["Daran nahmen alle Klassen von 5 bis 7 teil.", null],
+  ["Ich hatte schon die ganze Nacht vorher Bauchkribbeln.", ["gefuehl"]],
+  ["Um 8 Uhr begannen die Wettkämpfe mit dem Staffellauf.", null],
+  ["Die Sonne strahlte wie ein riesiger Scheinwerfer über dem Stadion.", ["sprache"]],
+  ["Anschließend folgten Weitsprung und Ballwurf.", null],
+  ["„Gebt alles!“, rief unser Sportlehrer.", ["rede"]],
+  ["Ich glaube, die 6a hat beim Staffellauf geschummelt.", ["vermutung","meinung"]],
+  ["Gegen 12.30 Uhr überreichte der Schulleiter die Urkunden.", null],
+  ["Meine Trinkflasche war übrigens grün.", ["unwichtig"]],
+  ["Den Wanderpokal gewann die Klasse 7b.", null]]},
+ { t:"Unfall im Sportunterricht", src:"Unfallmeldung an die Schulleitung", s:[
+  ["Am Montag, dem 7. Dezember 2026, verletzte sich der Schüler Paul M. aus der Klasse 7a im Sportunterricht.", null],
+  ["Der Unfall geschah gegen 10.15 Uhr in der Turnhalle der Schule.", null],
+  ["Paul ist echt ein super Typ und spielt total gern Basketball.", ["meinung","sprache","unwichtig"]],
+  ["Beim Basketballspiel prallte er mit einem Mitschüler zusammen.", null],
+  ["Dabei knackt es richtig laut.", ["zeit","sprache"]],
+  ["Er stürzte auf das rechte Handgelenk.", null],
+  ["Vielleicht hatte er seine Schuhe nicht richtig zugebunden.", ["vermutung"]],
+  ["Die Sportlehrerin, Frau Klein, kühlte das Handgelenk und informierte die Eltern.", null],
+  ["Alle waren total geschockt und manche haben geweint.", ["gefuehl","sprache"]],
+  ["Pauls Mutter holte ihn ab und brachte ihn zum Arzt.", null],
+  ["Der Arzt stellte eine Verstauchung fest.", null]]},
+ { t:"Wandertag zur Festung Königstein", src:"Bericht für die Schulhomepage", s:[
+  ["Am Mittwoch, dem 23. September 2026, unternahm die Klasse 7c einen Wandertag zur Festung Königstein.", null],
+  ["Die Klasse fuhr um 8 Uhr mit der S-Bahn von Dresden nach Königstein.", null],
+  ["In der S-Bahn haben wir Uno gespielt und Lukas hat dauernd verloren, haha.", ["unwichtig","sprache"]],
+  ["Vom Bahnhof aus wanderten die Schülerinnen und Schüler etwa eine Stunde zur Festung hinauf.", null],
+  ["Der Weg schlängelte sich wie eine endlose Riesenschlange den Berg hinauf.", ["sprache"]],
+  ["Dort führte eine Museumsmitarbeiterin die Klasse über das Gelände.", null],
+  ["Dabei erfuhren die Schüler viel über den über 150 Meter tiefen Brunnen der Festung.", null],
+  ["Ich finde, der Brunnen war das Coolste am ganzen Tag.", ["meinung","sprache"]],
+  ["Danach essen wir unsere Brote auf der Festungsmauer.", ["zeit"]],
+  ["Gegen 15 Uhr kehrte die Klasse mit der S-Bahn nach Dresden zurück.", null]]},
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cur = 0, marks = {}, checked = false, act = -1, total = 0, results = {};
+
+$("texts").innerHTML = TEXTS.map((x,i) => `<button class="chip" data-t="${i}" aria-pressed="${i===0}">Text ${i+1}</button>`).join("");
+$("texts").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (b) load(+b.dataset.t); });
+$("reasons").innerHTML = Object.entries(R).map(([k,v]) => `<button class="chip r" data-r="${k}">${esc(v)}</button>`).join("");
+
+function load(i){
+  cur = i; marks = {}; checked = false; closePop();
+  document.querySelectorAll("#texts .chip").forEach(b => b.setAttribute("aria-pressed", +b.dataset.t === i));
+  const T = TEXTS[i], bad = T.s.filter(x => x[1]).length;
+  $("task").innerHTML = `Du bist die Chefredaktion. In diesem Text stecken <b>${bad} Sätze</b>, die nicht in einen Bericht gehören. Streiche sie und nenne den Grund.`;
+  $("h").textContent = T.t; $("src").textContent = T.src;
+  $("check").disabled = false; $("reset").disabled = false; $("next").disabled = true;
+  $("fb").className = "fb"; $("fb").innerHTML = "Tippe auf einen Satz, der nicht in einen Bericht gehört, und wähle den Grund. Noch einmal tippen nimmt die Streichung zurück.";
+  render(); stat();
+}
+function render(){
+  const T = TEXTS[cur];
+  $("txt").innerHTML = T.s.map((x,n) => {
+    const m = marks[n];
+    let cls = "s" + (m ? " x" : ""), extra = "";
+    if (checked) {
+      if (x[1] && m) { cls += " good"; extra = x[1].includes(m) ? `<span class="mk g">✓✓</span>` : `<span class="mk g">✓</span>`; }
+      else if (x[1] && !m) { cls += " miss"; extra = `<span class="mk w">übersehen</span>`; }
+      else if (!x[1] && m) { cls += " false"; extra = `<span class="mk w">gehört hinein</span>`; }
+    }
+    return `<button class="${cls}" data-n="${n}">${esc(x[0])}${m ? `<span class="tag">${esc(R[m])}</span>` : ""}</button>${extra} `;
+  }).join("");
+}
+function stat(){
+  const done = Object.keys(results).length;
+  $("stat").innerHTML = `<span>Gestrichen: <b>${Object.keys(marks).length}</b></span><span>Gesamtpunkte: <b>${Object.values(results).reduce((a,b)=>a+b,0)}</b> / ${TEXTS.reduce((a,T)=>a+T.s.filter(x=>x[1]).length*2,0)}</span>`;
+}
+
+$("txt").addEventListener("click", e => {
+  const b = e.target.closest(".s"); if (!b || checked) return;
+  const n = +b.dataset.n;
+  if (marks[n]) { delete marks[n]; render(); stat(); closePop(); return; }
+  act = n; const r = b.getBoundingClientRect(), p = $("pop");
+  p.classList.add("show");
+  const w = p.offsetWidth, h = p.offsetHeight;
+  let top = r.bottom + 8; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
+  p.style.top = top + "px"; p.style.left = Math.min(Math.max(8, e.clientX - w / 2), innerWidth - w - 8) + "px";
+  p.querySelector(".chip").focus();
+});
+$("reasons").addEventListener("click", e => {
+  const b = e.target.closest("[data-r]"); if (!b || act < 0) return;
+  marks[act] = b.dataset.r; closePop(); render(); stat();
+});
+function closePop(){ $("pop").classList.remove("show"); act = -1; }
+$("cancel").addEventListener("click", closePop);
+$("reset").addEventListener("click", () => { marks = {}; render(); stat(); });
+
+$("check").addEventListener("click", () => {
+  const T = TEXTS[cur]; checked = true; closePop();
+  let pts = 0, max = 0, wrongStruck = 0, out = [];
+  T.s.forEach((x,n) => {
+    const m = marks[n];
+    if (x[1]) {
+      max += 2;
+      if (m) { pts++; if (x[1].includes(m)) pts++; }
+      const good = x[1].map(k => R[k]).join(" oder ");
+      out.push(`<li><b>${esc(x[0])}</b><br>Grund: ${esc(good)}. ${esc(WHY[x[1][0]])}${m && !x[1].includes(m) ? ` <i>(Du hast „${esc(R[m])}“ gewählt.)</i>` : ""}${!m ? " <i>(übersehen)</i>" : ""}</li>`);
+    } else if (m) wrongStruck++;
+  });
+  pts = Math.max(0, pts - wrongStruck);
+  results[cur] = pts;
+  render(); stat();
+  $("fb").className = "fb done";
+  $("fb").innerHTML = `<b>${pts} von ${max} Punkten.</b> Je gestrichenem Fehler 1 Punkt, für den richtigen Grund noch 1 Punkt${wrongStruck ? `, minus ${wrongStruck} für Sätze, die hineingehören` : ""}.
+    <div class="leg"><span>✓✓ gestrichen, Grund richtig</span><span>✓ gestrichen, anderer Grund</span><span>übersehen / gehört hinein</span></div>
+    <ul>${out.join("")}</ul>`;
+  $("check").disabled = true; $("reset").disabled = true; $("next").disabled = false;
+  $("next").textContent = cur < TEXTS.length - 1 ? "nächster Text" : "von vorn";
+});
+$("next").addEventListener("click", () => load((cur + 1) % TEXTS.length));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closePop();
+  if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey) { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); } catch(_){} }
+});
+$("fs").addEventListener("click", () => { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); } catch(_){} });
+document.addEventListener("click", e => { if ($("pop").classList.contains("show") && !e.target.closest("#pop") && !e.target.closest(".s")) closePop(); });
+
+load(0);
+}
+</script>
+</body>
+</html>
