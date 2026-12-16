@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weihnachten beim Sonnenkönig</title>
+<meta name="claude:search" content="Interaktive Wiederholung für Geschichte Klasse 7 zum Absolutismus unter Ludwig XIV. und seinen vier Machtstützen, allein oder zu zweit am Tablet. Sieben Einheiten mit Vorlese-Knopf, Wiederholungsrunden und Belegstellen: Adventskalender-Quiz, Geschenke den Machtstützen zuordnen, Weihnachtsbrief mit Fehlern, Perspektiven von Adligem und Bauer, Memory gegen einen Bot oder zu zweit, Transfer zu August dem Starken in Sachsen und eine Lichterketten-Zeitleiste. Schlichtes, weihnachtliches Design mit Sternen und Weihnachtsbaum am Ende.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf7f0,#121821);--card:light-dark(#fff,#1b2330);--ink:light-dark(#1b2333,#eef1f5);--mut:light-dark(#5a6372,#a9b2c0);--line:light-dark(#e2dccd,#2f3b4c);--blue:light-dark(#1f3b6b,#a9c2f2);--bluebg:light-dark(#e8eef8,#1f2b40);--gold:light-dark(#9c7a1e,#e3c063);--goldbg:light-dark(#f6edd3,#3a3220);--ok:light-dark(#2b7349,#76d6a0);--okbg:light-dark(#e2f2e8,#16362a);--no:light-dark(#ad372d,#ff9488);--nobg:light-dark(#f8e2df,#3d1d1b);--red:light-dark(#a8322b,#f08a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Comic Sans MS","Comic Neue","Comic Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em}h1{font-size:clamp(30px,4.5vw,44px);color:var(--blue)}h2{font-size:clamp(24px,3vw,32px);color:var(--blue)}h3{font-size:21px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;min-height:48px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:1120px;margin:0 auto;padding:16px 20px 60px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 20px;margin:0 0 18px}
+.mut{color:var(--mut)}.small{font-size:15px}
+.pri{background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.hb{max-width:1120px;margin:0 auto;padding:8px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hb .t{flex:1 1 220px;font-weight:700;color:var(--blue)}
+.pill{border-radius:999px;padding:6px 14px;font-size:16px;font-weight:700;background:var(--goldbg);color:var(--gold);white-space:nowrap}
+.pill.b{background:var(--bluebg);color:var(--blue)}.pill.r{background:var(--nobg);color:var(--red)}
+</style>
+<header><div class="hb" id="hb"></div></header>
+
+<main id="app"><p>Wird geladen …</p></main>
+
+<style>
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.unit{display:flex;flex-direction:column;gap:8px;text-align:left;padding:18px;border-radius:16px;min-height:170px}
+.unit b{font-size:22px;color:var(--blue)}
+.unit .meta{display:flex;justify-content:space-between;margin-top:auto;font-size:15px;color:var(--mut)}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.names input{width:100%;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);min-height:48px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.door{aspect-ratio:1/1;font-size:40px;font-weight:700;color:var(--red);border:3px dashed var(--gold);border-radius:14px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.door small{font-size:15px;font-weight:400;color:var(--mut)}
+.door.ok{background:var(--okbg);border-style:solid;border-color:var(--ok);color:var(--ok)}
+.door.no{background:var(--nobg);border-style:solid;border-color:var(--no);color:var(--no)}
+.q{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.q p{margin:0 0 10px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
+.opts button{text-align:left}
+.opts button.ok{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.opts button.no{background:var(--nobg);border-color:var(--no);text-decoration:line-through}
+.opts button:disabled{cursor:default;opacity:1}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:16px}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--nobg)}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal .box{max-width:720px;width:100%;max-height:92vh;overflow:auto;margin:0}
+.task{border-left:6px solid var(--gold);padding-left:14px;margin:6px 0 14px}
+.task p{margin:.4em 0 0}
+.tag{display:inline-block;font-size:14px;padding:2px 10px;border-radius:999px;background:var(--bluebg);color:var(--blue);margin-right:6px;font-weight:700}
+.sec{margin:26px 0 10px}
+.nav{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:24px}
+.msg{min-height:30px;font-weight:700}
+</style>
+
+<style>
+.gifts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.gift{position:relative;border:2px solid var(--red);border-radius:12px;background:var(--card);padding:12px 14px 12px 34px;text-align:left;max-width:100%}
+.gift::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:6px;background:var(--red);opacity:.8}
+.gift.sel{background:var(--goldbg);border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.col{border:2px solid var(--blue);border-radius:14px;background:var(--card);padding:10px;min-height:130px;text-align:left;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.col h3{color:var(--blue);margin:0 0 4px;font-size:19px;text-align:center}
+.col .in{font-size:15px;background:var(--okbg);border-radius:8px;padding:6px 8px}
+.col.hot{background:var(--bluebg)}
+.gaptxt{line-height:2.4}
+.gaptxt select{font-size:17px;padding:4px 8px;border:2px solid var(--gold);border-radius:8px;background:var(--card);min-height:44px}
+.gaptxt select.ok{border-color:var(--ok);background:var(--okbg)}.gaptxt select.no{border-color:var(--no);background:var(--nobg)}
+.sol{font-size:15px;color:var(--no);font-weight:700}
+.text{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 20px}
+.text p{margin:0 0 .7em}
+.gl{font-size:15px;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.gl p{margin:.2em 0}
+textarea{width:100%;min-height:150px;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+.rev{background:var(--goldbg);border-radius:10px;padding:12px 14px;margin-top:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+</style>
+
+<style>
+/* Weihnachtsbrief */
+.letter{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:22px 26px;line-height:2;box-shadow:4px 4px 0 var(--line)}
+.letter p{margin:0 0 .6em}
+.w{cursor:pointer;border-radius:5px;padding:2px 1px}
+.w:hover{background:var(--goldbg)}
+.w.miss{background:var(--nobg)}
+.fix s{color:var(--no)}.fix b{color:var(--ok);background:var(--okbg);border-radius:5px;padding:1px 4px}
+.found{font-size:16px;margin:0;padding-left:1.2em}.found li{margin:.3em 0}
+/* Memory */
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.seg button.on{background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:700}
+.mgrid{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.mgrid.l{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:760px){.mgrid.l{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mc{min-height:104px;padding:8px;border-radius:12px;font-size:15px;line-height:1.3;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:4px}
+.mc.back{background:var(--blue);border-color:var(--blue);color:var(--gold);font-size:30px}
+.mc.up{background:var(--goldbg);border-color:var(--gold)}
+.mc.p0{background:var(--bluebg);border-color:var(--blue)}
+.mc.p1{background:var(--nobg);border-color:var(--red)}
+.mc small{font-size:12px;color:var(--mut)}
+.mc.term{font-weight:700;font-size:17px}
+.score{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+/* Lichterkette */
+.chain{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;position:relative;padding-top:10px;margin-bottom:16px}
+.chain::before{content:"";position:absolute;left:4%;right:4%;top:20px;height:3px;background:var(--line);border-radius:2px}
+@media(max-width:760px){.chain{grid-template-columns:repeat(5,minmax(0,1fr))}.chain::before{display:none}}
+.slot{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13px;line-height:1.25;gap:4px;position:relative}
+.bulb{width:24px;height:30px;border-radius:50% 50% 45% 45%;background:var(--line);border:2px solid var(--mut)}
+.slot.on .bulb{background:#f2c94c;border-color:#c9a646;box-shadow:0 0 14px 4px rgb(242 201 76/.7)}
+.slot b{font-size:15px;color:var(--blue)}
+.evs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.evs button{text-align:left}
+/* Abschluss */
+.endg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:760px){.endg{grid-template-columns:1fr}}
+.tree{width:100%;max-width:380px;display:block;margin:0 auto}
+.res{display:grid;gap:8px}
+.res div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:5px 0}.res b{white-space:nowrap}
+</style>
+
+<style>
+.qh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.q .qh p{margin:0 0 10px}
+.say{min-height:40px;min-width:40px;width:40px;height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--blue)}
+.say svg{width:20px;height:20px}
+.sn{display:inline-block;font-size:12px;font-weight:700;color:var(--blue);background:var(--bluebg);border-radius:6px;padding:0 5px;margin-right:2px;vertical-align:2px;line-height:1.5}
+.bel{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:16px}
+.bels{display:grid;gap:6px;margin-top:8px}
+.bels button{text-align:left;font-size:16px;min-height:44px}
+.bels button.no{background:var(--nobg);border-color:var(--no)}
+.bels button.ok{background:var(--okbg);border-color:var(--ok)}
+.stps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 16px}
+.stp{min-height:40px;padding:6px 12px;font-size:15px;border-radius:999px}
+.stp.on{background:var(--blue);color:var(--bg);border-color:var(--blue);font-weight:700}
+.stp.ok:not(.on){background:var(--okbg);border-color:var(--ok)}
+.unit.lock{opacity:.6}
+.door.half{background:var(--goldbg);border-style:solid;border-color:var(--gold);color:var(--gold)}
+.lockbox li{margin:.4em 0}
+</style>
+
+<script>
+{
+const KEY='absolutismus-weihnachten-v1';
+const fresh=()=>({names:['',''],ans:{},re:{},bel:{},sort:{},gap:{v:{},c:false},txt:'',txt2:'',open:{},step:{},seen:{},brief:{f:{},miss:0},zeit:{done:[],miss:0},mem:{done:false,mode:'bot',lvl:1,n:8}});
+let S=fresh();
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S=Object.assign(fresh(),o);S.mem=Object.assign(fresh().mem,o.mem||{})}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>String(n).replace('.',',');
+let view='home',sel=null,modal=null,msg='',resetArm=false,missW=null,belOpen=null;
+const STUETZEN=['Stehendes Heer','Beamtentum','Merkantilismus','Höfisches Leben'];
+
+/* ---------- Texte (Satz für Satz, für Belege) ---------- */
+const TX={
+adel:['Ein Teil des französischen Adels lebte am Hof in Versailles.','Adlige mussten die wichtigste direkte Steuer, die Taille°, nicht zahlen.','Wer dem König gefiel, bekam Ämter, Geld oder Geschenke.','Das Leben am Hof war aber teuer: Kleidung, Feste und Glücksspiel kosteten viel.','Viele Adlige machten Schulden.','In ihren Provinzen hatten sie weniger zu sagen als früher, denn dort regierten nun die Intendanten des Königs.'],
+bauer:['Die meisten Menschen in Frankreich lebten als Bauern auf dem Land.','Sie zahlten die Taille° an den König, Abgaben an ihren Grundherrn° und den Zehnten° an die Kirche.','Für Kriege, Heer und Hof brauchte der König immer mehr Geld.','Anders als im Dreißigjährigen Krieg wurden die Soldaten nun mit Steuergeld versorgt.','Im eigenen Land sollten sie nicht mehr plündern.','In schlechten Erntejahren, zum Beispiel 1693/94 und 1709, hungerten viele Menschen, und viele starben.','Die meisten Bauern konnten nicht lesen und schreiben.','Deshalb gibt es von ihnen kaum eigene Texte.'],
+august:['Friedrich August I. (1670–1733), genannt August der Starke, war ab 1694 Kurfürst° von Sachsen.','Ab 1697 war er außerdem König von Polen.','Als junger Mann reiste er 1687 auf einer Kavalierstour° durch Europa, zuerst nach Paris und Versailles.','Der Hof Ludwigs XIV. wurde sein großes Vorbild.','In Dresden ließ er ab 1710 den Zwinger bauen.','Bei einem seiner Feste trat er mit einer goldenen Sonnenmaske auf.','1710 gründete er in Meißen die erste Porzellan-Manufaktur° Europas.','Schon 1706 hatte er das Geheime Kabinett eingerichtet: Dort arbeiteten Minister direkt für ihn.','Im Sommer 1730 lud August Fürsten aus ganz Europa nach Zeithain bei Riesa ein.','Einen Monat lang zeigte er dort sein Heer mit etwa 27 000 Soldaten.','Es gab Bälle, Feste und einen riesigen Stollen.','Daran erinnert heute das Dresdner Stollenfest in der Adventszeit.','Ganz so mächtig wie Ludwig XIV. war August aber nicht: In Sachsen redeten die Landstände° bei den Steuern mit.','In Polen wählte der Adel den König.']};
+const PARA={adel:[[0,2],[3,5]],bauer:[[0,2],[3,7]],august:[[0,3],[4,7],[8,11],[12,13]]};
+const TT={adel:'Ein Adliger am Hof',bauer:'Ein Bauer auf dem Land',august:'August der Starke'};
+
+/* ---------- 1 Adventskalender ---------- */
+const DOORS=[
+{n:1,q:'Was bedeutet das lateinische Wort „absolutus“?',o:['losgelöst','allmächtig','gewählt','geerbt'],a:0,ex:'Im Absolutismus ist der Herrscher „losgelöst“ von Gesetzen und von der Mitsprache anderer. Er hält die ganze Staatsgewalt in seiner Hand.'},
+{n:2,q:'Wann herrschte Ludwig XIV.?',o:['1618 bis 1648','1643 bis 1715','1661 bis 1789','1517 bis 1555'],a:1,ex:'Ludwig XIV. herrschte von 1643 bis 1715, also 72 Jahre lang. Von 1618 bis 1648 dauerte der Dreißigjährige Krieg.'},
+{n:3,q:'Stimmt das? „Es ist sicher belegt, dass Ludwig XIV. den Satz ‚Der Staat bin ich‘ gesagt hat.“',o:['Das stimmt.','Das stimmt nicht.'],a:1,ex:'Der Satz wird Ludwig XIV. nur zugeschrieben. Es ist umstritten, ob er ihn gesagt hat. Er wurde vermutlich später überliefert und zugespitzt.'},
+{n:4,q:'Was ist ein stehendes Heer?',o:['Bauern, die nur im Krieg kämpfen','ständig bereite, bezahlte Berufssoldaten','Ritter, die nur dem Adel gehorchen','Söldner, die nur für eine Schlacht bezahlt werden'],a:1,ex:'Das stehende Heer war immer bereit, trug Uniformen, übte im Drill und war dem König direkt unterstellt.'},
+{n:5,q:'Womit wurde das teure Heer bezahlt?',o:['mit Steuern','mit Spenden der Kirche','mit dem Geld der Adligen','gar nicht, die Soldaten dienten umsonst'],a:0,ex:'Das Heer kostete sehr viel. Es wurde durch Steuern bezahlt.'},
+{n:6,q:'Warum waren die Beamten dem König treu?',o:['Sie waren alle mit ihm verwandt.','Viele kamen aus dem Bürgertum und hingen vom König ab.','Das Volk hatte sie gewählt.','Sie gehörten zum Hochadel.'],a:1,ex:'Die Beamten verdankten ihre Stelle dem König. Deshalb führten sie seine Befehle aus.'},
+{n:7,q:'Was machten die Intendanten in den Provinzen?',o:['Sie malten Bilder vom König.','Sie führten die Befehle des Königs aus, z. B. Steuern eintreiben.','Sie planten die Feste in Versailles.','Sie führten das Heer in den Krieg.'],a:1,ex:'Die Intendanten waren Beamte. Sie trieben Steuern ein, sprachen Recht und sorgten für Ordnung.'},
+{n:8,q:'Was war das Ziel des Merkantilismus?',o:['die Staatskasse füllen','den Adel reicher machen','alle Zölle abschaffen','weniger Waren herstellen'],a:0,ex:'Es sollte mehr ausgeführt als eingeführt werden. So kam Geld ins Land, das Heer, Beamte und Hof bezahlte.'},
+{n:9,q:'Wer war Colbert?',o:['Hofmaler Ludwigs XIV.','Finanzminister Ludwigs XIV.','General des Heeres','Baumeister von Versailles'],a:1,ex:'Der Finanzminister Colbert förderte Manufakturen, Handel und Kolonien.'},
+{n:10,q:'Wozu holte Ludwig XIV. den Adel an den Hof nach Versailles?',o:['Der Adel sollte weniger Zeit für Aufstände haben.','Der Adel sollte dort Waren herstellen.','Der Adel sollte Steuern eintreiben.','Der Adel sollte dort Soldaten ausbilden.'],a:0,ex:'Am Hof stritten die Adligen um die Nähe zum König. Für Aufstände blieb wenig Zeit.'},
+{n:11,q:'Hyacinthe Rigaud malte Ludwig XIV. im Jahr 1701. Was sollte das Bild vor allem zeigen?',o:['wie der König im Alltag aussah','die Macht und Größe des Königs','wie arm Frankreich war','wie der König Weihnachten feierte'],a:1,ex:'Kleidung, Haltung, Gegenstände und Raum sind so gewählt, dass der König mächtig und erhaben wirkt.'},
+{n:12,q:'„Versailles war das schönste Schloss der Welt.“ Was ist dieser Satz?',o:['eine Sachaussage','ein Werturteil'],a:1,ex:'„das schönste“ ist eine Bewertung. Ein Werturteil enthält Maßstäbe wie schön, gut oder gerecht.'}];
+const DOOR_ORDER=[7,2,11,4,9,1,12,5,3,10,6,8];
+
+/* ---------- 2 Geschenke ---------- */
+const GIFTS=[
+['g1','Berufssoldaten in Uniform',0],['g2','täglicher Drill',0],['g3','schützt nach außen und sichert die Macht nach innen',0],
+['g4','Intendanten in den Provinzen',1],['g5','treiben im ganzen Land Steuern ein',1],['g6','hängen vom König ab, nicht vom Adel',1],
+['g7','Zölle auf ausländische Waren',2],['g8','Manufakturen werden gefördert',2],['g9','mehr Ausfuhr als Einfuhr',2],
+['g10','Feste und Zeremoniell (Etikette)',3],['g11','Adlige streiten um die Nähe zum König',3],['g12','Ludwig nennt sich „Sonnenkönig“',3]];
+const GIFT_ORDER=['g8','g11','g1','g5','g12','g3','g7','g10','g4','g2','g9','g6'];
+const GAPW=['Geld','Heer','Beamten','Hofleben','Steuern','Adel'];
+const GAPS=['Der Merkantilismus bringt ',0,' in die Staatskasse. Damit bezahlt der König das ',1,', die ',2,' und das teure ',3,'. Die Beamten treiben im ganzen Land die ',4,' ein. Am Hof in Versailles wird der ',5,' an den König gebunden, damit er sich nicht gegen ihn auflehnt.'];
+const SW=['eine Sachaussage','ein Werturteil'];
+const SA=[
+['sa1','Ludwig XIV. ließ in Versailles große Feste feiern.',0,'Das kann man mit Quellen überprüfen.'],
+['sa2','Die Feste in Versailles waren reine Geldverschwendung.',1,'„Verschwendung“ ist eine Bewertung.'],
+['sa3','Ludwig XIV. war ein großartiger Herrscher.',1,'„großartig“ ist eine Bewertung.'],
+['sa4','Ludwig XIV. regierte nur zehn Jahre lang.',0,'Vorsicht: Der Satz ist falsch (es waren 72 Jahre). Er ist aber überprüfbar, also eine Sachaussage.'],
+['sa5','Der Dresdner Striezelmarkt ist der schönste Weihnachtsmarkt in Deutschland.',1,'„der schönste“ ist eine Bewertung.'],
+['sa6','Der Striezelmarkt in Dresden fand im Jahr 1434 zum ersten Mal statt.',0,'Das kann man in alten Urkunden nachprüfen.'],
+['sa7','Stollen schmeckt besser als Lebkuchen.',1,'Das ist Geschmackssache, also eine Bewertung.']];
+
+/* ---------- 3 Weihnachtsbrief ---------- */
+const BRIEF=[
+['p','Versailles, im Dezember 1700'],['p','Liebe Mutter,'],
+['p','bald ist Weihnachten, und ich bin immer noch hier am Hof in Versailles, wie viele andere Adlige auch. Unser König Ludwig XIV. regiert schon seit dem Jahr',{id:'b1',w:'1789.',r:'1643.',ex:'Ludwig XIV. regierte von 1643 bis 1715. 1789 begann die Französische Revolution.'},'Man nennt ihn den',{id:'b2',w:'Mondkönig.',r:'Sonnenkönig.',ex:'Ludwig XIV. nannte sich „Sonnenkönig“.'},'Jeden Tag folgen wir der strengen Etikette, und jeder von uns möchte möglichst',{id:'b3',w:'weit weg vom',r:'nah beim',ex:'Die Adligen stritten um die Nähe zum König.'},'König sein. Für Aufstände bleibt da keine Zeit.'],
+['p','Draußen im Land sorgen die',{id:'b4',w:'Bauern',r:'Beamten',ex:'Beamte wie die Intendanten führten die Befehle des Königs aus und trieben Steuern ein.'},'dafür, dass die Befehle des Königs befolgt werden. Sie treiben auch die Steuern ein. Mit dem Geld bezahlt der König sein stehendes Heer aus',{id:'b5',w:'Bauern, die nur im Krieg kämpfen.',r:'ständig bereiten Berufssoldaten.',ex:'Das stehende Heer bestand aus bezahlten Berufssoldaten, die immer bereit waren.'}],
+['p','Sein Finanzminister',{id:'b6',w:'Rigaud',r:'Colbert',ex:'Colbert war Finanzminister. Rigaud war der Maler des berühmten Bildes von 1701.'},'lässt überall Manufakturen bauen. Waren aus dem Ausland kommen',{id:'b7',w:'ohne Zoll',r:'nur mit hohem Zoll',ex:'Zölle machten fremde Waren teuer, damit mehr eigene Waren gekauft wurden.'},'ins Land. So soll die Staatskasse voll werden.'],
+['p','An Weihnachten feiern wir mit dem König die Messe, danach gibt es ein prächtiges Fest. Ich freue mich schon sehr!'],
+['p','Frohe Weihnachten! Dein Sohn Henri']];
+const BERR=BRIEF.flatMap(p=>p.filter(x=>typeof x==='object'));
+const BMAX=5;
+
+/* ---------- 4 Perspektiven ---------- */
+const VN=['Vorteil','Nachteil'];
+const PA=[
+['v1','Er muss die Taille° nicht zahlen.',0,'Adlige waren von der wichtigsten direkten Steuer befreit.',{t:'adel',s:[1]}],
+['v2','Wenn er dem König gefällt, bekommt er ein Amt, Geld oder Geschenke.',0,'Die Gunst des Königs konnte sich lohnen.',{t:'adel',s:[2]}],
+['v3','Kleidung, Feste und Glücksspiel am Hof kosten ihn sehr viel Geld.',1,'Viele Adlige machten am Hof Schulden.',{t:'adel',s:[3,4]}],
+['v4','In seiner Provinz bestimmt jetzt der Intendant des Königs.',1,'Der Adlige verliert Macht dort, wo er früher viel zu sagen hatte.',{t:'adel',s:[5]}]];
+const PB=[
+['v5','Er zahlt Steuern an den König, Abgaben an den Grundherrn° und den Zehnten° an die Kirche.',1,'Die Bauern trugen die meisten Lasten.',{t:'bauer',s:[1]}],
+['v6','Für Heer, Beamte und Hof braucht der König immer mehr Steuergeld.',1,'Das Geld kam vor allem von den Bauern.'],
+['v7','Die Soldaten werden mit Steuergeld versorgt und sollen im eigenen Land nicht mehr plündern.',0,'Anders als die Söldner im Dreißigjährigen Krieg. In fremden Ländern plünderten aber auch Ludwigs Soldaten, zum Beispiel 1689 in der Pfalz.',{t:'bauer',s:[3,4]}],
+['v8','Auch wenn die Ernte schlecht ist, muss er seine Abgaben leisten.',1,'In Hungerjahren wie 1693/94 und 1709 starben viele Menschen auf dem Land.']];
+const PW=[
+['w1','„Der Adlige hat durch den Absolutismus nur gewonnen.“ Stimmt das?',['Ja, er hatte nur Vorteile.','Nein, er hatte Vorteile und Nachteile.','Nein, er hatte nur Nachteile.'],1,'Er zahlte keine Taille und konnte Ämter bekommen. Er verlor aber Macht in seiner Provinz und gab am Hof viel Geld aus.'],
+['w2','Wer musste die Kosten für Heer, Beamte und Hof vor allem tragen?',['die Adligen am Hof','die Bauern','der König aus seinem eigenen Geld'],1,'Die Bauern zahlten die Taille und dazu Abgaben an Grundherrn und Kirche.'],
+['w3','Heute finden wir es ungerecht, dass Adlige weniger Steuern zahlten. Warum fanden viele Menschen das damals normal?',['Man glaubte, Gott habe die Menschen in Stände eingeteilt.','Die Adligen waren damals ärmer als die Bauern.','Damals wusste niemand, wer Steuern zahlt.'],0,'Die Ständeordnung galt als von Gott gewollt. Erst die Aufklärung stellte das in Frage.'],
+['w4','Warum wissen wir über das Leben der Bauern weniger als über das Leben der Adligen?',['Die meisten Bauern konnten nicht schreiben und hinterließen kaum eigene Texte.','Bauern lebten damals nur sehr kurz.','Über Bauern durfte nicht geschrieben werden.'],0,'Wir kennen ihr Leben vor allem aus Texten anderer, zum Beispiel von Beamten oder Pfarrern, und aus Steuerlisten. Was die Bauern selbst dachten, wissen wir oft nicht.',{t:'bauer',s:[6,7]}]];
+
+/* ---------- 5 Memory ---------- */
+const PAIRS=[
+['Absolutismus','Der König hat alle Macht und ist von Gesetzen losgelöst.'],
+['stehendes Heer','ständig bereite, bezahlte Berufssoldaten'],
+['Beamte','führen im ganzen Land die Befehle des Königs aus'],
+['Intendant','Beamter des Königs in einer Provinz'],
+['Merkantilismus','Wirtschaftspolitik, die die Staatskasse füllen soll'],
+['Colbert','Finanzminister Ludwigs XIV.'],
+['Manufaktur','großer Betrieb, in dem viele Arbeiter Waren von Hand herstellen'],
+['Zoll','Abgabe auf Waren aus dem Ausland'],
+['Versailles','Schloss Ludwigs XIV. und Bühne seiner Macht'],
+['Etikette','strenge Regeln für das Verhalten am Hof'],
+['Sonnenkönig','Beiname Ludwigs XIV.'],
+['1643 bis 1715','Herrschaftszeit Ludwigs XIV.']];
+const LVL=[['leicht',.25],['mittel',.55],['schwer',.9]];
+let M=null;
+
+/* ---------- 6 Sachsen ---------- */
+const MAP=[
+['m1','Ab 1710 lässt August in Dresden den Zwinger bauen, eine prächtige Anlage für Feste.',3,'Wie Versailles ist der Zwinger eine Bühne für die Macht des Herrschers.',{t:'august',s:[4]}],
+['m2','Bei einem Fest tritt August mit einer goldenen Sonnenmaske auf.',3,'Er zeigt sich als strahlender Herrscher, genau wie der „Sonnenkönig“.',{t:'august',s:[5]}],
+['m3','In der Manufaktur in Meißen wird ab 1710 Porzellan hergestellt und teuer verkauft, auch ins Ausland.',2,'Waren im eigenen Land herstellen und ausführen: Das bringt Geld in die Staatskasse.',{t:'august',s:[6]}],
+['m4','1730 marschieren in Zeithain etwa 27 000 Soldaten in Uniform vor Fürsten aus ganz Europa.',0,'Die Gäste sollen sehen, wie stark Sachsens Armee ist.',{t:'august',s:[8,9]}],
+['m5','Die Gäste in Zeithain staunen über Bälle, Feste und einen Riesenstollen.',3,'Prunk und Feste sollen die Gäste beeindrucken.',{t:'august',s:[10]}],
+['m6','1706 richtet August das Geheime Kabinett ein. Dort arbeiten Minister direkt für ihn.',1,'Diese Behörde führt die Befehle des Herrschers aus.',{t:'august',s:[7]}]];
+const MERK=[
+['k1','Händler wollen billiges Porzellan aus China nach Sachsen bringen.',['Wir erheben einen hohen Zoll darauf.','Wir lassen es ohne Zoll ins Land.'],0,'Ein Zoll macht fremde Waren teuer. Dann kaufen die Leute eher sächsisches Porzellan.'],
+['k2','Ein Meister möchte in Sachsen eine Tuch-Manufaktur gründen.',['Wir verbieten es.','Wir unterstützen ihn mit Geld.'],1,'Manufakturen stellen viele Waren im eigenen Land her, die man verkaufen kann.'],
+['k3','Was soll mit dem Porzellan aus Meißen passieren?',['Es soll vor allem ins Ausland verkauft werden.','Es soll nur in Sachsen bleiben.'],0,'Was ins Ausland verkauft wird, bringt Geld ins Land.'],
+['k4','In Sachsen gibt es viel Holz und Erz.',['Wir verkaufen es billig ins Ausland.','Wir verarbeiten es im eigenen Land zu Waren.'],1,'Fertige Waren bringen viel mehr Geld als Rohstoffe.']];
+const HW=['Parlament','Gerichte','freie Presse','Wahlen'];
+const HEUTE=[
+['h1','Ein Herrscher will die Steuern erhöhen, ohne jemanden zu fragen.',0,'Steuern werden heute durch Gesetze festgelegt, und die beschließt das Parlament.'],
+['h2','Ein Mensch soll ohne Grund eingesperrt werden.',1,'Über Strafen entscheiden unabhängige Gerichte, nicht die Regierung.'],
+['h3','Niemand soll erfahren, wie viel Geld die teuren Feste der Regierung kosten.',2,'Zeitungen und andere Medien dürfen frei berichten und Fragen stellen.'],
+['h4','Ein Herrscher will für immer an der Macht bleiben.',3,'In regelmäßigen Wahlen entscheiden die Bürgerinnen und Bürger neu, wer regiert.']];
+
+/* ---------- 7 Lichterkette ---------- */
+const EV=[
+['z1',1492,'Kolumbus erreicht Amerika'],['z2',1517,'Luther veröffentlicht seine Thesen (Reformation)'],['z3',1618,'Der Dreißigjährige Krieg beginnt'],
+['z4',1643,'Ludwig XIV. wird König von Frankreich'],['z5',1648,'Der Dreißigjährige Krieg endet'],['z6',1701,'Rigaud malt das berühmte Bild Ludwigs XIV.'],
+['z7',1710,'In Meißen entsteht die erste Porzellan-Manufaktur Europas'],['z8',1715,'Ludwig XIV. stirbt'],['z9',1730,'August der Starke zeigt in Zeithain sein Heer'],['z10',1789,'Die Französische Revolution beginnt']];
+const EV_ORDER=['z6','z3','z9','z1','z8','z4','z10','z2','z7','z5'];
+
+/* ---------- Fragen-Register ---------- */
+const IT={},KU={},UK={};
+const add=(u,k,o)=>{IT[k]=o;KU[k]=u;(UK[u]=UK[u]||[]).push(k)};
+DOORS.forEach(d=>add('u1','d'+d.n,{q:d.q,o:d.o,a:d.a,ex:d.ex}));
+SA.forEach(x=>add('u2',x[0],{q:x[1],o:SW,a:x[2],ex:x[3]}));
+[...PA,...PB].forEach(x=>add('up',x[0],{q:x[1],o:VN,a:x[2],ex:x[3],bel:x[4]}));
+PW.forEach(x=>add('up',x[0],{q:x[1],o:x[2],a:x[3],ex:x[4],bel:x[5]}));
+MAP.forEach(x=>add('u3',x[0],{q:x[1],o:STUETZEN,a:x[2],ex:x[3],bel:x[4]}));
+MERK.forEach(x=>add('u3',x[0],{q:x[1],o:x[2],a:x[3],ex:x[4]}));
+HEUTE.forEach(x=>add('u3',x[0],{q:x[1],o:HW,a:x[2],ex:x[3]}));
+const allAns=u=>UK[u].every(k=>S.ans[k]);
+const wrongK=u=>UK[u].filter(k=>S.ans[k]&&!S.ans[k].ok);
+const reActive=u=>allAns(u)&&wrongK(u).length>0;
+
+/* ---------- Punkte ---------- */
+const pt=k=>{let v=0;const r=S.ans[k],re=S.re[k],b=S.bel[k];if(r&&r.ok)v=1;else if(re&&re.ok)v=.5;if(b&&b.ok)v+=b.t?.5:1;return v};
+const sumU=u=>UK[u].reduce((a,k)=>a+pt(k),0);
+const gapOk=()=>S.gap.c?GAPS.filter(x=>typeof x==='number'&&S.gap.v[x]===GAPW[x]).length:0;
+const nBel=u=>UK[u].filter(k=>IT[k].bel).length;
+function pts(){
+ const u1=sumU('u1');
+ const u2=GIFTS.filter(g=>S.sort[g[0]]&&S.sort[g[0]].p&&!S.sort[g[0]].w).length+gapOk()+sumU('u2');
+ const ub=Object.keys(S.brief.f).length,up=sumU('up'),um=S.mem.done?4:0,u3=sumU('u3');
+ const uz=S.zeit.done.length===EV.length?Math.max(0,10-S.zeit.miss):0;
+ return{u1,u2,ub,up,um,u3,uz,all:u1+u2+ub+up+um+u3+uz};
+}
+const MAX={u1:12,u2:25,ub:7,up:UK.up.length+nBel('up'),um:4,u3:UK.u3.length+nBel('u3'),uz:10};MAX.all=Object.values(MAX).reduce((a,b)=>a+b,0);
+const briefDone=()=>Object.keys(S.brief.f).length===BERR.length||S.brief.miss>=BMAX;
+const PROG={u1:[()=>UK.u1.filter(k=>S.ans[k]).length,12],
+ u2:[()=>GIFTS.filter(g=>S.sort[g[0]]&&S.sort[g[0]].p).length+(S.gap.c?6:0)+UK.u2.filter(k=>S.ans[k]).length,25],
+ ub:[()=>briefDone()?7:Object.keys(S.brief.f).length,7],
+ up:[()=>UK.up.filter(k=>S.ans[k]).length,UK.up.length],
+ um:[()=>S.mem.done?1:0,1],
+ u3:[()=>UK.u3.filter(k=>S.ans[k]).length,UK.u3.length],
+ uz:[()=>S.zeit.done.length,10]};
+const isDone=id=>{const[f,m]=PROG[id];return f()>=m};
+const memOpen=()=>['u1','u2','ub','up'].every(isDone);
+const nm=i=>S.names[i]&&S.names[i].trim()?S.names[i].trim():'';
+const who=()=>nm(0)&&nm(1)?nm(0)+' und '+nm(1):(nm(0)||nm(1)||'Ihr');
+const UNITS=[
+ ['u1','Adventskalender','12 Türchen mit Fragen zu Ludwig XIV. und seinen Machtstützen.',7,'Wiederholung'],
+ ['u2','Geschenke sortieren','Geschenke den vier Machtstützen zuordnen, Lückentext, Sachaussage oder Werturteil.',8,'Festigung'],
+ ['ub','Weihnachtsbrief','Ein Adliger schreibt aus Versailles nach Hause. Findet seine 7 Fehler.',5,'Festigung'],
+ ['up','Gewinner oder Verlierer?','Der Adlige am Hof und der Bauer auf dem Land: Wer hatte Vorteile, wer trug die Lasten?',10,'Perspektiven'],
+ ['um','Memory','Begriff und Erklärung finden: gegen den Wichtel-Bot oder gegeneinander.',6,'Festigung'],
+ ['u3','Ein Sonnenkönig in Sachsen?','Euer Wissen auf August den Starken, auf Dresden und auf heute übertragen.',10,'Transfer'],
+ ['uz','Lichterkette','Bringt zehn Ereignisse in die richtige Reihenfolge und lasst die Kette leuchten.',5,'Zeitleiste']];
+const uIdx=id=>UNITS.findIndex(u=>u[0]===id);
+
+/* ---------- Schritte ---------- */
+const STEPS={
+ u2:[['A','Geschenke sortieren'],['B','Lückentext'],['C','Sachaussage oder Werturteil'],['W','Wiederholungsrunde']],
+ up:[['A','Zwei Texte'],['B','Vorteil oder Nachteil'],['C','Abwägen'],['W','Wiederholungsrunde'],['Z','Für Schnelle']],
+ u3:[['A','Text lesen'],['B','Machtstützen erkennen'],['C','Berater am Hof'],['D','Und heute?'],['W','Wiederholungsrunde'],['Z','Für Schnelle']]};
+const answered=list=>list.every(x=>S.ans[x[0]]);
+function stepDone(u,id){
+ if(id==='W')return allAns(u)&&wrongK(u).every(k=>S.re[k]);
+ if(id==='Z')return ((u==='up'?S.txt2:S.txt)||'').trim().length>0;
+ if(u==='u2')return id==='A'?GIFTS.every(g=>S.sort[g[0]]&&S.sort[g[0]].p):id==='B'?S.gap.c:answered(SA);
+ if(id==='A')return !!S.seen[u+'A'];
+ if(u==='up')return answered(id==='B'?[...PA,...PB]:PW);
+ return answered(id==='B'?MAP:id==='C'?MERK:HEUTE);
+}
+
+/* ---------- Vorlesen ---------- */
+const canSay=typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance!=='undefined';
+let SAY=[],sayNow=null;
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const plain=h=>String(h).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/°/g,'');
+function sayBtn(t){if(!canSay)return '';SAY.push(plain(t));return `<button class="say" data-say="${SAY.length-1}" aria-label="Vorlesen" title="Vorlesen">${SPK}</button>`}
+function speak(i){try{
+ if(sayNow===SAY[i]&&speechSynthesis.speaking){speechSynthesis.cancel();sayNow=null;return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SAY[i].replace(/…/g,' '));u.lang='de-DE';u.rate=.92;
+ const v=speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;u.onend=()=>{sayNow=null};sayNow=SAY[i];speechSynthesis.speak(u)}catch(e){}}
+const hush=()=>{try{if(canSay)speechSynthesis.cancel()}catch(e){}sayNow=null};
+
+/* ---------- Bausteine ---------- */
+function header(){
+ const p=pts(),u=UNITS[uIdx(view)];
+ const t=view==='home'?'Weihnachten beim Sonnenkönig':view==='end'?'Euer Weihnachtsbaum':`Einheit ${uIdx(view)+1} · ${u[1]}`;
+ document.getElementById('hb').innerHTML=(view!=='home'?'<button data-go="home">‹ Übersicht</button>':'')+`<span class="t">${t}</span><span class="pill">★ ${fmt(p.all)} / ${MAX.all}</span>`;
+}
+const task=(tags,txt)=>`<div class="task"><div class="qh"><div>${tags.map(t=>`<span class="tag">${t}</span>`).join('')}<p>${txt}</p></div>${sayBtn(txt)}</div></div>`;
+function textBox(n){const ss=TX[n];
+ return `<div class="text"><div class="qh"><p class="mut small" style="margin:0">Verfassertext · Die kleinen Zahlen zählen die Sätze.</p>${sayBtn(TT[n]+'. '+ss.join(' '))}</div><h3>${TT[n]}</h3>
+ ${PARA[n].map(([a,b])=>'<p>'+ss.slice(a,b+1).map((s,j)=>`<span class="sn">${a+j+1}</span> ${esc(s)}`).join(' ')+'</p>').join('')}</div>`}
+function belBlock(k){
+ const it=IT[k];if(!it.bel)return '';const b=S.bel[k],ss=TX[it.bel.t],good=it.bel.s;
+ if(b&&b.d)return `<div class="bel">${b.ok?`<b>Beleg gefunden: Satz ${b.c+1} ✓</b> (+${b.t?'½':'1'} ★)`:`Der Beleg steht in <b>Satz ${good.map(x=>x+1).join(' und ')}</b>: „${esc(ss[good[0]])}“`}</div>`;
+ if(belOpen!==k)return `<div class="bel"><button data-belopen="${k}"><b>Beleg suchen</b> (+1 ★)</button></div>`;
+ return `<div class="bel"><b>Welcher Satz im Text „${TT[it.bel.t]}“ zeigt das?</b> Ihr habt zwei Versuche.<div class="bels">${ss.map((s,i)=>`<button class="${b&&b.w.includes(i)?'no':''}" data-bel="${k}" data-s="${i}" ${b&&b.w.includes(i)?'disabled':''}><span class="sn">${i+1}</span> ${esc(s)}</button>`).join('')}</div></div>`;
+}
+function choice(k,num){
+ const it=IT[k],r=S.ans[k],re=S.re[k],u=KU[k];
+ const head=`<div class="qh"><p>${num?num+'. ':''}${esc(it.q)}</p>${sayBtn(it.q+' Antworten: '+it.o.join('. '))}</div>`;
+ if(r&&!r.ok&&reActive(u)&&!re)return `<div class="q">${head}<div class="fb no">Beim ersten Versuch falsch. Diese Frage kommt in der <b>Wiederholungsrunde</b> noch einmal.</div></div>`;
+ const b=it.o.map((o,i)=>{let c='';if(r){if(i===it.a)c='ok';else if(i===r.c)c='no'}
+  return `<button class="${c}" data-ch="${k}" data-i="${i}" ${r?'disabled':''}>${esc(o)}</button>`}).join('');
+ let f='';
+ if(r&&r.ok)f=`<div class="fb ok"><b>Richtig!</b> ${esc(it.ex)}${belBlock(k)}</div>`;
+ else if(r)f=`<div class="fb no"><b>Leider nicht.</b> ${esc(it.ex)} ${re?`<br><b>Wiederholungsrunde: ${re.ok?'richtig (+½ ★)':'wieder falsch'}</b>`:'<br><b>Merkt euch die Erklärung: Am Ende kommt die Frage noch einmal.</b>'}</div>`;
+ return `<div class="q">${head}<div class="opts">${b}</div>${f}</div>`;
+}
+function choiceRe(k,num){
+ const it=IT[k],re=S.re[k];let h=[...k].reduce((x,c)=>x*31+c.charCodeAt(0),7)%9973;const ord=it.o.map((_,i)=>i);for(let i=ord.length-1;i>0;i--){h=(h*7919+13)%9973;const j=h%(i+1);[ord[i],ord[j]]=[ord[j],ord[i]]}
+ const head=`<div class="qh"><p>${num}. ${esc(it.q)}</p>${sayBtn(it.q+' Antworten: '+ord.map(i=>it.o[i]).join('. '))}</div>`;
+ const b=ord.map(i=>{let c='';if(re){if(i===it.a)c='ok';else if(i===re.c)c='no'}
+  return `<button class="${c}" data-re="${k}" data-i="${i}" ${re?'disabled':''}>${esc(it.o[i])}</button>`}).join('');
+ const f=re?(re.ok?`<div class="fb ok"><b>Richtig! (+½ ★)</b> ${esc(it.ex)}${belBlock(k)}</div>`:`<div class="fb no"><b>Leider wieder falsch.</b> Richtig ist: <b>${esc(it.o[it.a])}</b>. ${esc(it.ex)}</div>`):'';
+ return `<div class="q">${head}<div class="opts">${b}</div>${f}</div>`;
+}
+function retry(u){
+ if(!allAns(u))return task(['Wiederholung'],'Beantwortet zuerst alle Fragen dieser Einheit. Danach kommen hier die Fragen noch einmal, die beim ersten Versuch falsch waren.');
+ const w=wrongK(u);
+ if(!w.length)return `<div class="fb ok"><b>Alles beim ersten Versuch richtig.</b> Keine Wiederholung nötig!</div>`;
+ return task(['allein / zu zweit','Wiederholung'],'Diese Fragen waren beim ersten Versuch falsch. Habt ihr euch die Erklärungen gemerkt? Für jede richtige Antwort gibt es einen halben Stern.')+w.map((k,i)=>choiceRe(k,i+1)).join('');
+}
+function navBtns(){
+ const i=uIdx(view),prev=i>0?UNITS[i-1]:null,next=UNITS[i+1];
+ return `<div class="nav">${prev?`<button data-go="${prev[0]}">‹ ${prev[1]}</button>`:'<button data-go="home">‹ Übersicht</button>'}${next?`<button class="pri" data-go="${next[0]}">Weiter: ${next[1]}${next[0]==='um'&&!memOpen()?' (gesperrt)':''} ›</button>`:'<button class="pri" data-go="end">Zum Weihnachtsbaum ›</button>'}</div>`;
+}
+function stepper(u,body){
+ const st=STEPS[u];let i=Math.min(S.step[u]||0,st.length-1);
+ const tabs=st.map((s,j)=>`<button class="stp ${j===i?'on':''} ${stepDone(u,s[0])?'ok':''}" data-step="${u}|${j}">${stepDone(u,s[0])?'✓ ':''}${s[1]}</button>`).join('');
+ const nav=`<div class="nav">${i>0?`<button data-step="${u}|${i-1}">‹ Zurück</button>`:'<span></span>'}${i<st.length-1?`<button class="pri" data-step="${u}|${i+1}">Weiter: ${st[i+1][1]} ›</button>`:''}</div>`;
+ return `<div class="stps" aria-label="Schritte">${tabs}</div><div class="bar" style="margin:-6px 0 16px"><i style="width:${Math.round(st.filter(s=>stepDone(u,s[0])).length/st.length*100)}%"></i></div>${body(st[i][0])}${nav}${i===st.length-1?navBtns():''}`;
+}
+function textAgain(u,names){
+ const k='tx'+u;
+ return `<p><button data-act="tx" data-u="${u}">${S.open[k]?'Text ausblenden':'Text noch einmal anzeigen'}</button></p>${S.open[k]?'<div class="two" style="margin-bottom:16px">'+names.map(textBox).join('')+'</div>':''}`;
+}
+
+/* ---------- Ansichten ---------- */
+function vHome(){
+ const p=pts(),lock=!memOpen();
+ const cards=UNITS.map((u,i)=>{const [f,m]=PROG[u[0]];const d=f(),l=u[0]==='um'&&lock;
+  return `<button class="unit ${l?'lock':''}" data-go="${u[0]}"><span class="mut small">Einheit ${i+1} · ${u[4]} · ca. ${u[3]} Min.</span><b>${u[1]}</b><span>${l?'Wird freigeschaltet, wenn Einheit 1 bis 4 erledigt sind.':u[2]}</span>
+  <div class="bar"><i style="width:${Math.round(d/m*100)}%"></i></div><span class="meta"><span>${l?'gesperrt':d>=m?'erledigt':(u[0]==='um'?'noch nicht gespielt':d+' von '+m)}</span><span>★ ${fmt(p[u[0]])} / ${MAX[u[0]]}</span></span></button>`}).join('');
+ return `<div class="box"><h1>Weihnachten beim Sonnenkönig</h1>
+ <p style="margin:0">Wiederholung: Wie sicherte Ludwig XIV. seine Macht? Sammelt in sieben Einheiten Sterne für euren Weihnachtsbaum. Ihr könnt allein oder zu zweit arbeiten.${canSay?' Mit dem Lautsprecher-Knopf lasst ihr euch Texte und Fragen vorlesen.':''}</p></div>
+ <div class="box"><h3>Wer arbeitet hier?</h3>
+ <div class="names"><label>Name<input id="n0" value="${esc(S.names[0])}" autocomplete="off"></label><label>Zweiter Name (leer lassen, wenn du allein arbeitest)<input id="n1" value="${esc(S.names[1])}" autocomplete="off"></label></div></div>
+ <div class="units">${cards}</div>
+ <div class="nav"><span></span><button class="pri" data-go="end">Zum Weihnachtsbaum ›</button></div>
+ <details class="box small" style="margin-top:24px"><summary><b>Für die Lehrkraft</b></summary>
+ <p>Ablauf: Einheiten 1 bis 7 nacheinander, zusammen ca. 45 bis 50 Minuten. Das Memory wird erst freigeschaltet, wenn Einheit 1 bis 4 erledigt sind; danach kann es beliebig oft gespielt werden (Reserve für Schnelle, ebenso die Zusatzaufgaben in Einheit 4 und 6).</p>
+ <p>Falsch beantwortete Fragen kommen am Ende jeder Einheit in einer Wiederholungsrunde noch einmal (½ Stern). In Einheit 4 und 6 suchen die Schülerinnen und Schüler nach der richtigen Antwort den Beleg im Text (Satznummern statt Zeilen, weil die Zeilen auf jedem Tablet anders umbrechen). Der Vorlese-Knopf nutzt die Sprachausgabe des Tablets.</p>
+ <p>Ergebnisse werden nur im Browser dieses Tablets gespeichert. Zurücksetzen für die nächste Klasse: unten auf der Seite „Weihnachtsbaum“. Der Weihnachtsbrief ist ausgedacht (keine Quelle). Einheit 4 und 6 nutzen Verfassertexte. Vereinfacht: Bei den Landständen sind nur Adel und Städte genannt.</p></details>`;
+}
+function vU1(){
+ const doors=DOOR_ORDER.map(n=>{const r=S.ans['d'+n],re=S.re['d'+n];
+  const c=r?(r.ok?'ok':(re&&re.ok?'half':'no')):'';const sym=r?(r.ok?'★':(re&&re.ok?'½':'✗')):n;
+  return `<button class="door ${c}" data-door="${n}" aria-label="Türchen ${n}">${sym}<small>${r?'Türchen '+n:'öffnen'}</small></button>`}).join('');
+ const rs=allAns('u1')?`<h2 class="sec">Wiederholungsrunde</h2>${retry('u1')}`:'';
+ return task(['allein / zu zweit','Wiederholung'],'Öffnet alle 12 Türchen. Hinter jedem Türchen wartet eine Frage. Für jede richtige Antwort gibt es einen Stern. Ihr habt pro Frage nur einen Versuch. Lest bei Fehlern die Erklärung: Am Ende kommen diese Fragen noch einmal!')+`<div class="cal">${doors}</div>${rs}${navBtns()}`;
+}
+function vModal(){
+ const d=DOORS.find(x=>x.n===modal);
+ return `<div class="modal" data-act="close"><div class="box"><h2>Türchen ${d.n}</h2>${choice('d'+d.n)}
+ <div class="nav" style="margin-top:8px"><span></span><button class="pri" data-act="close">Türchen schließen</button></div></div></div>`;
+}
+function vU2(){return stepper('u2',id=>{
+ if(id==='A'){
+  const rest=GIFT_ORDER.filter(x=>!(S.sort[x]&&S.sort[x].p));
+  const gifts=rest.map(x=>{const g=GIFTS.find(y=>y[0]===x);return `<button class="gift ${sel===x?'sel':''}" data-card="${x}">${esc(g[1])}</button>`}).join('')||'<p class="mut">Alle Geschenke liegen richtig. Super!</p>';
+  const cols=STUETZEN.map((s,i)=>`<button class="col ${sel?'hot':''}" data-col="${i}"><h3>${s}</h3>${GIFTS.filter(g=>g[2]===i&&S.sort[g[0]]&&S.sort[g[0]].p).map(g=>`<span class="in">${esc(g[1])}</span>`).join('')}</button>`).join('');
+  return task(['allein / zu zweit','Festigung'],'Unter dem Weihnachtsbaum liegen 12 Geschenke. Tippt zuerst ein Geschenk an und dann die passende Machtstütze. Einen Stern gibt es nur, wenn es beim ersten Versuch passt.')+`<div class="gifts">${gifts}</div><p class="msg" aria-live="polite">${msg}</p><div class="cols">${cols}</div>`;
+ }
+ if(id==='B'){
+  const gt=GAPS.map(x=>{if(typeof x!=='number')return esc(x);
+   const v=S.gap.v[x]||'',c=S.gap.c?(v===GAPW[x]?'ok':'no'):'';
+   return `<select data-gap="${x}" class="${c}" ${S.gap.c?'disabled':''} aria-label="Lücke ${x+1}"><option value="">……</option>${GAPW.map(w=>`<option ${v===w?'selected':''}>${w}</option>`).join('')}</select>${S.gap.c&&v!==GAPW[x]?` <span class="sol">(${GAPW[x]})</span>`:''}`}).join('');
+  return task(['allein / zu zweit','Festigung'],'Wie hängen die Stützen zusammen? Wählt für jede Lücke das passende Wort. Jedes Wort passt genau einmal.')+`<div class="text gaptxt"><div class="qh"><span></span>${sayBtn(GAPS.map(x=>typeof x==='number'?' Lücke ':x).join(''))}</div>${gt}</div>`+
+  (S.gap.c?`<p class="fb ok"><b>${gapOk()} von 6 richtig.</b> Die Stützen brauchen einander: Ohne Geld kein Heer, keine Beamten und kein Hof.</p>`:'<p><button class="pri" data-act="gaps">Prüfen</button></p>');
+ }
+ if(id==='C')return task(['allein / zu zweit','Festigung'],'Eine Sachaussage kann man überprüfen. Ein Werturteil enthält eine Bewertung (gut, schlecht, schön …). Entscheidet bei jedem Satz.')+UK.u2.map((k,i)=>choice(k,i+1)).join('');
+ return retry('u2');
+})}
+function vUB(){
+ const fin=briefDone(),nF=Object.keys(S.brief.f).length,left=BMAX-S.brief.miss;
+ let wi=0;
+ const body=BRIEF.map(par=>'<p>'+par.slice(1).map(x=>{
+  if(typeof x==='string')return x.split(' ').map(w=>{const id=wi++;return fin?esc(w):`<span class="w ${missW===id?'miss':''}" data-bw="${id}">${esc(w)}</span>`}).join(' ');
+  if(S.brief.f[x.id]||fin)return `<span class="fix"><s>${esc(x.w)}</s> <b>${esc(x.r)}</b></span>`;
+  return x.w.split(' ').map(w=>`<span class="w" data-be="${x.id}">${esc(w)}</span>`).join(' ');
+ }).join(' ')+'</p>').join('');
+ const spoken=BRIEF.map(par=>par.slice(1).map(x=>typeof x==='string'?x:x.w).join(' ')).join(' ');
+ const list=BERR.filter(x=>S.brief.f[x.id]||fin).map(x=>`<li><b>${esc(x.w)}</b> → <b>${esc(x.r)}</b>: ${esc(x.ex)}${!S.brief.f[x.id]?' <span class="mut">(nicht gefunden)</span>':''}</li>`).join('');
+ return task(['allein / zu zweit','Festigung'],'Henri, ein junger Adliger, schreibt seiner Mutter einen Weihnachtsbrief. Er hat aber nicht gut aufgepasst: In seinem Brief stecken <b>7 Fehler</b>. Tippt auf die falschen Wörter. Ihr habt nur 5 Fehlversuche.')+
+ `<div class="score"><span class="pill">Gefunden: ${nF} / 7</span><span class="pill r">Fehlversuche übrig: ${Math.max(0,left)}</span></div>
+ <p class="msg" aria-live="polite">${fin?(nF===7?'Alle Fehler gefunden. Großartig!':'Keine Fehlversuche mehr. Hier ist die Auflösung.'):msg}</p>
+ <div class="letter"><div class="qh"><p class="mut small" style="margin:0 0 .4em">Ausgedachter Brief (keine echte Quelle)</p>${sayBtn(spoken)}</div>${body}</div>
+ ${list?`<h3 style="margin-top:18px">Die Fehler</h3><ul class="found">${list}</ul>`:''}${navBtns()}`;
+}
+function vUP(){return stepper('up',id=>{
+ if(id==='A'){S.seen.upA=true;save();
+  return task(['allein / zu zweit','Perspektiven'],'Lest beide Texte genau. Ihr schaut mit zwei Blicken auf dieselbe Zeit: mit dem Blick eines Adligen am Hof und mit dem Blick eines Bauern auf dem Land. Später sucht ihr in den Texten Belege.')+
+  `<div class="two">${textBox('adel')}${textBox('bauer')}</div>
+  <div class="text gl" style="margin-top:12px;border-top:2px solid var(--line)"><b>Worterklärungen</b>
+  <p>Taille°: die wichtigste direkte Steuer in Frankreich. Sie wurde vor allem von den Bauern gezahlt.</p>
+  <p>Grundherr°: Besitzer des Landes, oft ein Adliger. Die Bauern mussten ihm Abgaben leisten.</p>
+  <p>Zehnter°: Abgabe an die Kirche, ursprünglich ein Zehntel der Ernte.</p></div>
+  <div class="rev"><b>Achtung, heutige Brille:</b> Für Adlige war Ehre (Ansehen) sehr wichtig. Nah am König zu sein, war eine große Ehre. Dafür nahmen viele Schulden in Kauf.</div>`}
+ if(id==='B')return task(['allein / zu zweit','Perspektiven'],'Entscheidet bei jedem Satz: Ist das für diese Person ein Vorteil oder ein Nachteil? Bei richtigen Antworten könnt ihr den Beleg im Text suchen.')+textAgain('up',['adel','bauer'])+
+  `<div class="two"><div><h3>Aus Sicht des Adligen</h3>${PA.map((x,i)=>choice(x[0],i+1)).join('')}</div><div><h3>Aus Sicht des Bauern</h3>${PB.map((x,i)=>choice(x[0],i+5)).join('')}</div></div>`;
+ if(id==='C')return task(['allein / zu zweit','Perspektiven'],'Jetzt schaut ihr auf beide gleichzeitig und wägt ab.')+textAgain('up',['adel','bauer'])+PW.map((x,i)=>choice(x[0],i+1)).join('');
+ if(id==='W')return retry('up');
+ return task(['allein / zu zweit','Vergleichen'],'<b>Vergleicht: Was bedeutete die Macht des Königs für den Adligen, was für den Bauern?</b> Schreibt 3 bis 4 Sätze. Wenn ihr etwas nicht belegen könnt, schreibt „Das wissen wir nicht genau, weil …“.')+
+ `<textarea id="txt2" placeholder="Schreibt hier eure Antwort …">${esc(S.txt2||'')}</textarea>
+ <p><button data-act="tip2">${S.open.tip2?'Satzanfänge ausblenden':'Satzanfänge anzeigen'}</button> <button data-act="mus2">${S.open.mus2?'Musterantwort ausblenden':'Musterantwort aufdecken'}</button></p>
+ ${S.open.tip2?'<div class="rev">Aus Sicht des Adligen … · Aus Sicht des Bauern … · Im Unterschied dazu … · Das wissen wir nicht genau, weil …</div>':''}
+ ${S.open.mus2?'<div class="rev"><b>Musterantwort:</b> Aus Sicht des Adligen brachte die Macht des Königs Vorteile: Er zahlte keine Taille und konnte am Hof Ämter und Geld bekommen. Er verlor aber Einfluss in seiner Provinz und gab am Hof viel Geld aus. Aus Sicht des Bauern bedeutete sie vor allem Lasten: Er zahlte Steuern und Abgaben, mit denen Heer, Beamte und Hof bezahlt wurden. Ein Vorteil war, dass die Soldaten im eigenen Land nicht mehr plündern sollten. Was die Bauern selbst darüber dachten, wissen wir nicht genau, weil sie kaum eigene Texte hinterlassen haben.</div>':''}`;
+})}
+
+/* ---------- Memory ---------- */
+function memNew(){
+ const ps=shuffle(PAIRS).slice(0,S.mem.n);
+ const cards=shuffle(ps.flatMap((p,i)=>[{p:i,t:p[0],k:'Begriff'},{p:i,t:p[1],k:'Erklärung'}]));
+ M={id:Math.random(),ps,cards,up:[],found:{},score:[0,0],cur:0,lock:false,mem:{},last:'',end:false,bot:S.mem.mode==='bot'};
+}
+const pName=i=>M.bot?(i?'Wichtel-Bot':(nm(0)&&nm(1)?nm(0)+' & '+nm(1):(nm(0)||nm(1)||'Ihr'))):(nm(i)||(i?'Spieler 2':'Spieler 1'));
+function memReveal(i){M.up.push(i);if(M.bot&&(M.cur===1||Math.random()<LVL[S.mem.lvl][1]))M.mem[i]=M.cards[i].p}
+function memCheck(){
+ const [a,b]=M.up,g=M.id;
+ if(M.cards[a].p===M.cards[b].p){
+  M.found[a]=M.found[b]=M.cur;M.score[M.cur]++;M.up=[];const pr=M.ps[M.cards[a].p];M.last=`${pName(M.cur)}: ${pr[0]} – ${pr[1]}`;
+  if(Object.keys(M.found).length===M.cards.length){M.end=true;S.mem.done=true;save();render(true);return}
+  render(true);if(M.bot&&M.cur===1)setTimeout(()=>{if(M&&M.id===g)botTurn()},700);
+ }else{
+  M.lock=true;render(true);
+  setTimeout(()=>{if(!M||M.id!==g)return;M.up=[];M.cur^=1;M.lock=false;render(true);if(M.bot&&M.cur===1)setTimeout(()=>{if(M&&M.id===g)botTurn()},500)},1500);
+ }
+}
+function botTurn(){
+ const g=M.id;M.lock=true;render(true);
+ const open=M.cards.map((c,i)=>i).filter(i=>!(i in M.found));
+ const known=open.filter(i=>i in M.mem);
+ let a=null,b=null;
+ for(const i of known){const j=known.find(k=>k!==i&&M.mem[k]===M.mem[i]);if(j!==undefined){a=i;b=j;break}}
+ const unk=open.filter(i=>!(i in M.mem));
+ if(a===null)a=(unk.length?unk:open)[Math.floor(Math.random()*(unk.length?unk:open).length)];
+ setTimeout(()=>{if(!M||M.id!==g)return;memReveal(a);render(true);
+  setTimeout(()=>{if(!M||M.id!==g)return;
+   if(b===null){const p=M.cards[a].p;const j=open.find(k=>k!==a&&M.mem[k]===p);
+    if(j!==undefined)b=j;else{const pool=open.filter(k=>k!==a&&!(k in M.mem));const pl=pool.length?pool:open.filter(k=>k!==a);b=pl[Math.floor(Math.random()*pl.length)]}}
+   memReveal(b);M.lock=false;memCheck()},1000)},800);
+}
+function vUM(){
+ if(!memOpen()){
+  const li=UNITS.slice(0,4).map((u,i)=>`<li>${isDone(u[0])?'✓':'○'} <button data-go="${u[0]}">Einheit ${i+1}: ${u[1]}</button> ${isDone(u[0])?'<span class="mut small">erledigt</span>':''}</li>`).join('');
+  return `<div class="box lockbox"><h2>Das Memory ist noch gesperrt</h2><p>Es wird freigeschaltet, wenn ihr Einheit 1 bis 4 erledigt habt. Danach könnt ihr es so oft spielen, wie ihr wollt.</p><ul style="list-style:none;padding:0">${li}</ul></div>${navBtns()}`;
+ }
+ const seg=(key,vals)=>`<div class="seg">${vals.map(([v,l])=>`<button class="${S.mem[key]===v?'on':''}" data-mset="${key}" data-v="${v}">${l}</button>`).join('')}</div>`;
+ if(!M)return task(['allein / zu zweit','Festigung'],'Findet die Paare aus Begriff und Erklärung. Wer ein Paar findet, darf noch einmal. Spielt allein oder zu zweit gegen den Wichtel-Bot oder zu zweit gegeneinander. Für die erste fertige Runde gibt es 4 Sterne.')+
+  `<div class="box"><h3>Wer spielt?</h3>${seg('mode',[['bot','Gegen den Wichtel-Bot'],['duo','Zu zweit gegeneinander']])}
+  ${S.mem.mode==='bot'?'<h3>Wie gut merkt sich der Bot die Karten?</h3>'+seg('lvl',LVL.map((l,i)=>[i,l[0]])):`<p class="small mut">Es spielen ${esc(nm(0)||'Spieler 1')} gegen ${esc(nm(1)||'Spieler 2')}. Die Namen könnt ihr in der Übersicht ändern.</p>`}
+  <h3>Wie viele Paare?</h3>${seg('n',[[8,'8 Paare'],[12,'12 Paare']])}
+  <button class="pri" data-act="mstart">Spiel starten</button></div>${navBtns()}`;
+ const cards=M.cards.map((c,i)=>{
+  const f=i in M.found,u=M.up.includes(i);
+  if(!f&&!u)return `<button class="mc back" data-mc="${i}" aria-label="Karte ${i+1}">★</button>`;
+  return `<button class="mc ${f?'p'+M.found[i]:'up'} ${c.k==='Begriff'?'term':''}" disabled><small>${c.k}</small>${esc(c.t)}</button>`}).join('');
+ let st;
+ if(M.end){const [s0,s1]=M.score;st=s0===s1?'Unentschieden!':(s0>s1?pName(0)+' gewinnt!':pName(1)+(M.bot?' gewinnt diesmal.':' gewinnt!'))}
+ else st=M.bot?(M.cur===1?'Der Wichtel-Bot ist dran …':'Ihr seid dran.'):`Am Zug: ${esc(pName(M.cur))}`;
+ return `<div class="score"><span class="pill b">${esc(pName(0))}: ${M.score[0]}</span><span class="pill r">${esc(pName(1))}: ${M.score[1]}</span><b>${st}</b></div>
+ <p class="msg small" aria-live="polite">${M.last?'Gefunden – '+esc(M.last):'Tippt zwei Karten an.'}</p>
+ <div class="mgrid ${M.cards.length>16?'l':''}">${cards}</div>
+ <div class="nav"><button data-act="mback">Einstellungen</button>${M.end?'<button class="pri" data-act="mstart">Noch einmal spielen</button>':''}</div>${M.end?navBtns():''}`;
+}
+function vU3(){return stepper('u3',id=>{
+ if(id==='A'){S.seen.u3A=true;save();
+  return task(['allein / zu zweit','Transfer'],'Lest den Text über August den Starken genau. Später sucht ihr darin Belege.')+textBox('august')+
+  `<div class="text gl" style="margin-top:12px;border-top:2px solid var(--line)"><b>Worterklärungen</b>
+  <p>Kurfürst°: einer der Fürsten, die den deutschen Kaiser wählen durften. Sachsen war ein Kurfürstentum.</p>
+  <p>Kavalierstour°: lange Bildungsreise junger Adliger zu den Fürstenhöfen Europas.</p>
+  <p>Manufaktur°: großer Betrieb, in dem viele Arbeiter Waren von Hand herstellen. Jeder macht einen Arbeitsschritt.</p>
+  <p>Landstände°: Vertreter von Adel und Städten, die beim Herrscher mitreden durften, zum Beispiel bei Steuern.</p></div>`}
+ if(id==='B')return task(['allein / zu zweit','Transfer'],'Welche Machtstütze erkennt ihr? Ordnet jedes Beispiel zu. Bei richtigen Antworten könnt ihr den Beleg im Text suchen.')+textAgain('u3',['august'])+MAP.map((x,i)=>choice(x[0],i+1)).join('');
+ if(id==='C')return task(['allein / zu zweit','Transfer'],'Gedankenspiel: Ihr seid Berater am Hof in Dresden. August fragt euch um Rat. Was würde ein Berater raten, der nach dem Merkantilismus denkt wie Colbert?')+MERK.map((x,i)=>choice(x[0],i+1)).join('');
+ if(id==='D')return task(['allein / zu zweit','Transfer'],'Heute gibt es in Deutschland keinen absoluten Herrscher. Was würde ihn in diesen Fällen stoppen?')+HEUTE.map((x,i)=>choice(x[0],i+1)).join('');
+ if(id==='W')return retry('u3');
+ return task(['allein / zu zweit','Beurteilen'],'<b>War August der Starke ein „Sonnenkönig“ wie Ludwig XIV.?</b> Beurteilt die Frage. Nennt mindestens einen Beleg dafür und einen dagegen aus dem Text (mit Satznummer).')+textAgain('u3',['august'])+
+ `<textarea id="txt" placeholder="Schreibt hier eure Antwort …">${esc(S.txt)}</textarea>
+ <p><button data-act="tip">${S.open.tip?'Satzanfänge ausblenden':'Satzanfänge anzeigen'}</button> <button data-act="mus">${S.open.mus?'Musterantwort ausblenden':'Musterantwort aufdecken'}</button></p>
+ ${S.open.tip?'<div class="rev">Dafür spricht, dass … (Satz …) · Dagegen spricht, dass … (Satz …) · Insgesamt finden wir, dass …</div>':''}
+ ${S.open.mus?'<div class="rev"><b>Musterantwort:</b> Dafür spricht, dass August der Starke Ludwig XIV. nachahmte: Er ließ den Zwinger bauen (Satz 5), trat mit einer Sonnenmaske auf (Satz 6), gründete die Porzellan-Manufaktur in Meißen (Satz 7) und zeigte 1730 in Zeithain sein großes Heer (Satz 10). Dagegen spricht, dass er nicht allein bestimmen konnte: In Sachsen redeten die Landstände bei den Steuern mit, und in Polen wählte der Adel den König (Satz 13 und 14). Insgesamt wollte August wie ein Sonnenkönig auftreten, hatte aber weniger Macht als Ludwig XIV.</div>':''}`;
+})}
+function vUZ(){
+ const done=S.zeit.done,fin=done.length===EV.length;
+ const chain=EV.map((e,i)=>{const on=i<done.length;return `<div class="slot ${on?'on':''}"><span class="bulb"></span>${on?`<b>${e[1]}</b><span>${esc(e[2])}</span>`:'<b>?</b>'}</div>`}).join('');
+ const rest=EV_ORDER.filter(id=>!done.includes(id)).map(id=>EV.find(x=>x[0]===id));
+ const evs=rest.map(e=>`<button data-ev="${e[0]}">${esc(e[2])}</button>`).join('');
+ return task(['allein / zu zweit','Zeitleiste'],'Tippt die Ereignisse in der richtigen Reihenfolge an: zuerst das älteste. Mit jedem richtigen Ereignis leuchtet eine Lampe der Lichterkette. Tipp: Denkt an die Zeitleiste vom Anfang der letzten Stunde und an die Einheit über August den Starken.')+
+ `<div class="score"><span class="pill">Lampen: ${done.length} / 10</span><span class="pill r">Fehler: ${S.zeit.miss}</span>${!fin?sayBtn('Noch offene Ereignisse: '+rest.map(e=>e[2]).join('. ')):''}</div>
+ <div class="chain">${chain}</div><p class="msg" aria-live="polite">${fin?`Die Lichterkette leuchtet! ${S.zeit.miss?'Ihr hattet '+S.zeit.miss+' Fehler.':'Ohne einen einzigen Fehler!'}`:msg}</p>
+ ${fin?'':`<div class="evs">${evs}</div>`}${navBtns()}`;
+}
+function tree(n){
+ const spots=[[200,90],[184,125],[218,128],[165,178],[205,183],[240,175],[135,220],[175,225],[215,218],[255,224],[285,232],[132,285],[170,288],[210,282],[250,288],[278,282],[102,322],[140,326],[180,320],[220,326],[260,320],[298,324],[122,342],[200,342],[278,342]];
+ const cols=['#b3362f','#c9a646','#1f3b6b'];
+ return `<svg class="tree" viewBox="0 0 400 420" role="img" aria-label="Weihnachtsbaum mit ${n} Kugeln">
+ <rect x="180" y="350" width="40" height="45" rx="4" fill="#7a4e2d"/>
+ <polygon points="200,40 120,150 150,150 90,250 130,250 70,355 330,355 270,250 310,250 250,150 280,150" fill="#2f6b4f"/>
+ <polygon points="200,8 208,30 232,30 213,44 220,67 200,53 180,67 187,44 168,30 192,30" fill="${n>=25?'#e3b53a':'#cfc8b6'}"/>
+ ${spots.map((s,i)=>i<n?`<circle cx="${s[0]}" cy="${s[1]}" r="11" fill="${cols[i%3]}" stroke="#fff" stroke-width="2"/>`:`<circle cx="${s[0]}" cy="${s[1]}" r="9" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 3"/>`).join('')}
+ </svg>`;
+}
+function vEnd(){
+ const p=pts(),k=Math.round(p.all/MAX.all*25);
+ return `<div class="box"><h1>Euer Weihnachtsbaum</h1><p style="margin:0">${esc(who())}: Mit jedem Stern wächst euer Baumschmuck. Zeigt euren Baum der Lehrkraft.</p></div>
+ <div class="endg"><div>${tree(k)}</div>
+ <div class="box res">${UNITS.map((u,i)=>`<div><span>${i+1} · ${u[1]}</span><b>★ ${fmt(p[u[0]])} / ${MAX[u[0]]}</b></div>`).join('')}
+ <div><span><b>Zusammen</b></span><b>★ ${fmt(p.all)} / ${MAX.all}</b></div>
+ <p class="mut small" style="margin:6px 0 0">${k} von 25 Kugeln. ${k>=25?'Der Stern auf der Spitze leuchtet!':'Bei allen Sternen leuchtet die Spitze.'} Frohe Weihnachten!</p></div></div>
+ <div class="nav"><button data-go="home">‹ Übersicht</button><button data-act="reset">${resetArm?'Wirklich alles löschen? Nochmal tippen':'Alles zurücksetzen (für die nächsten)'}</button></div>`;
+}
+
+/* ---------- Rendern ---------- */
+const app=document.getElementById('app');
+const VIEWS={home:vHome,u1:vU1,u2:vU2,ub:vUB,up:vUP,um:vUM,u3:vU3,uz:vUZ,end:vEnd};
+function render(keep){
+ const y=window.scrollY;SAY=[];header();
+ app.innerHTML=VIEWS[view]()+(view==='u1'&&modal?vModal():'');
+ window.scrollTo(0,keep?y:0);
+}
+function go(v){hush();view=v;sel=null;msg='';modal=null;resetArm=false;missW=null;belOpen=null;if(v!=='um')M=null;render(false)}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-act],[data-bw],[data-be]');if(!t)return;
+ const ds=t.dataset;
+ if(ds.say!==undefined){speak(+ds.say);return}
+ if(ds.go){go(ds.go);return}
+ if(ds.step){const [u,j]=ds.step.split('|');hush();S.step[u]=+j;msg='';sel=null;belOpen=null;save();render(false);return}
+ if(ds.door){modal=+ds.door;render(true);return}
+ if(ds.ch){if(S.ans[ds.ch])return;const c=+ds.i;S.ans[ds.ch]={c,ok:c===IT[ds.ch].a};save();render(true);return}
+ if(ds.re){if(S.re[ds.re])return;const c=+ds.i;S.re[ds.re]={c,ok:c===IT[ds.re].a};save();render(true);return}
+ if(ds.belopen){belOpen=ds.belopen;render(true);return}
+ if(ds.bel){const k=ds.bel,i=+ds.s,b=S.bel[k]||(S.bel[k]={t:0,ok:false,d:false,w:[]});if(b.d)return;
+  if(IT[k].bel.s.includes(i)){b.ok=true;b.d=true;b.c=i}else{b.w.push(i);b.t++;if(b.t>=2)b.d=true}
+  if(b.d)belOpen=null;save();render(true);return}
+ if(ds.card){sel=ds.card;msg='Jetzt tippt auf die passende Machtstütze.';render(true);return}
+ if(ds.col!==undefined){
+  if(!sel){msg='Tippt zuerst ein Geschenk an.';render(true);return}
+  const g=GIFTS.find(x=>x[0]===sel),s=S.sort[sel]||(S.sort[sel]={p:false,w:0});
+  if(+ds.col===g[2]){s.p=true;msg=s.w?'Jetzt passt es. (Kein Stern, weil es nicht beim ersten Mal geklappt hat.)':'Richtig! ★';sel=null}
+  else{s.w++;msg='Das passt nicht. Überlegt noch einmal: Wozu gehört „'+esc(g[1])+'“?'}
+  save();render(true);return}
+ if(ds.be){if(briefDone())return;S.brief.f[ds.be]=true;msg='Richtig, das ist ein Fehler! ★';missW=null;save();render(true);return}
+ if(ds.bw!==undefined){if(briefDone())return;S.brief.miss++;missW=+ds.bw;msg='Das stimmt so. Sucht weiter!';save();render(true);return}
+ if(ds.mset){S.mem[ds.mset]=ds.mset==='mode'?ds.v:+ds.v;save();render(true);return}
+ if(ds.mc!==undefined){if(!M||M.lock||M.end||(M.bot&&M.cur===1)||M.up.length>=2)return;const i=+ds.mc;if(M.up.includes(i))return;memReveal(i);if(M.up.length===2)memCheck();else render(true);return}
+ if(ds.ev){const nxt=EV.find(x=>!S.zeit.done.includes(x[0]));
+  if(ds.ev===nxt[0]){S.zeit.done.push(ds.ev);msg='Richtig! Die nächste Lampe leuchtet.'}
+  else{S.zeit.miss++;msg='Noch nicht. Es gibt ein Ereignis, das früher war.'}
+  save();render(true);return}
+ if(ds.act==='mstart'){memNew();render(true);return}
+ if(ds.act==='mback'){M=null;render(true);return}
+ if(ds.act==='tx'){S.open['tx'+ds.u]=!S.open['tx'+ds.u];save();render(true);return}
+ if(ds.act==='close'){if(t.classList.contains('modal')&&e.target!==t)return;hush();modal=null;render(true);return}
+ if(ds.act==='gaps'){const n=GAPS.filter(x=>typeof x==='number'&&!S.gap.v[x]).length;
+  if(n){t.textContent='Noch '+n+(n===1?' Lücke':' Lücken')+' offen – dann prüfen';return}S.gap.c=true;save();render(true);return}
+ if(['tip','mus','tip2','mus2'].includes(ds.act)){S.open[ds.act]=!S.open[ds.act];save();render(true);return}
+ if(ds.act==='reset'){if(!resetArm){resetArm=true;render(true);return}S=fresh();save();go('home');return}
+});
+document.addEventListener('change',e=>{const g=e.target.dataset.gap;if(g!==undefined){S.gap.v[g]=e.target.value;save()}});
+document.addEventListener('input',e=>{const id=e.target.id;
+ if(id==='n0'||id==='n1'){S.names[+id[1]]=e.target.value;save()}
+ if(id==='txt'){S.txt=e.target.value;save()}
+ if(id==='txt2'){S.txt2=e.target.value;save()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal){modal=null;render(true)}});
+render(false);
+}
+</script>
+</body>
+</html>
