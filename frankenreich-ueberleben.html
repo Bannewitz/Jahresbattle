@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Überleben im Frankenreich – drei Leben um 800</title>
+<meta name="claude:search" content="Überlebensspiel für den Geschichtsunterricht Klasse 6: Schülerpaare versuchen nacheinander als Bauernfamilie, Mönch und Graf im Frankenreich um 800 zu überleben. Entscheidungen verändern Werte wie Vorräte, Gesundheit oder Gunst des Königs; fällt ein Wert auf null, ist die Rolle vorbei. Mit Wörterbuch, Vergleich der Perspektiven, Reisepass und einem freischaltbaren Geschicklichkeits-Wettkampf.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pg:#f4ecd8; --pg2:#ebdfc2; --card:#fffaf0; --ink:#2b2118; --mute:#6b5a48;
+  --red:#8a2b1d; --gold:#b8892c; --line:#d6c6a3;
+  --ok:#2f6b3a; --okbg:#e4f1e4; --mid:#9a6a12; --midbg:#fbf0d6; --no:#9b2c2c; --nobg:#f8e1df; --ana:#4a5a8a; --anabg:#e6e9f4;
+  --bauer:#6d8a3a; --moench:#5a4a8a; --graf:#8a2b1d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Comic Sans MS","Comic Neue","Chalkboard SE",cursive,sans-serif;background:var(--pg);color:var(--ink);font-size:19px;line-height:1.45;min-height:100vh}
+button{font-family:inherit;font-size:inherit;cursor:pointer;color:inherit}
+input,textarea{font-family:inherit;font-size:18px}
+header.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#f7efd9;display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+header.top .ttl{font-weight:700;font-size:19px;margin-right:auto;cursor:pointer}
+header.top .team{font-size:15px;opacity:.85}
+header.top button{background:#f7efd9;color:var(--ink);border:0;border-radius:10px;padding:7px 12px;font-size:16px;font-weight:700}
+header.top button.gold{background:var(--gold);color:#fff}
+main{max-width:980px;margin:0 auto;padding:18px 16px 20px}
+h1{font-size:32px;margin:6px 0 10px;color:var(--red)}
+h2{font-size:26px;margin:4px 0 10px;color:var(--red)}
+h3{font-size:21px;margin:0 0 6px}
+p{margin:0 0 10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 14px;box-shadow:0 2px 0 rgba(0,0,0,.05)}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.row>*{flex:1 1 260px}
+.btn{display:inline-block;border:0;border-radius:14px;padding:12px 22px;font-weight:700;font-size:20px;background:var(--red);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.sec{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn.gold{background:var(--gold)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.right{text-align:right}
+.mute{color:var(--mute)}
+.small{font-size:15px}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--pg2);color:var(--ink);margin-right:6px}
+.gl{border-bottom:2px dotted var(--red);cursor:help}
+.gl:hover{background:#f6e3c8}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hero svg{flex:0 0 auto;max-width:100%}
+.names{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.names input{flex:1 1 200px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.flip{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;min-height:150px;position:relative}
+.flip .front{font-size:21px;font-weight:700;padding-right:34px}
+.flip .front small{display:block;font-weight:400;font-size:15px;color:var(--mute);margin-top:6px}
+.flip.open{background:#fff}
+.flip .back{display:none}
+.flip.open .back{display:block}
+.flip.open .front{font-size:18px;color:var(--red);margin-bottom:6px}
+.flip.open .front small{display:none}
+.flip .num{position:absolute;top:10px;right:12px;font-size:14px;color:var(--mute)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.role{border-radius:18px;border:3px solid var(--line);background:var(--card);padding:14px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.role:hover{border-color:var(--ink)}
+.role .st{font-size:15px;font-weight:700}
+.role.done{background:#f2f7ee}
+.role svg{width:100%;height:auto;border-radius:12px}
+.stars{color:var(--gold);letter-spacing:2px;font-size:20px}
+/* Werte */
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 14px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.meter .ml{display:flex;justify-content:space-between;font-size:15px;font-weight:700}
+.meter .mb{height:14px;border-radius:99px;background:var(--pg2);overflow:hidden;margin-top:3px}
+.meter .mb i{display:block;height:100%;border-radius:99px;transition:width .6s}
+.meter.low .ml{color:var(--no)}
+.meter .dl{font-size:14px;margin-left:6px}
+.dl.p{color:var(--ok)} .dl.m{color:var(--no)}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--mute);margin-bottom:8px}
+.who b{color:var(--ink)}
+.season{font-weight:700;color:var(--ink);background:var(--pg2);border-radius:99px;padding:2px 10px}
+.prog{display:flex;gap:6px;margin:4px 0 12px}
+.prog span{flex:1;height:8px;border-radius:99px;background:var(--line)}
+.prog span.d{background:var(--ink)}
+.prog span.c{background:var(--gold)}
+.sit{font-size:21px}
+.q{font-weight:700;font-size:22px;margin:12px 0 10px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:3px solid var(--line);border-radius:14px;padding:12px 14px;font-size:19px;width:100%}
+button.opt:hover{border-color:var(--ink)}
+.opt .k{flex:0 0 34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+div.opt{opacity:.5}
+div.opt.chosen{opacity:1;box-shadow:0 0 0 3px var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.mid{border-color:var(--mid);background:var(--midbg)}
+.opt.bad{border-color:var(--no);background:var(--nobg)}
+.opt.ana{border-color:var(--ana);background:var(--anabg)}
+.opt .fb{display:block;margin-top:6px;font-size:17px}
+.badge{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:99px;color:#fff;margin-bottom:2px}
+.badge.ok{background:var(--ok)} .badge.mid{background:var(--mid)} .badge.bad{background:var(--no)} .badge.ana{background:var(--ana)}
+.chg{display:inline-block;font-weight:700;font-size:16px;border-radius:99px;padding:1px 9px;margin:4px 6px 0 0;background:#fff;border:2px solid var(--line)}
+.chg.p{color:var(--ok);border-color:var(--ok)} .chg.m{color:var(--no);border-color:var(--no)}
+.sowar{border-left:6px solid var(--gold);background:#fff;border-radius:12px;padding:12px 14px;margin-top:14px}
+.woher{margin-top:8px;font-size:16px;color:var(--mute)}
+.woher b{color:var(--ink)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:14px;margin-top:8px}
+.tod{text-align:center;padding:24px 16px;background:#2b2118;color:#f7efd9;border-radius:18px;margin-bottom:14px}
+.tod h2{color:#f3c97a;font-size:34px}
+.tod .big{font-size:64px;line-height:1}
+.tod p{max-width:640px;margin:0 auto 10px}
+textarea{width:100%;min-height:130px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;line-height:1.5;resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{border:2px dashed var(--gold);background:#fffdf6;border-radius:99px;padding:5px 12px;font-size:16px}
+.chip:hover{background:#fbeccc}
+.vcard{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.vcard .txt{flex:1 1 320px;font-size:18px}
+.vcard .pick{display:flex;gap:6px;flex-wrap:wrap}
+.vcard .pick button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:6px 10px;font-size:16px;font-weight:700}
+.vcard .pick button.on{background:var(--ink);color:#fff}
+.vcard.vok{border-color:var(--ok);background:var(--okbg)}
+.vcard.vbad{border-color:var(--no);background:var(--nobg)}
+.muster{display:none;border:2px solid var(--ok);background:var(--okbg);border-radius:12px;padding:10px 14px;margin-top:8px}
+.muster.show{display:block}
+.merk li{margin-bottom:8px}
+/* Wettkampf */
+.lockbox{text-align:center;padding:26px 14px}
+.lockbox .lk{font-size:60px;line-height:1}
+.codein{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.codein input{padding:10px 14px;border:2px solid var(--ink);border-radius:12px;font-size:22px;width:220px;text-align:center;text-transform:uppercase}
+.err{color:var(--no);font-weight:700;margin-top:8px;min-height:24px}
+.disc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:10px 0}
+.disc .card{margin:0}
+.stage{position:relative;background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{display:block;width:100%;height:auto;touch-action:none}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:18px 0}
+.podium div{background:var(--gold);color:#fff;border-radius:12px 12px 0 0;width:150px;text-align:center;padding:10px 6px;font-weight:700}
+table.sc{border-collapse:collapse;width:100%;background:#fff;font-size:17px}
+table.sc td,table.sc th{border:1px solid var(--line);padding:6px 8px;text-align:center}
+table.sc th{background:var(--pg2)}
+/* Glossar */
+#glPanel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:#fffaf0;border-left:3px solid var(--ink);z-index:50;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;visibility:hidden}
+#glPanel.open{transform:none;visibility:visible}
+#glPanel .gh{padding:12px 14px;background:var(--ink);color:#f7efd9;display:flex;align-items:center;gap:10px}
+#glPanel .gh b{margin-right:auto;font-size:20px}
+#glPanel .gh button{background:#f7efd9;color:var(--ink);border:0;border-radius:10px;padding:5px 12px;font-weight:700}
+#glPanel input{margin:10px 14px;padding:9px 12px;border:2px solid var(--line);border-radius:10px}
+#glList{overflow:auto;padding:0 14px 20px;flex:1}
+.ge{border-bottom:1px solid var(--line);padding:8px 0}
+.ge .gw{font-weight:700;font-size:19px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.ge .gd{display:none;font-size:17px;margin-top:4px}
+.ge.open .gd{display:block}
+.mehr{font-size:16px;color:var(--mute);margin-top:6px}
+.mehrbtn{background:none;border:0;color:var(--red);font-weight:700;padding:0;font-size:16px;text-decoration:underline}
+.speak{background:none;border:2px solid var(--line);border-radius:10px;padding:1px 8px;font-size:16px}
+#pop,#modal{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60;display:none;align-items:center;justify-content:center;padding:14px}
+#pop.open,#modal.open{display:flex}
+#pop .pc,#modal .pc{background:#fffaf0;border:3px solid var(--ink);border-radius:18px;max-width:520px;width:100%;padding:16px 18px;max-height:85vh;overflow:auto}
+#pop .pc h3{color:var(--red);font-size:24px}
+#modal .pc{text-align:center;max-width:440px}
+footer{font-size:13px;color:var(--mute);text-align:center;padding:10px 6px 16px}
+footer button{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px}
+table.lt{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+table.lt td,table.lt th{border:1px solid var(--line);padding:5px 7px;vertical-align:top;text-align:left}
+table.lt th{background:var(--pg2)}
+.r-ok{color:var(--ok);font-weight:700}.r-mid{color:var(--mid);font-weight:700}.r-bad{color:var(--no);font-weight:700}.r-ana{color:var(--ana);font-weight:700}
+#print{display:none}
+@media print{
+  body{background:#fff;font-size:12pt}
+  header.top,main,footer,#glPanel,#pop,#modal{display:none!important}
+  #print{display:block;color:#000}
+  #print h1{color:#000;font-size:20pt;border-bottom:2px solid #000;padding-bottom:4px}
+  #print h2{color:#000;font-size:14pt;margin-top:14px}
+  #print .pbox{border:1px solid #000;padding:6px 10px;margin:6px 0;white-space:pre-wrap}
+}
+@media (max-width:600px){body{font-size:17px}h1{font-size:26px}.sit{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header.top .tools{display:flex;gap:6px;flex-wrap:wrap}
+header.top button.on{background:var(--gold);color:#fff}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.col .roles{grid-template-columns:1fr}
+.colh{background:var(--ink);color:#f7efd9;border-radius:12px;padding:6px 12px;font-size:18px}
+.urk{border:6px double var(--gold);background:#fffdf4;border-radius:12px;padding:16px;text-align:center;margin-top:12px}
+.urk h2{font-size:30px;margin:2px 0 8px}
+.lvl{display:flex;gap:8px;flex-wrap:wrap}
+.lvl button{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:8px 16px;font-weight:700}
+.lvl button.on{background:var(--ink);color:#fff}
+.joker{background:#fffdf4;border:2px dashed var(--gold);border-radius:12px;padding:6px 12px;font-weight:700;font-size:16px}
+.dice{font-size:80px;line-height:1;display:inline-block}
+.dice.roll{animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.words{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.word{border:2px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;font-size:16px}
+.word:hover{border-color:var(--ink)}
+.mehrwrap{display:none}.mehrwrap.show{display:block}
+@media (max-width:600px){header.top{gap:6px;padding:6px 8px}header.top .ttl{font-size:16px;width:100%}header.top button{font-size:14px;padding:5px 8px}}
+.purk{border:6px double #000;padding:30px;text-align:center;margin-top:40px}
+.purk h1{border:0!important;font-size:28pt!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="ttl" onclick="go('uebersicht')">Überleben im Frankenreich</span>
+  <span class="team" id="teamLbl"></span>
+  <span class="tools"><button onclick="fontStep(-1)" title="Schrift kleiner" aria-label="Schrift kleiner">A−</button><button onclick="fontStep(1)" title="Schrift größer" aria-label="Schrift größer">A+</button><button id="einfBtn" onclick="toggleEinfach()">Einfache Sprache</button><button onclick="readScreen()" title="Vorlesen (nochmal tippen = stopp)">🔊 Vorlesen</button></span>
+  <button onclick="go('uebersicht')" id="hdrOverview">Übersicht</button>
+  <button class="gold" onclick="openGl()">Wörterbuch</button>
+</header>
+<main id="app"></main>
+<footer><button onclick="askTeacher()">Lehrkraft</button> · Fortschritt wird nur in diesem Browser gespeichert.</footer>
+
+<aside id="glPanel" aria-label="Wörterbuch">
+  <div class="gh"><b>Wörterbuch</b><button onclick="closeGl()">Schließen ✕</button></div>
+  <input id="glSearch" placeholder="Wort suchen …" oninput="renderGlList()">
+  <div id="glList"></div>
+</aside>
+<div id="pop" onclick="if(event.target===this)closePop()"><div class="pc" id="popC"></div></div>
+<div id="modal" onclick="if(event.target===this)closeModal()"><div class="pc" id="modalC"></div></div>
+<div id="print"></div>
+
+<script>
+/* =========================================================
+   Einstellungen – Codes hier ändern
+   ========================================================= */
+const SPIEL_CODE = "LORSCH";     // schaltet den Wettkampf frei
+const LEHRER_CODE = "KARL814";   // öffnet den Lehrkraft-Bereich
+const KEY = "frankenreich800_v3";
+const GL = {
+ roemer:{w:"Römisches Reich (Rückblick)",e:"Großes Reich rund um das Mittelmeer mit der Hauptstadt Rom. Im Westen endete es 476.",m:"Die Franken übernahmen vieles von den Römern: den christlichen Glauben, die lateinische Sprache und Schrift, manche Städte und Straßen – und die Idee vom Kaiser."},
+ franken:{w:"Franken",e:"Ein germanisches Volk. Ab etwa 500 beherrschten die Franken große Teile des früheren Weströmischen Reiches.",m:"Ihr erster großer König war Chlodwig. Er ließ sich um 500 taufen. Danach wurden immer mehr Franken Christen."},
+ chlodwig:{w:"Chlodwig",e:"König der Franken aus der Familie der Merowinger. Er vereinte die Franken und ließ sich um 500 taufen.",m:"Mit seiner Taufe begann die enge Verbindung zwischen fränkischen Königen und der Kirche."},
+ karolinger:{w:"Karolinger",e:"Die Familie Karls des Großen. Sie wurden 751 Könige der Franken und lösten die Merowinger ab.",m:"Der Name kommt von „Karl“ (lateinisch Carolus)."},
+ frankenreich:{w:"Frankenreich",e:"Das Reich der Franken. Unter Karl dem Großen war es so groß wie nie: von der Nordsee bis nach Mittelitalien, von den Pyrenäen bis zur Elbe.",m:"Heute liegen dort unter anderem Frankreich, Deutschland, Belgien, die Niederlande, die Schweiz, Österreich und Norditalien. Nach Karls Tod wurde das Reich 843 geteilt (Vertrag von Verdun)."},
+ karl:{w:"Karl der Große",e:"König der Franken ab 768, ab dem Jahr 800 Kaiser. Er starb 814 in Aachen.",m:"Er führte viele Kriege, zum Beispiel über 30 Jahre lang gegen die Sachsen. Er förderte die Kirche, Schulen und Bücher."},
+ kaiser:{w:"Kaiser",e:"Höchster Herrscher, steht über den Königen. Diesen Titel hatten früher die römischen Kaiser.",m:"Weihnachten 800 krönte Papst Leo III. Karl in Rom zum Kaiser. So sollte das Römische Reich im Westen neu entstehen – jetzt als christliches Reich."},
+ papst:{w:"Papst",e:"Oberhaupt der Kirche. Er ist Bischof von Rom.",m:"Der Papst und die fränkischen Könige halfen einander: Die Könige schützten den Papst, der Papst stärkte ihr Ansehen."},
+ pfalz:{w:"Pfalz",e:"Ein Hof des Königs mit Palast, Kirche und Wirtschaftsgebäuden.",m:"Es gab keine Hauptstadt. Der König zog mit seinem Hof von Pfalz zu Pfalz. Am liebsten war Karl in Aachen – dort gibt es heiße Quellen."},
+ reichsversammlung:{w:"Reichsversammlung",e:"Treffen der wichtigen Leute des Reiches (Adlige, Bischöfe, Äbte) mit dem König, meist einmal im Jahr.",m:"Dort wurde beraten, und der König verkündete Gesetze."},
+ kapitular:{w:"Kapitular",e:"Gesetz oder Anordnung Karls des Großen, in kurze Abschnitte gegliedert.",m:"Kapitularien sind für uns wichtige Quellen: Sie zeigen, was der König wollte – nicht unbedingt, was wirklich geschah."},
+ annalen:{w:"Annalen",e:"Jahrbücher. Mönche schrieben Jahr für Jahr auf, was passiert war.",m:"Die „Reichsannalen“ entstanden in der Nähe des Königshofes. Sie stellen Karl meist positiv dar."},
+ stand:{w:"Stand",e:"Eine Gruppe in der Gesellschaft, in die man meist hineingeboren wurde, zum Beispiel Adlige, Geistliche oder Bauern.",m:"Später beschrieb man drei Stände: die beten (Geistliche), die kämpfen (Adel), die arbeiten (Bauern). So aufgeschrieben wurde das erst um das Jahr 1000."},
+ freie:{w:"Freie",e:"Menschen, die keinem Herrn gehörten.",m:"Freie Männer durften vor Gericht auftreten. Sie mussten aber auch mit in den Krieg ziehen."},
+ unfreie:{w:"Unfreie / Hörige",e:"Menschen, die an einen Herrn gebunden waren. Sie durften nicht ohne Erlaubnis wegziehen.",m:"Zwischen ganz unfrei und frei gab es viele Abstufungen. Unfreie mussten meist mehr Frondienst leisten als Freie."},
+ grundherr:{w:"Grundherr",e:"Jemand, dem viel Land gehört: ein Adliger, ein Kloster oder der König. Er gibt Bauern Land und Schutz. Die Bauern arbeiten für ihn und geben ihm Abgaben.",m:"Der Grundherr war oft auch Richter über seine Bauern."},
+ grundherrschaft:{w:"Grundherrschaft",e:"Die Ordnung zwischen Grundherr und Bauern: Land und Schutz gegen Arbeit und Abgaben.",m:"Im Frankenreich lebten die meisten Menschen in einer Grundherrschaft."},
+ fronhof:{w:"Fronhof",e:"Der Haupthof des Grundherrn. Dorthin brachten die Bauern ihre Abgaben.",m:"Zum Fronhof gehörte das Herrenland. Das bearbeiteten die Bauern im Frondienst. Geleitet wurde der Fronhof von einem Verwalter, dem Meier."},
+ meier:{w:"Meier",e:"Verwalter des Fronhofs. Er arbeitete im Auftrag des Grundherrn.",m:"Er teilte die Arbeit ein und sammelte die Abgaben."},
+ frondienst:{w:"Frondienst",e:"Arbeit ohne Lohn für den Grundherrn, zum Beispiel pflügen, ernten oder Holz fahren.",m:"„Fron“ ist ein altes Wort für „Herr“. Frondienst heißt also „Herrendienst“."},
+ abgaben:{w:"Abgaben",e:"Was Bauern dem Grundherrn geben mussten: meist keine Münzen, sondern Getreide, Hühner, Eier, Holz oder Stoff.",m:"Wer wann was abgeben musste, schrieben große Klöster genau in Verzeichnisse."},
+ hufe:{w:"Hufe",e:"Ein Bauernhof mit so viel Land, dass eine Familie davon leben konnte.",m:"Wie groß eine Hufe war, war von Ort zu Ort verschieden."},
+ zehnt:{w:"Zehnt",e:"Abgabe an die Kirche: ein Zehntel der Ernte.",m:"Karl der Große machte den Zehnt für alle zur Pflicht."},
+ kloster:{w:"Kloster",e:"Ein Ort, an dem Mönche oder Nonnen nach festen Regeln zusammenleben, beten und arbeiten.",m:"Klöster besaßen oft viel Land und waren Grundherren. Sie waren auch Schule, Bibliothek, Krankenstation und Herberge für Reisende."},
+ moench:{w:"Mönch / Nonne",e:"Ein Mann (Mönch) oder eine Frau (Nonne), die im Kloster leben und ihr Leben Gott widmen.",m:"Sie versprechen Gehorsam, heiraten nicht und haben keinen eigenen Besitz."},
+ abt:{w:"Abt / Äbtissin",e:"Leiter oder Leiterin eines Klosters. Alle Mönche oder Nonnen müssen ihm oder ihr gehorchen.",m:"Äbte großer Klöster waren mächtige Leute und berieten oft den König."},
+ benediktsregel:{w:"Benediktsregel",e:"Regeln für das Leben im Kloster, geschrieben um 540 von Benedikt von Nursia. Sie legt fest, wann man betet, arbeitet, isst und schläft.",m:"Später fasste man die Regel mit „Bete und arbeite“ zusammen (lateinisch: ora et labora)."},
+ stundengebet:{w:"Stundengebet",e:"Gebete zu festen Zeiten am Tag und in der Nacht. Die Mönche beteten dafür gemeinsam in der Kirche.",m:"Das erste Gebet war mitten in der Nacht."},
+ skriptorium:{w:"Skriptorium",e:"Schreibstube im Kloster. Dort schrieben Mönche Bücher mit der Hand ab.",m:"An einem großen Buch arbeitete man oft viele Monate."},
+ pergament:{w:"Pergament",e:"Beschreibstoff aus Tierhaut (von Kalb, Schaf oder Ziege).",m:"Für ein großes Buch brauchte man die Häute vieler Tiere. Papier gab es in Europa damals noch kaum."},
+ latein:{w:"Latein",e:"Die Sprache der alten Römer. Um 800 war Latein die Sprache der Kirche, der Bücher und der Gesetze.",m:"Die meisten Menschen sprachen und verstanden kein Latein."},
+ minuskel:{w:"Karolingische Minuskel",e:"Eine Schrift aus der Zeit Karls mit gut lesbaren Kleinbuchstaben.",m:"Unsere heutigen Kleinbuchstaben stammen von dieser Schrift ab."},
+ graf:{w:"Graf",e:"Ein Adliger, der im Auftrag des Königs ein Gebiet verwaltete. Er sprach Recht, sorgte für Ordnung und führte die freien Männer in den Krieg.",m:"Für seinen Dienst bekam er Einkünfte und oft Land vom König."},
+ grafschaft:{w:"Grafschaft",e:"Das Gebiet, das ein Graf für den König verwaltete.",m:"Das Frankenreich war in mehrere hundert Grafschaften eingeteilt."},
+ koenigsbote:{w:"Königsbote",e:"Gesandter des Königs (lateinisch missus). Königsboten reisten meist zu zweit durch das Reich und kontrollierten Grafen und Bischöfe.",m:"Oft reisten ein Geistlicher und ein Adliger zusammen. So passten sie auch aufeinander auf."},
+ schoeffe:{w:"Schöffe",e:"Ein angesehener Mann, der beim Gericht das Urteil mitfindet.",m:"Karl der Große führte die Schöffen ein."},
+ lehen:{w:"Lehen",e:"Etwas, das ein Herr seinem Gefolgsmann zur Nutzung gibt, meist Land. Es ist „geliehen“, nicht geschenkt.",m:"Dafür schuldete der Gefolgsmann Treue und Dienst, vor allem im Krieg."},
+ vasall:{w:"Vasall",e:"Ein Gefolgsmann, der einem Herrn Treue geschworen hat. Dafür bekommt er Schutz und oft ein Lehen.",m:"Auch mächtige Grafen waren Vasallen des Königs."},
+ lehnswesen:{w:"Lehnswesen",e:"Ordnung, in der Herren ihren Vasallen Land (Lehen) gaben. Die Vasallen schuldeten dafür Treue und Dienst.",m:"Das Lehnswesen entwickelte sich zur Zeit der Karolinger. Die „Lehnspyramide“ im Schulbuch ist eine starke Vereinfachung."},
+ treueid:{w:"Treueid",e:"Ein feierliches Versprechen, einem Herrn treu zu sein. Wer es brach, galt als Verräter.",m:"802 mussten alle freien Männer ab 12 Jahren Karl als Kaiser einen neuen Treueid schwören."},
+ heerfahrt:{w:"Heerfahrt",e:"Kriegszug. Freie Männer mussten auf Befehl des Königs mitziehen. Waffen und Vorräte brachten sie selbst mit.",m:"Wer nicht kam, musste eine hohe Strafe zahlen. Ärmere Freie taten sich zusammen und schickten einen von ihnen."},
+ sachsen:{w:"Sachsen (Volk)",e:"Ein Volk, das um 800 im heutigen Niedersachsen und Westfalen lebte – nicht im heutigen Bundesland Sachsen!",m:"Karl führte von 772 bis 804 Krieg gegen die Sachsen und zwang sie, Christen zu werden. Der Name „Sachsen“ wanderte erst viel später nach Osten."},
+ slawen:{w:"Slawen / Sorben",e:"Völker östlich von Saale und Elbe. Um 800 lebten Slawen im Gebiet des heutigen Bundeslandes Sachsen.",m:"Sie gehörten nicht zum Frankenreich. Die Sorben in der Lausitz stammen von ihnen ab."},
+ christianisierung:{w:"Christianisierung",e:"Die Verbreitung des christlichen Glaubens.",m:"Manchmal geschah sie freiwillig, oft aber mit Zwang – wie bei den Sachsen."},
+ pilger:{w:"Pilger",e:"Jemand, der zu einem heiligen Ort reist, um dort zu beten.",m:"Pilger und Reisende sollten von Klöstern und Dorfbewohnern aufgenommen werden. Karl verlangte das 802 in einem Gesetz."},
+ kettenhemd:{w:"Kettenhemd",e:"Schutzhemd aus vielen kleinen Eisenringen. Es schützte Krieger vor Schwerthieben.",m:"Ein Kettenhemd war sehr teuer – so viel wie mehrere Kühe. Nur reiche Krieger konnten sich eins leisten."},
+ wucher:{w:"Wucher",e:"Etwas viel zu teuer verkaufen, vor allem, wenn andere in Not sind.",m:"Die Kirche verurteilte Wucher als Sünde."},
+ frauenhaus:{w:"Frauenhaus",e:"Werkstatt auf einem großen Hof. Dort spinnen, weben und färben unfreie Frauen Stoffe.",m:"Karls Verordnung über seine Landgüter verlangt, dass die Frauenhäuser gut gebaut sind und Öfen haben. Der Verwalter musste das Material liefern: Flachs, Wolle, Farbstoffe."},
+ kellermeister:{w:"Kellermeisterin / Kellermeister",e:"Im Kloster zuständig für Vorräte, Küche und die Abgaben der Bauern.",m:"Ein wichtiges Amt: Wer es gut machte, sorgte dafür, dass das Kloster durch den Winter kam."},
+ denar:{w:"Pfennig (Denar)",e:"Silbermünze aus der Zeit Karls des Großen.",m:"240 Pfennige ergaben ein Pfund Silber. Karl befahl, dass seine Pfennige überall im Reich angenommen werden müssen."},
+ zoll:{w:"Zoll",e:"Geld, das man zahlen muss, wenn man Waren über eine Brücke, einen Fluss oder eine Grenze bringt.",m:"Karl verbot neue, ungerechte Zölle. Nur wer ein altes Recht hatte, durfte Zoll verlangen."},
+ burgwall:{w:"Burgwall",e:"Eine Siedlung, die mit einem Wall aus Holz und Erde geschützt ist.",m:"Slawen bauten viele Burgwälle. Reste davon findet man heute noch, auch in Sachsen."},
+ magd:{w:"Magd / Knecht",e:"Frau oder Mann, die für einen Herrn auf dem Hof arbeiten. Um 800 waren viele von ihnen unfrei.",m:"Unfreie Mägde und Knechte besaßen kaum etwas und brauchten für vieles die Erlaubnis ihres Herrn."},
+ freilassung:{w:"Freilassung",e:"Ein Unfreier wird von seinem Herrn frei gemacht.",m:"Herren ließen manchmal Unfreie frei – oft als gutes Werk für ihr Seelenheil."},
+ bischof:{w:"Bischof / Bistum",e:"Ein Bischof leitet die Kirche in einem Gebiet. Dieses Gebiet heißt Bistum.",m:"Bischöfe waren wichtige Berater des Königs."}
+};
+
+const BG = [
+ {f:"Wann und wo sind wir?",s:"Antippen zum Aufdecken",b:"Wir reisen in die Jahre um 800 ins {{Frankenreich|frankenreich}}. König ist {{Karl der Große|karl}}. Weihnachten 800 wird er in Rom vom {{Papst|papst}} zum {{Kaiser|kaiser}} gekrönt. Eine Hauptstadt gibt es nicht: Der König reist von {{Pfalz|pfalz}} zu Pfalz, am liebsten ist er in Aachen.",be:"Wir reisen in die Zeit um 800 ins {{Frankenreich|frankenreich}}. Der König heißt {{Karl der Große|karl}}. Im Jahr 800 wird er {{Kaiser|kaiser}}. Es gibt keine Hauptstadt. Der König reist von {{Pfalz|pfalz}} zu Pfalz."},
+ {f:"Wie leben die Menschen?",s:"Antippen zum Aufdecken",b:"Die allermeisten Menschen leben als Bauern auf dem Land. Städte sind klein. Lesen und schreiben können fast nur Geistliche, also Mönche, Nonnen und Priester. Man gehört zu einem {{Stand|stand}}: Adlige, Geistliche oder Bauern, {{Freie|freie}} oder {{Unfreie|unfreie}}.",be:"Fast alle Menschen sind Bauern. Sie leben auf dem Land. Nur wenige können lesen, vor allem Mönche und Priester. Jeder gehört zu einem {{Stand|stand}}: zum Beispiel Adlige, Geistliche oder Bauern."},
+ {f:"Achtung: Damals war vieles anders!",s:"Antippen zum Aufdecken",b:"<b>1. Religion war keine Privatsache.</b> Wer im Reich lebte, sollte Christ sein. Der König sah es als seine Pflicht, den Glauben zu schützen und zu verbreiten.<br><b>2. Man wurde in seinen Platz hineingeboren.</b> Dass ein Bauer Bauer bleibt, galt als von Gott gewollte Ordnung.<br><b>3. Treue war sehr wichtig.</b> Wer einem Herrn Treue schwor, bekam Schutz und musste dafür dienen.<br><br>Denkt beim Spielen also nicht: Was würde ich heute tun? Sondern: Was hätte ein Mensch um 800 getan? Wer so denkt, überlebt leichter!<br><b>Achtung:</b> „Klug“ heißt im Spiel: Es hilft zu überleben. Es heißt nicht automatisch: Es ist gerecht.",be:"<b>1. Religion war keine Privatsache.</b> Alle sollten Christen sein.<br><b>2. Man wurde in seinen Platz geboren.</b> Ein Bauernkind blieb Bauer.<br><b>3. Treue war sehr wichtig.</b> Wer einem Herrn diente, bekam Schutz.<br><br>Frag dich beim Spielen: Was hätte ein Mensch um 800 getan?<br><b>Achtung:</b> „Klug“ heißt im Spiel: Es hilft zu überleben. Es heißt nicht: Es ist gerecht."},
+ {f:"Woher wissen wir das alles?",s:"Antippen zum Aufdecken",b:"Fast alle Schriften stammen von Mönchen, Geistlichen und Leuten am Königshof: Gesetze ({{Kapitularien|kapitular}}), Jahrbücher ({{Annalen|annalen}}), eine Lebensbeschreibung Karls von Einhard und Listen der Klöster. Dazu kommen Ausgrabungen.<br><b>Bauern haben nichts aufgeschrieben.</b> Was sie gedacht haben, wissen wir oft nicht. Dann sagen wir ehrlich: <i>Das wissen wir nicht.</i>",be:"Fast alles haben Mönche und Leute am Hof des Königs aufgeschrieben. Bauern haben nichts aufgeschrieben. Was sie gedacht haben, wissen wir oft nicht. Dann sagen wir ehrlich: <i>Das wissen wir nicht.</i>"},
+ {f:"Und wo war damals Sachsen?",s:"Antippen zum Aufdecken",b:"Im Gebiet des heutigen Bundeslandes Sachsen lebten um 800 {{Slawen|slawen}}. Es gehörte nicht zum Frankenreich. Die „{{Sachsen|sachsen}}“, gegen die Karl Krieg führte, wohnten im heutigen Niedersachsen und Westfalen. Die Burg Meißen wurde erst 929 gebaut, also über 100 Jahre nach Karls Tod.",be:"Dort, wo heute Sachsen ist, lebten um 800 {{Slawen|slawen}}. Das Gebiet gehörte nicht zum Frankenreich. Das Volk der „{{Sachsen|sachsen}}“ lebte damals weiter im Westen, im heutigen Niedersachsen und Westfalen."}
+];
+
+/* =========================================================
+   Rollen als Überlebensspiel
+   Werte 0–10. Fällt ein Wert auf 0, ist die Rolle vorbei.
+   r: ok = klug, mid = geht so, bad = gefährlich, ana = gab es nicht / heutiges Denken
+   t/te: Antwort (te = einfache Sprache) · fb/fe: Rückmeldung (fe = einfache Sprache)
+   fx: Änderung der Werte · set: Merker · alt: andere Folge, wenn eine Bedingung gilt
+   e: Lage in einfacher Sprache · fate: Schicksals-Ereignisse (Würfel) · ends: verschiedene Enden
+   Die Reihenfolge der Antworten wird beim Spielen gemischt.
+   ========================================================= */
+const RLAB = {ok:"klug",mid:"geht so",bad:"gefährlich",ana:"gab es nicht / heutiges Denken"};
+const COLS = {land:"Auf dem Land",kloster:"Im Kloster",oben:"Herrschaft & Handel"};
+const FATE_AT = 3;   // Schicksal kommt vor der 4. Entscheidung
+const ROLES = {
+ bauer:{
+  col:"land", name:"Die Bauernfamilie", kurz:"Bauer/Bäuerin", color:"var(--bauer)", who:"Hiltrud und Wolfhard", rat:"Frag den Dorfpriester",
+  goal:"Überlebt ein ganzes Jahr – vom Frühjahr 792 bis zur Aussaat 793.",
+  meters:[{k:"v",n:"Vorräte",i:"🌾",c:"#b8892c"},{k:"g",n:"Gesundheit",i:"❤️",c:"#b83b3b"},{k:"s",n:"Schutz des Grundherrn",i:"🛡️",c:"#4a6a9a"}],
+  start:{v:5,g:7,s:6},
+  ende:{
+   v:{tot:true,h:"Verhungert",t:"Ihr habt den Hungerwinter nicht überlebt. So erging es in schlechten Jahren vielen Bauernfamilien. Für 792 und 793 berichten Jahrbücher von einer schlimmen Hungersnot."},
+   g:{tot:true,h:"An Fieber gestorben",t:"Ihr wart zu geschwächt. Ärzte, Medikamente und Krankenhäuser wie heute gab es nicht. Viele Menschen starben an Krankheiten, die man heute leicht heilen kann."},
+   s:{tot:false,h:"Ohne Schutz",t:"Der Grundherr lässt euch bestrafen und gibt eure Hufe einer anderen Familie. Ohne Land und Schutz übersteht ihr den Winter nicht."}
+  },
+  ends:[{c:m=>m.v>=7&&m.s>=6,h:"Gut durchs Hungerjahr",t:"Ihr habt genug Vorräte, und das Kloster steht hinter euch. Ein gutes Jahr kann kommen."},
+        {c:()=>true,h:"Knapp überlebt",t:"Ihr habt es geschafft – aber nur knapp. Ein weiteres schlechtes Jahr wäre gefährlich."}],
+  intro:"Ihr seid <b>Hiltrud und Wolfhard</b>. Ihr lebt mit euren drei Kindern in einem Dorf in der Eifel. Das Land gehört einem großen {{Kloster|kloster}} – eurem {{Grundherrn|grundherr}}. Ihr seid {{Hörige|unfreie}}: Ihr bewirtschaftet eine {{Hufe|hufe}} und steht unter dem Schutz des Klosters. Dafür müsst ihr arbeiten und {{Abgaben|abgaben}} bringen.<br><br>Euer Haus ist aus Holz und Lehm, das Dach aus Stroh. Lesen und schreiben könnt ihr nicht.",
+  ie:"Ihr seid <b>Hiltrud und Wolfhard</b>. Ihr seid Bauern und habt drei Kinder. Das Land gehört einem {{Kloster|kloster}}. Das Kloster schützt euch. Dafür müsst ihr für das Kloster arbeiten und {{Abgaben|abgaben}} bringen.",
+  fate:[{h:"Eure Kuh bekommt ein Kalb!",fx:{v:2},t:"Ein Kalb bedeutet später Milch und Fleisch."},
+        {h:"Hagel!",fx:{v:-2},t:"Ein Unwetter zerschlägt einen Teil des Getreides. Gegen das Wetter konnte niemand etwas tun."},
+        {h:"Viehseuche im Dorf",fx:{v:-1,g:-1},t:"Mehrere Tiere sterben. Ihr habt weniger Fleisch und viel Arbeit."},
+        {h:"Ein ruhiger Sommer",fx:{},t:"Nichts Besonderes passiert. Auch das war Glück."}],
+  sits:[
+   {s:"Frühjahr 792",t:"Der {{Meier|meier}} vom {{Fronhof|fronhof}} kommt vorbei: „Diese Woche pflügt ihr drei Tage lang das Feld des Klosters.“ Euer eigenes Feld muss aber auch gepflügt werden.",e:"Der {{Verwalter|meier}} sagt: Ihr müsst drei Tage auf dem Feld des Klosters arbeiten. Euer eigenes Feld wartet auch.",q:"Was tut ihr?",
+    o:[
+     {t:"Wir pflügen zuerst das Feld des Klosters, wie der Meier es befohlen hat, und abends noch unser eigenes.",te:"Wir arbeiten zuerst für das Kloster.",r:"ok",fx:{s:1,v:-1},fb:"Den {{Frondienst|frondienst}} konnte man nicht ablehnen. Euer Feld wird später fertig – das kostet Ernte. Gerecht? Eine Wahl hattet ihr kaum.",fe:"Ihr müsst gehorchen. Euer Feld wird später fertig. Das kostet etwas Ernte."},
+     {t:"Wir sagen dem Meier, wir seien krank, und pflügen heimlich nur unser eigenes Feld.",te:"Wir lügen: Wir sind krank. Heimlich arbeiten wir auf unserem Feld.",r:"bad",fx:{v:1,s:-3},fb:"Der Meier sieht euch auf eurem Feld. Wer den Herrn belog, wurde bestraft.",fe:"Der Verwalter sieht euch. Ihr werdet bestraft."},
+     {t:"Wir bitten den Meier freundlich, zuerst unser eigenes Feld pflügen zu dürfen, weil der Boden gerade gut ist.",te:"Wir fragen den Verwalter: Dürfen wir zuerst unser Feld pflügen?",r:"mid",fx:{s:-1},fb:"Fragen durfte man. Aber der Meier besteht darauf: Herrenland zuerst. Er ist verärgert.",fe:"Der Verwalter sagt Nein. Er ist sauer."}
+    ],
+    so:"Die Bauern bearbeiteten ihr eigenes Land und dazu das Herrenland. Oft mussten sie an drei Tagen in der Woche für den Herrn arbeiten. Land und Schutz gegen Arbeit und Abgaben – das nennt man {{Grundherrschaft|grundherrschaft}}.",
+    woher:"Große Klöster schrieben genau auf, was ihre Bauern leisten mussten. Ein bekanntes Verzeichnis stammt vom Kloster Prüm in der Eifel (893)."},
+   {s:"Frühjahr 792",t:"Am Fronhof sind die Abgaben fällig: Hühner, Eier und Getreide. Eure Vorräte sind schon knapp.",e:"Ihr müsst Hühner, Eier und Getreide abgeben. Ihr habt aber selbst nur wenig.",q:"Was macht ihr?",
+    o:[
+     {t:"Wir geben alles ab, was verlangt wird, auch wenn es wehtut.",te:"Wir geben alles ab.",r:"ok",fx:{v:-2,s:1},fb:"Sicher, aber teuer: Eure Vorräte schrumpfen. Dafür bleibt ihr beim Grundherrn gut angesehen.",fe:"Ihr habt jetzt weniger Essen. Aber das Kloster ist zufrieden."},
+     {t:"Wir verstecken ein paar Hühner im Wald und geben weniger ab. Vielleicht merkt es keiner.",te:"Wir verstecken Hühner und geben weniger ab.",r:"bad",fx:{v:-1,s:-2},fb:"Der Meier hat eine Liste und zählt genau nach. Ihr müsst nachliefern und habt Ärger.",fe:"Der Verwalter zählt nach. Ihr bekommt Ärger."},
+     {t:"Wir bezahlen mit einem Sack Kartoffeln aus unserem Garten.",te:"Wir bezahlen mit Kartoffeln.",r:"ana",fx:{v:-2,s:-1},fb:"Kartoffeln kamen erst nach 1492 aus Amerika nach Europa! Der Meier hält euch für verrückt – und ihr müsst trotzdem alles abgeben.",fe:"Kartoffeln gab es noch nicht! Sie kamen erst viel später aus Amerika."}
+    ],
+    so:"Abgaben waren meist keine Münzen, sondern Dinge aus Hof und Wald: Getreide, Hühner, Eier, Holz, Leinen. Dazu kam der {{Zehnt|zehnt}} für die Kirche.",
+    woher:"Die Verzeichnisse der Klöster listen für jeden Hof genau auf, was wann abzugeben war."},
+   {s:"Sommer 792",t:"Eure Tochter Gerlind ist acht Jahre alt. Es gibt viel Arbeit auf dem Hof.",e:"Eure Tochter ist acht. Auf dem Hof gibt es viel Arbeit.",q:"Was macht Gerlind den Tag über?",
+    o:[
+     {t:"Sie hütet die Gänse und holt Wasser.",te:"Sie hütet die Gänse und holt Wasser.",r:"ok",fx:{v:1},fb:"Typisch für die Zeit: Kinder halfen früh mit. Jede Hand wurde gebraucht.",fe:"Kinder halfen damals früh mit."},
+     {t:"Sie geht jeden Morgen in die Dorfschule und lernt dort lesen und schreiben.",te:"Sie geht in die Dorfschule.",r:"ana",fx:{v:-1},fb:"Schulen gab es fast nur an Klöstern und Bischofssitzen – vor allem für Jungen, die Geistliche werden sollten. Gerlinds Hilfe fehlt euch.",fe:"Eine Dorfschule gab es nicht. Schulen gab es nur in Klöstern."},
+     {t:"Sie geht mit zum Feld des Klosters und hilft dort beim Frondienst mit.",te:"Sie arbeitet mit auf dem Feld des Klosters.",r:"mid",fx:{s:1,v:-1},fb:"Auch Kinder halfen manchmal beim Frondienst. Der Meier ist zufrieden – aber auf eurem Hof fehlt sie.",fe:"Das Kloster freut sich. Aber zu Hause fehlt ihre Hilfe."}
+    ],
+    so:"Bauernkinder arbeiteten mit, sobald sie konnten: Tiere hüten, Wasser holen, Feuerholz sammeln, beim Ernten helfen.",
+    woher:"Über Bauernkinder wurde wenig aufgeschrieben. Forscher schließen aus späteren Quellen und aus Ausgrabungen, dass Kinder früh mithalfen."},
+   {s:"Spätsommer 792",t:"Es regnet seit Wochen. Das Getreide auf dem Feld wird nass und fängt an zu faulen.",e:"Es regnet seit Wochen. Das Getreide auf dem Feld wird nass und fault.",q:"Was tut ihr?",
+    o:[
+     {t:"Alle packen sofort mit an, auch die Kinder und die Großmutter – selbst wenn wir im Regen völlig durchnässt werden.",te:"Wir ernten sofort, auch im Regen.",r:"ok",fx:{v:2,g:-1},fb:"Ihr rettet einen Teil der Ernte. Aber nass und erschöpft werdet ihr etwas krank.",fe:"Ihr rettet Getreide. Aber ihr werdet etwas krank."},
+     {t:"Wir warten ab, bis das Wetter besser wird. Nasses Getreide fault sowieso.",te:"Wir warten auf besseres Wetter.",r:"bad",fx:{v:-2},fb:"Der Regen hört nicht auf. Viel Getreide verdirbt auf dem Feld.",fe:"Der Regen hört nicht auf. Das Getreide verdirbt."},
+     {t:"Wir gehen mit dem Priester betend um die Felder und bitten Gott um gutes Wetter. Danach ernten wir.",te:"Wir beten mit dem Priester für gutes Wetter. Dann ernten wir.",r:"mid",fx:{v:1,s:1},fb:"Das passt in die Zeit: Viele glaubten, dass Gott über Wetter und Ernte entscheidet. Ihr erntet etwas später – ein Teil ist schon verdorben.",fe:"Damals glaubten viele: Gott macht das Wetter. Ihr erntet später. Etwas ist schon verdorben."}
+    ],
+    so:"Das Wetter entschied über Hunger oder Sattsein. 792 und 793 gab es schlechte Ernten und eine schlimme Hungersnot.",
+    woher:"Jahrbücher ({{Annalen|annalen}}) aus Klöstern berichten von der Hungersnot."},
+   {s:"Herbst 792",t:"Die Vorräte reichen nicht bis zum Frühjahr. In der Kammer steht noch ein Sack mit Saatgut für die Aussaat im nächsten Jahr.",e:"Ihr habt zu wenig Essen für den Winter. Es gibt noch einen Sack Saatgut für das nächste Jahr.",q:"Was tut ihr?",
+    o:[
+     {t:"Das Saatgut bleibt im Sack, egal wie groß der Hunger wird. Wir essen jeden Tag etwas weniger.",te:"Wir essen das Saatgut nicht. Wir essen weniger.",r:"ok",fx:{g:-2},set:{saat:true},fb:"Hart: Ihr hungert. Doch ohne Saatgut gäbe es im nächsten Jahr gar keine Ernte.",fe:"Ihr habt Hunger. Aber im Frühjahr könnt ihr säen."},
+     {t:"Wir essen das Saatgut jetzt. Bis zum Frühjahr wird uns schon etwas einfallen!",te:"Wir essen das Saatgut.",r:"bad",fx:{v:3},set:{saat:false},fb:"Jetzt seid ihr satt – aber was sät ihr im Frühjahr?",fe:"Jetzt seid ihr satt. Aber was sät ihr im Frühjahr?"},
+     {t:"Wir schlachten ein Schwein und salzen das Fleisch ein.",te:"Wir schlachten ein Schwein.",r:"ok",fx:{v:2,s:-1},set:{saat:true},fb:"Im Herbst schlachtete man Tiere, die man nicht durch den Winter füttern konnte. Nur: Das Kloster hatte mit dem Schwein als Abgabe gerechnet.",fe:"Ihr habt Fleisch für den Winter. Aber das Kloster wollte das Schwein haben."}
+    ],
+    so:"Saatgut war das Wichtigste auf dem Hof. Wer es aß, setzte das nächste Jahr aufs Spiel. Fleisch wurde mit Salz oder Rauch haltbar gemacht – Kühlschränke gab es nicht.",
+    woher:"Abgabenlisten, eine Verordnung Karls über seine Landgüter (Capitulare de villis) und Ausgrabungen von Vorratsgruben und Tierknochen."},
+   {s:"Winter 792/793",t:"Hungerwinter! Im ganzen Land fehlt Getreide. Die Preise steigen, überall hungern Menschen.",e:"Hungerwinter! Überall fehlt Getreide. Viele Menschen hungern.",q:"Was tut ihr?",
+    o:[
+     {t:"Wir bitten das Kloster um Hilfe.",te:"Wir bitten das Kloster um Hilfe.",r:"ok",fx:{v:1},alt:{m:"s",min:6,w:"wenn Schutz mindestens 6",fx:{v:3},fb:"Ihr habt immer treu gedient – das Kloster gibt euch Getreide. Karl verlangte von den Mächtigen, in Hungerzeiten Arme zu ernähren.",fe:"Ihr wart immer treu. Das Kloster gibt euch Getreide."},fb:"Das Kloster gibt euch nur wenig. Ihr habt nicht immer treu gedient, und viele andere bitten auch um Hilfe.",fe:"Das Kloster gibt euch nur wenig."},
+     {t:"Wir schleichen nachts in den Wald des Grundherrn und wildern heimlich ein Reh.",te:"Wir jagen heimlich ein Reh im Wald des Herrn.",r:"bad",fx:{v:3,s:-3},fb:"Die Jagd im Wald des Herrn war verboten. Ihr werdet erwischt und hart bestraft.",fe:"Jagen war verboten. Ihr werdet erwischt und bestraft."},
+     {t:"Wir packen unsere Sachen, ziehen weg und suchen in einer anderen Gegend Essen.",te:"Wir ziehen weg und suchen woanders Essen.",r:"bad",fx:{s:-3,g:-2},fb:"Hörige durften nicht ohne Erlaubnis weg. Unterwegs ist es eisig – und überall herrscht Hunger.",fe:"Ihr durftet nicht weg. Unterwegs ist es kalt, und überall ist Hunger."}
+    ],
+    so:"Im Jahr 794 legte Karl fest, wie teuer Getreide und Brot höchstens sein durften. Von Bischöfen, Äbten und Grafen verlangte er, in Hungerzeiten Arme zu ernähren.",
+    woher:"Die Höchstpreise stehen in einem Gesetz Karls ({{Kapitular|kapitular}} von Frankfurt, 794)."},
+   {s:"Frühjahr 793",ev:true,t:"Der Winter ist vorbei. Zeit für die Aussaat!",e:"Der Winter ist vorbei. Jetzt muss gesät werden.",q:"",
+    o:[{t:"Weiter",r:"ok",fx:{v:2},alt:{f:"saat",v:false,w:"ohne Saatgut",fx:{v:-6},fb:"Ihr habt kein Saatgut mehr. Ohne Aussaat gibt es keine Ernte – und kein Essen für das ganze nächste Jahr.",fe:"Ihr habt kein Saatgut mehr. Ohne Saat gibt es keine Ernte."},fb:"Ihr habt euer Saatgut aufgehoben und sät aus. Im Sommer wächst neues Getreide. Ihr habt das Hungerjahr überstanden!",fe:"Ihr sät euer Saatgut. Bald wächst neues Getreide."}],
+    so:"Viele Familien überlebten solche Jahre nicht. Schon ein einziges schlechtes Jahr konnte ein Dorf in Not bringen.",
+    woher:"Jahrbücher berichten von mehreren Hungersnöten in Karls Zeit."}
+  ],
+  rb:{q:"Im Dorf erzählt der Priester von König Karl. Was dachte Wolfhard über den König?",
+   o:[{t:"Er liebte den König, weil der König die Kirche und die Bauern beschützte.",r:"mid",fb:"Kann sein. Aber woher sollen wir das wissen?"},
+      {t:"Er hasste den König, weil der König so viele Kriege führte.",r:"mid",fb:"Kann auch sein. Aber auch dafür gibt es keinen Beleg."},
+      {t:"Das wissen wir nicht. Bauern schrieben nichts auf, und wahrscheinlich hat Wolfhard den König nie gesehen.",r:"ok",fb:"Genau! Ehrlich sagen, was man nicht weiß, ist gute Geschichtsarbeit. Wahrscheinlich hat Wolfhard Karl nie gesehen."}]},
+  diary:{q:"Schreibt 2–3 Sätze als Hiltrud oder Wolfhard: Was war in diesem Jahr am schwersten? Wovor habt ihr Angst?",
+   chips:["Am schwersten war …","Wir haben Angst, dass …","Das Kloster …","Wir mussten …, weil …","Das wissen wir nicht: …"],
+   words:["Hunger","Saatgut","Ernte","Abgaben","Grundherr","Frondienst","Kloster","Winter","Angst","beten"]}
+ },
+
+ magd:{
+  col:"land", name:"Die Magd", kurz:"Magd", color:"#a0522d", who:"Ota", rat:"Frag die alte Köchin",
+  goal:"Überstehe ein Jahr als unfreie Magd – vielleicht wirst du eines Tages frei.",
+  meters:[{k:"g",n:"Gesundheit",i:"❤️",c:"#b83b3b"},{k:"e",n:"Essen",i:"🍲",c:"#b8892c"},{k:"h",n:"Gunst des Verwalters",i:"🗝️",c:"#4a6a9a"}],
+  start:{g:6,e:5,h:5},
+  ende:{
+   g:{tot:true,h:"Gestorben",t:"Harte Arbeit, wenig Essen und Krankheit: Viele Unfreie starben jung."},
+   e:{tot:true,h:"Verhungert",t:"Unfreie bekamen nur, was der Hof ihnen gab. In schlechten Zeiten war das zu wenig."},
+   h:{tot:false,h:"Hart bestraft",t:"Der Verwalter lässt dich hart bestrafen und schickt dich zur schwersten Arbeit auf einen anderen Hof."}
+  },
+  ends:[{c:m=>m.h>=8,h:"Freigelassen!",t:"Zum Dank für deine treue Arbeit lässt der Herr dich frei. Freilassungen kamen vor – oft wollten Herren damit etwas Gutes für ihr Seelenheil tun."},
+        {c:()=>true,h:"Weiter unfrei",t:"Du bleibst unfrei. Aber du hast das schwere Jahr überstanden."}],
+  intro:"Du bist <b>Ota</b>, 16 Jahre alt. Du bist {{unfrei|unfreie}} und gehörst zu einem großen Hof des Königs. Ein Verwalter, der {{Meier|meier}}, leitet den Hof. Du arbeitest im {{Frauenhaus|frauenhaus}}: Dort spinnen, weben und färben Frauen Stoffe für den König.<br><br>Du besitzt fast nichts. Ohne Erlaubnis darfst du weder weggehen noch heiraten.",
+  ie:"Du bist <b>Ota</b>, 16 Jahre alt. Du bist {{unfrei|unfreie}}. Du arbeitest auf einem Hof des Königs. Du webst Stoffe im {{Frauenhaus|frauenhaus}}. Ohne Erlaubnis darfst du nicht weggehen und nicht heiraten.",
+  fate:[{h:"Ein Festtag!",fx:{e:2},t:"An kirchlichen Festtagen ruhte die Arbeit, und es gab besseres Essen."},
+        {h:"Bitterkalter Winter",fx:{g:-2},t:"Im Frauenhaus gibt es zwar einen Ofen, aber das Holz ist knapp."},
+        {h:"Der Verwalter hat schlechte Laune",fx:{h:-1},t:"Er schimpft mit allen. Du kannst nichts dafür."},
+        {h:"Weiche, gute Wolle",fx:{h:1},t:"Die Arbeit geht leichter von der Hand. Der Verwalter ist zufrieden."}],
+  sits:[
+   {s:"Frühjahr 800, im Frauenhaus",t:"Der Verwalter bringt Flachs und Wolle. „Bis Sonntag muss dieser Stoff fertig sein!“ Das schaffst du kaum.",e:"Du sollst bis Sonntag einen Stoff fertig weben. Das ist sehr viel Arbeit.",q:"Was tust du?",
+    o:[
+     {t:"Ich webe bis spät in die Nacht beim Licht des Herdfeuers, auch wenn mir die Augen zufallen und die Finger schmerzen.",te:"Ich webe bis spät in die Nacht.",r:"ok",fx:{h:1,g:-1},fb:"Der Stoff wird fertig. Der Verwalter ist zufrieden – aber du bist sehr müde.",fe:"Der Stoff wird fertig. Aber du bist sehr müde."},
+     {t:"Ich arbeite langsam weiter. Es ist ja nicht mein Stoff, und mehr als arbeiten kann ich nicht.",te:"Ich arbeite langsam. Es ist nicht mein Stoff.",r:"bad",fx:{h:-2},fb:"Der Stoff wird nicht fertig. Der Verwalter droht dir mit Strafe.",fe:"Der Stoff wird nicht fertig. Der Verwalter droht dir."},
+     {t:"Ich bitte eine andere Magd, mir heimlich zu helfen. Dafür gebe ich ihr mein Abendbrot.",te:"Eine andere Magd hilft mir. Dafür bekommt sie mein Brot.",r:"mid",fx:{h:1,e:-1},fb:"Gemeinsam schafft ihr es. Aber du gehst hungrig schlafen.",fe:"Zusammen schafft ihr es. Aber du hast Hunger."}
+    ],
+    so:"Auf großen Höfen gab es Frauenhäuser. Dort stellten unfreie Frauen Stoffe und Kleidung her. Der Verwalter lieferte das Material: Flachs, Wolle und Farbstoffe.",
+    woher:"Karls Verordnung über seine Landgüter (Capitulare de villis) beschreibt die Frauenhäuser und zählt auf, welches Material sie bekommen sollen."},
+   {s:"Sommer 800",t:"Du hast Hunger. In der Vorratskammer des Hofes liegt Käse.",e:"Du hast Hunger. In der Kammer liegt Käse.",q:"Was tust du?",
+    o:[
+     {t:"Ich frage die Köchin, ob vom Mittag noch etwas übrig geblieben ist.",te:"Ich frage die Köchin nach Resten.",r:"ok",fx:{e:1},fb:"Sie gibt dir etwas Brot. Unfreie bekamen ihr Essen vom Hof – oft nicht viel.",fe:"Du bekommst etwas Brot."},
+     {t:"Ich schleiche in die Kammer und nehme mir heimlich ein großes Stück Käse.",te:"Ich stehle heimlich Käse.",r:"bad",fx:{e:2,h:-3,g:-1},fb:"Jemand sieht dich. Diebstahl wurde bei Unfreien hart bestraft – oft mit Schlägen.",fe:"Jemand sieht dich. Du wirst hart bestraft."},
+     {t:"Ich bestelle mir schnell etwas beim Lieferdienst.",te:"Ich bestelle beim Lieferdienst.",r:"ana",fx:{e:-1},fb:"Lieferdienste gibt es erst in unserer Zeit. Du bleibst hungrig.",fe:"Lieferdienste gab es nicht. Du bleibst hungrig."}
+    ],
+    so:"Unfreie bekamen Essen und Kleidung vom Hof. Für Diebstahl wurden sie anders bestraft als Freie: Freie zahlten eine Buße, Unfreie wurden oft geschlagen.",
+    woher:"Die Gesetzbücher der Franken, z. B. das Gesetz der Salfranken (Lex Salica), nennen unterschiedliche Strafen für Freie und Unfreie."},
+   {s:"Herbst 800",t:"Du möchtest Wido heiraten. Er ist unfrei wie du, gehört aber zu einem anderen Hof.",e:"Du willst Wido heiraten. Er ist auch unfrei, aber er gehört zu einem anderen Hof.",q:"Was tust du?",
+    o:[
+     {t:"Ich bitte den Verwalter um Erlaubnis.",te:"Ich frage den Verwalter um Erlaubnis.",r:"ok",fx:{},alt:{m:"h",min:6,w:"wenn Gunst mindestens 6",fx:{h:1,g:1},fb:"Der Verwalter fragt den Herrn – und ihr dürft heiraten! Du bist glücklich.",fe:"Ihr dürft heiraten! Du bist glücklich."},fb:"Der Verwalter sagt Nein. Die Herren streiten, wem eure Kinder später gehören sollen. Du bist traurig, aber nicht bestraft.",fe:"Der Verwalter sagt Nein. Du bist traurig."},
+     {t:"Wir heiraten heimlich in der Dorfkirche und hoffen, dass niemand davon erfährt.",te:"Wir heiraten heimlich.",r:"bad",fx:{h:-3},fb:"Das kommt heraus. Ohne Erlaubnis zu heiraten, wurde bestraft.",fe:"Das kommt heraus. Ihr werdet bestraft."},
+     {t:"Wir heiraten, wen wir wollen. Das geht niemanden etwas an.",te:"Wir heiraten, wen wir wollen.",r:"ana",fx:{h:-2},fb:"Heutiges Denken. Unfreie brauchten die Erlaubnis ihres Herrn – frei wählen konnten sie nicht.",fe:"So denken wir heute. Damals brauchten Unfreie eine Erlaubnis."}
+    ],
+    so:"Unfreie durften nur mit Erlaubnis heiraten. Gehörten Mann und Frau verschiedenen Herren, stritten die Herren oft darum, wem die Kinder gehören.",
+    woher:"Abgabenverzeichnisse von Klöstern listen Familien von Unfreien auf. Gesetze regeln, wem die Kinder aus solchen Ehen gehören."},
+   {s:"Winter 800/801",t:"Eine andere Magd flüstert dir zu: „Heute Nacht laufe ich weg. Kommst du mit?“",e:"Eine andere Magd will heute Nacht weglaufen. Sie fragt: Kommst du mit?",q:"Was tust du?",
+    o:[
+     {t:"Ich bleibe hier. Draußen bin ich ohne Herrn, ohne Essen und ohne Schutz – das ist mir zu gefährlich.",te:"Ich bleibe. Draußen bin ich allein.",r:"ok",fx:{},fb:"Das war oft die Wirklichkeit: Wer floh, hatte kein Zuhause, kein Essen und keinen Schutz. Ob es die richtige Wahl war? Für dich gab es kaum eine bessere.",fe:"Wer weglief, hatte kein Zuhause und kein Essen."},
+     {t:"Ich fliehe mit ihr. Irgendwo da draußen muss es ein besseres Leben geben.",te:"Ich laufe mit ihr weg.",r:"bad",fx:{g:-3,h:-4},fb:"Ihr werdet nach zwei Tagen gefangen und zurückgebracht. Euch erwartet eine harte Strafe.",fe:"Ihr werdet gefangen und hart bestraft."},
+     {t:"Ich erzähle dem Verwalter von ihrem Plan, damit ich keinen Ärger bekomme.",te:"Ich verrate sie an den Verwalter.",r:"mid",fx:{},set:{verrat:true},fb:"Die andere Magd wird gefangen und hart bestraft. Der Verwalter nickt nur – dir bringt der Verrat nichts. War es das wert?",fe:"Die andere Magd wird bestraft. Dir bringt das nichts. War es das wert?"}
+    ],
+    so:"Manche Unfreie flohen. Gesetze befahlen, entlaufene Unfreie zurückzubringen. Wer ihnen half, wurde bestraft.",
+    woher:"Gesetze Karls und die Gesetzbücher der Franken regeln, was mit entlaufenen Unfreien geschehen soll."},
+   {s:"Frühjahr 801",t:"Zwei {{Königsboten|koenigsbote}} besuchen den Hof. Sie fragen die Leute: „Behandelt euch der Verwalter gerecht?“ Du weißt: Der Verwalter behält heimlich Wolle für sich.",e:"Boten des Königs fragen: Ist der Verwalter gerecht? Du weißt: Er stiehlt Wolle.",q:"Was sagst du?",
+    o:[
+     {t:"Ich sage den Boten die Wahrheit.",te:"Ich sage die Wahrheit.",r:"ok",fx:{h:-2},set:{mut:true},fb:"Mutig! Die Boten schreiben alles auf. Der Verwalter ist wütend auf dich. Die Wahrheit kostet dich erst einmal etwas.",fe:"Mutig! Aber der Verwalter ist jetzt wütend."},
+     {t:"Ich schweige lieber, denn ich habe Angst vor dem, was danach passiert.",te:"Ich sage nichts. Ich habe Angst.",r:"mid",fx:{h:1},fb:"Verständlich – du hast Angst. Aber der Verwalter betrügt weiter.",fe:"Verständlich. Aber der Verwalter stiehlt weiter."},
+     {t:"Ich lobe den Verwalter vor den Boten. Vielleicht ist er mir dann dankbar.",te:"Ich lobe den Verwalter.",r:"mid",fx:{h:1},fb:"Der Verwalter erfährt davon und ist zufrieden. Aber die Lüge hilft nur ihm.",fe:"Der Verwalter freut sich. Aber die Lüge hilft nur ihm."}
+    ],
+    so:"Karl wollte nicht, dass Verwalter seine Leute ausbeuten oder ihn bestehlen. Leute seiner Höfe durften sich beschweren – doch das war gefährlich, denn im Alltag blieb der Verwalter ihr Herr.",
+    woher:"Die Verordnung über die Landgüter (Capitulare de villis) erlaubt Beschwerden beim König."},
+   {s:"Sommer 801",t:"Deine kleine Schwester hat hohes Fieber. Eigentlich musst du im Frauenhaus arbeiten.",e:"Deine kleine Schwester ist krank. Du sollst aber arbeiten.",q:"Was tust du?",
+    o:[
+     {t:"Ich frage den Verwalter, ob ich einen Tag bei ihr bleiben und sie pflegen darf.",te:"Ich frage, ob ich sie pflegen darf.",r:"ok",fx:{h:-1},fb:"Du darfst einen Tag bleiben. Du kochst Kräutertee und betest. Langsam geht das Fieber zurück.",fe:"Du darfst bei ihr bleiben. Das Fieber geht zurück."},
+     {t:"Ich arbeite weiter, sonst gibt es Ärger. Die anderen Frauen kümmern sich bestimmt um sie.",te:"Ich arbeite weiter, sonst gibt es Ärger.",r:"mid",fx:{g:-1,h:1},fb:"Du arbeitest – aber in Gedanken bist du bei deiner Schwester. Andere Frauen kümmern sich um sie.",fe:"Du arbeitest. Aber du machst dir große Sorgen."},
+     {t:"Ich laufe ohne Erlaubnis zur Kräuterfrau im Nachbardorf und hole Medizin.",te:"Ich laufe heimlich zur Kräuterfrau im Nachbardorf.",r:"bad",fx:{h:-2,g:-1},fb:"Ohne Erlaubnis den Hof zu verlassen, gab Ärger. Unterwegs im Regen erkältest du dich selbst.",fe:"Das war verboten. Du bekommst Ärger und erkältest dich."}
+    ],
+    so:"Viele Kinder starben damals früh an Krankheiten. Man half sich mit Kräutern, Gebeten und mit der Bitte an Heilige.",
+    woher:"Lebensbeschreibungen von Heiligen erzählen oft von Heilungen. Ausgrabungen von Friedhöfen zeigen, dass viele Kinder jung starben."},
+   {s:"Herbst 801",ev:true,t:"Neuigkeiten auf dem Hof!",e:"Es gibt Neuigkeiten auf dem Hof.",q:"",
+    o:[{t:"Weiter",r:"ok",fx:{e:1},alt:{f:"mut",v:true,w:"nach der Wahrheit",fx:{h:4,e:1},fb:"Die Königsboten haben berichtet. Der betrügerische Verwalter wird abgesetzt. Der neue Verwalter ist gerechter – und er weiß, wem er das verdankt.",fe:"Der Verwalter wird abgesetzt. Der neue ist gerechter – und mag dich."},fb:"Die Ernte war gut. Es gibt ein Erntefest mit mehr Essen als sonst.",fe:"Es gibt ein Erntefest mit viel Essen."}],
+    so:"Ob Unfreie es gut hatten, hing stark von ihrem Herrn und dem Verwalter ab.",
+    woher:"Capitulare de villis und Abgabenverzeichnisse."}
+  ],
+  rb:{q:"Wie fand Ota ihr Leben als Unfreie?",
+   o:[{t:"Sie war zufrieden, denn sie kannte ja kein anderes Leben.",r:"mid",fb:"Kann sein. Aber für Ota haben wir keine Quelle."},
+      {t:"Sie war jeden Tag unglücklich und wollte nur weg.",r:"mid",fb:"Kann auch sein. Aber auch dafür fehlt ein Beleg."},
+      {t:"Das wissen wir nicht. Unfreie schrieben nichts auf.",r:"ok",fb:"Genau! Wir kennen ihr Leben nur aus Listen und Gesetzen ihrer Herren."}]},
+  diary:{q:"Schreib 2–3 Sätze als Ota: Was war in diesem Jahr am schwersten? Was wünschst du dir?",
+   chips:["Am schwersten war …","Ich wünsche mir …","Der Verwalter …","Ich durfte nicht …, weil …","Das wissen wir nicht: …"],
+   words:["unfrei","Verwalter","Erlaubnis","weben","Strafe","Angst","Hoffnung","frei","Hunger","Schwester"]}
+ },
+
+ moench:{
+  col:"kloster", name:"Der Mönch", kurz:"Mönch", color:"var(--moench)", who:"Bruder Walto", rat:"Frag einen älteren Bruder",
+  goal:"Bring ein wertvolles Buch heil vom Kloster zum König nach Aachen – und überlebe die Reise.",
+  meters:[{k:"g",n:"Gesundheit",i:"❤️",c:"#b83b3b"},{k:"v",n:"Proviant",i:"🍞",c:"#b8892c"},{k:"a",n:"Gehorsam (Abt)",i:"⛪",c:"#5a4a8a"}],
+  start:{g:6,v:5,a:6},
+  ende:{
+   g:{tot:true,h:"Am Fieber gestorben",t:"Auch Mönche starben oft jung an Krankheiten und Verletzungen. Klöster hatten Kräutergärten und Krankenstuben – aber keine Medizin wie heute."},
+   v:{tot:true,h:"Erschöpft und verhungert",t:"Unterwegs gab es kaum etwas zu kaufen. Wer kein Essen und keine Unterkunft fand, war in großer Gefahr."},
+   a:{tot:false,h:"Aus dem Kloster ausgeschlossen",t:"Der Abt schließt dich aus der Gemeinschaft aus. Die Benediktsregel sieht für Ungehorsam Strafen vor – bis zum Ausschluss. Ohne Kloster hast du kein Zuhause mehr."}
+  },
+  ends:[{c:m=>m.a>=9,h:"Leiter der Schreibstube",t:"Der Abt ist so zufrieden, dass du nun die Schreibstube des Klosters leiten darfst."},
+        {c:()=>true,h:"Heil zurück im Kloster",t:"Das Buch ist angekommen, und du kehrst heil in dein Kloster zurück."}],
+  intro:"Du bist <b>Bruder Walto</b>. Du lebst in einem großen {{Kloster|kloster}} am Rhein. Als du sieben Jahre alt warst, haben deine Eltern dich dem Kloster übergeben. Jetzt bist du 25. Mit dir leben über hundert {{Mönche|moench}} unter einem {{Abt|abt}}.<br><br>Ihr lebt nach der {{Benediktsregel|benediktsregel}}: beten, arbeiten, gehorchen. Eigenen Besitz hast du nicht. Du kannst lesen, schreiben und {{Latein|latein}}.",
+  ie:"Du bist <b>Bruder Walto</b>, ein {{Mönch|moench}}. Du lebst seit deiner Kindheit im {{Kloster|kloster}}. Dort gibt es feste Regeln: beten, arbeiten, dem {{Abt|abt}} gehorchen. Du kannst lesen und schreiben.",
+  fate:[{h:"Eine Pilgerin teilt ihr Brot",fx:{v:2},t:"Unterwegs trefft ihr eine Frau, die zu einem heiligen Ort wandert. Sie teilt mit euch."},
+        {h:"Der Esel lahmt",fx:{v:-1,g:-1},t:"Ihr müsst mehr selbst tragen und kommt langsamer voran."},
+        {h:"Sturm und Regen",fx:{g:-2},t:"Tagelang seid ihr nass und friert."},
+        {h:"Ein Fährmann bringt euch umsonst über den Fluss",fx:{g:1},t:"Er bittet nur darum, dass ihr für ihn betet."}],
+  sits:[
+   {s:"Winter 791, im Kloster",t:"Mitten in der Nacht läutet die Glocke zum Gebet. Im Schlafsaal ist es eiskalt.",e:"Nachts läutet die Glocke. Alle Mönche sollen beten. Es ist sehr kalt.",q:"Was tust du?",
+    o:[
+     {t:"Ich stehe sofort auf, ziehe meine Kutte über und gehe mit den anderen Brüdern durch die Kälte zur Kirche.",te:"Ich stehe auf und gehe beten.",r:"ok",fx:{a:1},fb:"So verlangt es die Regel. Der Abt merkt: Auf dich ist Verlass.",fe:"So will es die Regel. Der Abt ist zufrieden."},
+     {t:"Ich bleibe unter meiner warmen Decke liegen. Beten kann ich morgen früh auch noch.",te:"Ich bleibe liegen. Ich bete morgen.",r:"bad",fx:{a:-3},fb:"Wer das {{Stundengebet|stundengebet}} versäumte, wurde vom Abt bestraft.",fe:"Wer nicht zum Beten kam, wurde bestraft."},
+     {t:"Ich bete nur, wenn ich Lust habe. Glaube ist schließlich meine Privatsache.",te:"Ich bete nur, wenn ich Lust habe. Glaube ist Privatsache.",r:"ana",fx:{a:-3},fb:"Heutiges Denken. Im Kloster war Beten Pflicht und die wichtigste Aufgabe des Tages.",fe:"So denken wir heute. Im Kloster war Beten Pflicht."}
+    ],
+    so:"Mönche beteten mehrmals am Tag und einmal in der Nacht gemeinsam. Dazwischen arbeiteten sie. Später fasste man das mit „Bete und arbeite“ zusammen.",
+    woher:"Die Regel des heiligen Benedikt (um 540) legt genau fest, wann gebetet wird. Karl und sein Sohn Ludwig sorgten dafür, dass immer mehr Klöster nach dieser Regel lebten."},
+   {s:"Frühjahr 792, Schreibstube",t:"Der Abt gibt dir eine wichtige Aufgabe: Du sollst im {{Skriptorium|skriptorium}} ein Buch mit den Evangelien abschreiben.",e:"Der Abt sagt: Schreib ein Buch ab.",q:"Wie machst du das?",
+    o:[
+     {t:"Sorgfältig, Buchstabe für Buchstabe, mit Feder und Tinte auf Pergament.",te:"Ganz genau, Buchstabe für Buchstabe.",r:"ok",fx:{a:2,g:-1},fb:"Monatelange Arbeit mit Feder und Tinte auf {{Pergament|pergament}} – Augen und Rücken tun weh. Aber der Abt ist sehr zufrieden.",fe:"Das dauert Monate. Augen und Rücken tun weh. Aber der Abt ist sehr zufrieden."},
+     {t:"Schnell und mit kleinen Fehlern – Hauptsache, ich bin bald fertig und kann wieder raus.",te:"Schnell, auch mit Fehlern.",r:"bad",fx:{a:-2},fb:"Fehler in heiligen Texten galten als schlimm. Karl verlangte ausdrücklich fehlerfreie Bücher.",fe:"Fehler in heiligen Büchern waren schlimm."},
+     {t:"Ich drucke das Buch einfach hundertmal nach.",te:"Ich drucke das Buch.",r:"ana",fx:{a:-1},fb:"Der Buchdruck wurde erst um 1450 erfunden. Die anderen Mönche verstehen nicht, was du meinst.",fe:"Drucken gab es noch nicht. Das kam erst viel später."}
+    ],
+    so:"In den Schreibstuben entstanden prachtvolle Bücher. Unter Karl setzte sich eine neue, gut lesbare Schrift durch, die {{karolingische Minuskel|minuskel}}. Unsere Kleinbuchstaben stammen von ihr ab.",
+    woher:"Viele Handschriften sind erhalten, z. B. aus Lorsch, Fulda und St. Gallen. 789 verlangte Karl in einem Gesetz (Admonitio generalis), Bücher sorgfältig und richtig abzuschreiben."},
+   {s:"Sommer 792, Aufbruch",t:"Das Buch ist fertig. Sein Einband ist mit Gold und Edelsteinen geschmückt. Der Abt schickt dich damit zur {{Pfalz|pfalz}} des Königs nach Aachen. Der Weg dauert viele Tage.",e:"Das Buch ist fertig und sehr wertvoll. Du sollst es zum König nach Aachen bringen. Der Weg ist weit.",q:"Wie reist du?",
+    o:[
+     {t:"Mit zwei Brüdern und einem Packesel.",te:"Mit zwei Brüdern und einem Esel.",r:"ok",fx:{v:1},set:{gruppe:true},fb:"Zu mehreren war man sicherer, und der Esel trägt Proviant.",fe:"Zusammen seid ihr sicherer."},
+     {t:"Ganz allein und ohne Gepäck, dann bin ich viel schneller in Aachen.",te:"Allein. Das geht schneller.",r:"bad",fx:{},set:{gruppe:false},fb:"Allein war man Räubern, Unfällen und Krankheit fast schutzlos ausgeliefert. Das kann sich rächen.",fe:"Allein war es gefährlich. Das kann noch Folgen haben."},
+     {t:"Mit einem Händler auf seinem Schiff den Rhein hinunter. Das letzte Stück laufe ich.",te:"Mit einem Händler auf dem Schiff.",r:"mid",fx:{g:1},set:{gruppe:true},fb:"Auf Flüssen reiste man oft bequemer als auf schlechten Wegen. Das letzte Stück nach Aachen musst du trotzdem laufen.",fe:"Mit dem Schiff ist es bequemer. Das letzte Stück musst du laufen."}
+    ],
+    so:"Reisen war langsam und gefährlich. Viele Straßen waren alte Römerstraßen, teils kaputt. Man ging zu Fuß, ritt oder fuhr mit dem Schiff.",
+    woher:"Briefe von Gelehrten an Karls Hof (z. B. Alkuin) und Lebensbeschreibungen von Heiligen erzählen von langen, mühsamen Reisen."},
+   {s:"Unterwegs",t:"Es wird dunkel und kalt. Ihr seid müde und hungrig.",e:"Es wird dunkel und kalt. Ihr seid müde und hungrig.",q:"Wo schlaft ihr?",
+    o:[
+     {t:"Wir gehen noch ein Stück weiter bis zum nächsten Kloster und bitten dort an der Pforte um Aufnahme.",te:"Im nächsten Kloster.",r:"ok",fx:{g:2,v:2},fb:"Klöster mussten Gäste und {{Pilger|pilger}} aufnehmen. Ihr bekommt Essen und ein Lager.",fe:"Klöster mussten Gäste aufnehmen. Ihr bekommt Essen und ein Bett."},
+     {t:"Im Wald unter einer großen Eiche, gleich neben dem Weg.",te:"Im Wald unter einem Baum.",r:"bad",fx:{g:-2,v:-1},fb:"Die Nacht ist eisig, in der Ferne heulen Wölfe. Ihr schlaft schlecht und friert.",fe:"Die Nacht ist eiskalt. Ihr friert."},
+     {t:"Wir klopfen bei einem Bauernhof an und bitten um einen Platz im Stall.",te:"Wir fragen bei einem Bauern nach dem Stall.",r:"mid",fx:{g:1,v:-1},fb:"Die Bauern haben selbst wenig. Sie lassen euch im Stall schlafen, aber Essen gibt es kaum.",fe:"Ihr dürft im Stall schlafen. Essen gibt es kaum."}
+    ],
+    so:"Gastfreundschaft war Pflicht. Die Benediktsregel verlangt, Gäste wie Christus aufzunehmen. 802 befahl Karl sogar, dass niemand Reisenden und Pilgern Dach, Feuer und Wasser verweigern darf.",
+    woher:"Benediktsregel (Kapitel 53) und ein Gesetz Karls von 802."},
+   {s:"Im Wald",t:"Plötzlich springen Männer mit Knüppeln aus dem Gebüsch. Sie haben gehört, dass du etwas Wertvolles trägst.",e:"Räuber kommen aus dem Wald. Sie wollen das wertvolle Buch.",q:"Was tust du?",
+    o:[
+     {t:"Ich gebe ihnen unser ganzes Essen und verstecke das Buch unter meiner Kutte.",te:"Ich gebe das Essen ab und verstecke das Buch.",r:"ok",fx:{v:-3},alt:{f:"gruppe",v:false,w:"wenn allein",fx:{v:-3,g:-2},fb:"Allein hast du keine Chance: Sie nehmen dein Essen und stoßen dich in den Graben. Das Buch rettest du gerade noch.",fe:"Allein hast du keine Chance. Sie stoßen dich in den Graben. Das Buch rettest du."},fb:"Ihr verliert euer Essen, aber Buch und Leben bleiben.",fe:"Das Essen ist weg. Aber das Buch ist gerettet."},
+     {t:"Ich wehre mich mit meinem Wanderstab und schlage um mich.",te:"Ich kämpfe mit meinem Stab.",r:"bad",fx:{g:-4},fb:"Du bist kein Krieger. Geistliche sollten keine Waffen tragen und nicht kämpfen. Du wirst schwer verletzt.",fe:"Du bist kein Kämpfer. Du wirst schwer verletzt."},
+     {t:"Ich rufe: „Dieses Buch gehört dem König! Wer es raubt, versündigt sich gegen Gott!“",te:"Ich rufe: Das Buch gehört dem König! Gott sieht euch!",r:"mid",fx:{g:-1,v:-1},alt:{f:"gruppe",v:false,w:"wenn allein",fx:{g:-3,v:-2},fb:"Allein beeindruckst du die Räuber kaum. Sie schlagen dich nieder und nehmen dein Essen. Das Buch übersehen sie.",fe:"Allein hilft das kaum. Sie schlagen dich nieder."},fb:"Die Räuber zögern – vor Gott und dem König hatten viele Angst. Sie nehmen etwas Essen und verschwinden.",fe:"Die Räuber haben Angst. Sie nehmen nur etwas Essen."}
+    ],
+    so:"Wälder waren riesig und Wege unsicher. Prachtvolle Bücher waren sehr wertvoll: Manche Einbände waren aus Gold, Elfenbein und Edelsteinen.",
+    woher:"In Karls Gesetzen geht es immer wieder darum, Räuber zu bestrafen und Reisende zu schützen. Prachteinbände sind erhalten, z. B. die Elfenbeintafeln des Lorscher Evangeliars."},
+   {s:"Herbst 792, Aachen",t:"Endlich in Aachen! Doch kaum angekommen, bekommst du hohes Fieber.",e:"Du bist in Aachen. Aber du hast hohes Fieber.",q:"Was tust du?",
+    o:[
+     {t:"Krankenstube, Kräutertee und Ruhe.",te:"Ich lege mich hin und trinke Kräutertee.",r:"ok",fx:{g:3},fb:"Kranke zu pflegen war Pflicht der Mönche. Kräuter wie Salbei wuchsen in jedem Klostergarten.",fe:"Du wirst gepflegt. Langsam wirst du gesund."},
+     {t:"Ich lasse mich zur Ader. Wenn Blut abfließt, soll das Fieber mit herausgehen.",te:"Ich lasse Blut abnehmen. Das soll gegen Fieber helfen.",r:"mid",fx:{g:-1},fb:"Der Aderlass war damals eine übliche Behandlung. Heute weiß man: Er schwächt Kranke eher.",fe:"Das machte man damals oft. Heute weiß man: Es schwächt."},
+     {t:"Ich arbeite trotzdem weiter. Gehorsam ist wichtiger als mein Fieber.",te:"Ich arbeite weiter.",r:"bad",fx:{g:-3,a:1},fb:"Die Benediktsregel sagt: Für die Kranken soll man vor allem sorgen. Du wirst noch kränker.",fe:"Du wirst noch kränker."}
+    ],
+    so:"Klöster waren Orte der Heilkunde. Mönche sammelten Wissen über Heilpflanzen. Um 795 entstand im Kloster Lorsch ein Buch über Arzneien, das „Lorscher Arzneibuch“.",
+    woher:"Benediktsregel (Kapitel 36 über die Kranken). Das Lorscher Arzneibuch ist erhalten und gehört heute zum Weltdokumentenerbe."},
+   {s:"Am Hof des Königs",ev:true,t:"Du übergibst das Buch am Hof. Gelehrte lesen darin und lassen es abschreiben.",e:"Du gibst das Buch am Hof ab.",q:"",
+    o:[{t:"Weiter",r:"ok",fx:{a:2},fb:"Geschafft! Der Abt wird stolz auf dich sein. Bücher wurden zwischen Klöstern und dem Hof ausgetauscht – so verbreitete sich Wissen im ganzen Reich.",fe:"Geschafft! Der Abt wird stolz auf dich sein."}],
+    so:"Karl holte Gelehrte aus ganz Europa an seinen Hof, z. B. Alkuin aus England. Sie sammelten Bücher und ließen sie abschreiben.",
+    woher:"Briefe Alkuins und Einhards Lebensbeschreibung Karls."}
+  ],
+  rb:{q:"Walto kam mit sieben Jahren ins Kloster. Seine Eltern haben ihn dem Kloster geschenkt. Wie fand er das?",
+   o:[{t:"Schrecklich. Er hatte Heimweh und wollte immer zurück zu seinen Eltern.",r:"mid",fb:"Kann sein. Aber für Walto haben wir keine Quelle."},
+      {t:"Er war glücklich und stolz, Gott dienen zu dürfen.",r:"mid",fb:"Kann auch sein. Aber auch dafür fehlt ein Beleg."},
+      {t:"Das wissen wir für Walto nicht.",r:"ok",fb:"Genau! Von anderen wissen wir: Ein Mönch namens Gottschalk kam als Kind ins Kloster Fulda und wollte später wieder austreten (um 829). Andere blieben ihr Leben lang gern."}]},
+  diary:{q:"Schreib 2–3 Sätze als Bruder Walto: Was war auf der Reise am schwersten? Was gab dir Halt?",
+   chips:["Am schwersten war …","Halt gab mir …","Der Abt …","Ich musste …, weil …","Das wissen wir nicht: …"],
+   words:["Kloster","Abt","Gebet","Gehorsam","Buch","Reise","Räuber","Fieber","Gott","Angst"]}
+ },
+
+ nonne:{
+  col:"kloster", name:"Die Nonne", kurz:"Nonne", color:"#2f6f73", who:"Schwester Adalind", rat:"Frag die Äbtissin",
+  goal:"Führe das Kloster gut durch ein schweres Jahr – vielleicht wählen dich die Schwestern sogar zur Äbtissin.",
+  meters:[{k:"g",n:"Gesundheit",i:"❤️",c:"#b83b3b"},{k:"v",n:"Vorräte des Klosters",i:"🌾",c:"#b8892c"},{k:"a",n:"Ansehen",i:"⭐",c:"#2f6f73"}],
+  start:{g:7,v:6,a:5},
+  ende:{
+   g:{tot:true,h:"Am Fieber gestorben",t:"Viele Nonnen steckten sich bei der Pflege von Kranken an. Ärzte und Medizin wie heute gab es nicht."},
+   v:{tot:true,h:"Verhungert",t:"Die Vorräte reichen nicht. Im Hungerjahr sterben auch im Kloster Menschen – auch du."},
+   a:{tot:false,h:"Amt verloren",t:"Die Äbtissin nimmt dir das Amt der Kellermeisterin und legt dir eine Buße auf. Die Schwestern vertrauen dir nicht mehr."}
+  },
+  ends:[{c:m=>m.a>=9,h:"Zur Äbtissin gewählt",t:"Die Schwestern haben dich zur Äbtissin gewählt. Jetzt leitest du das ganze Kloster mit seinen Höfen und Bauern."},
+        {c:()=>true,h:"Kellermeisterin geblieben",t:"Eine andere Schwester wurde Äbtissin. Du sorgst weiter für die Vorräte – auch das ist ein wichtiges Amt."}],
+  intro:"Du bist <b>Schwester Adalind</b>, 30 Jahre alt. Du stammst aus einer adligen Familie und lebst in einem Frauenkloster am Main. Ihr lebt nach einer festen Regel unter einer {{Äbtissin|abt}}. Du kannst lesen, schreiben und {{Latein|latein}}.<br><br>Die Äbtissin hat dich zur {{Kellermeisterin|kellermeister}} gemacht: Du sorgst für Vorräte, Felder und die Abgaben der Bauern, die zum Kloster gehören.",
+  ie:"Du bist <b>Schwester Adalind</b>, eine {{Nonne|moench}}. Du lebst in einem Frauenkloster. Du kannst lesen und schreiben. Du bist {{Kellermeisterin|kellermeister}}: Du sorgst für alle Vorräte des Klosters.",
+  fate:[{h:"Eine reiche Witwe schenkt dem Kloster Land",fx:{v:3},t:"Viele Menschen schenkten Klöstern Land – damit dort für sie gebetet wurde."},
+        {h:"Mäuse im Kornspeicher",fx:{v:-2},t:"Ein Teil des Getreides ist verdorben."},
+        {h:"Feuer in der Küche",fx:{v:-1,g:-1},t:"Häuser waren oft aus Holz – Feuer war eine große Gefahr."},
+        {h:"Ein ruhiger Monat",fx:{},t:"Nichts Besonderes passiert. Auch das war Glück."}],
+  sits:[
+   {s:"Frühjahr 805",t:"Als Kellermeisterin hast du viel zu tun. Dem Kloster gehören viele Höfe. Ihre Bauern bringen Getreide, Hühner, Eier und Stoff.",e:"Du sorgst für alle Vorräte des Klosters. Viele Bauern bringen Abgaben.",q:"Wie behältst du den Überblick?",
+    o:[
+     {t:"Ich lasse von jedem Hof genau aufschreiben, was er wann bringen muss – auf Pergament, Zeile für Zeile, Hof für Hof.",te:"Ich lasse alles aufschreiben.",r:"ok",fx:{v:1,a:1},fb:"Große Klöster führten genaue Verzeichnisse auf Pergament. So wusste man, wer was schuldete.",fe:"Klöster schrieben alles auf. So wusste man, wer was bringen muss."},
+     {t:"Ich merke mir alles im Kopf. Ich habe ein gutes Gedächtnis und kenne die Bauern.",te:"Ich merke mir alles im Kopf.",r:"mid",fx:{v:-1},fb:"Bei so vielen Höfen verliert man schnell den Überblick. Manche Abgaben werden vergessen.",fe:"Bei so vielen Höfen vergisst man etwas."},
+     {t:"Ich trage alles in eine Tabelle am Computer ein.",te:"Ich schreibe alles in den Computer.",r:"ana",fx:{a:-1},fb:"Computer gibt es erst seit etwa 80 Jahren. Die Schwestern verstehen nicht, was du meinst.",fe:"Computer gab es noch nicht."}
+    ],
+    so:"Klöster waren große Grundherren. Damit nichts verloren ging, schrieben sie auf, was jeder Hof leisten musste. Auch Karl verlangte für seine Königshöfe genaue Listen über Vorräte und Tiere.",
+    woher:"Abgabenverzeichnisse von Klöstern und die Verordnung Karls über seine Landgüter (Capitulare de villis)."},
+   {s:"Sommer 805",t:"Ein Bauer des Klosters kommt zu dir. Hagel hat seine Ernte zerstört. Er kann seine Abgaben nicht bringen.",e:"Hagel hat die Ernte eines Bauern zerstört. Er kann nicht alles abgeben.",q:"Was entscheidest du?",
+    o:[
+     {t:"Er bringt diesmal nur einen Teil und liefert den Rest später nach.",te:"Er muss nur einen Teil bringen.",r:"ok",fx:{a:1,v:-1},fb:"Ein guter Grundherr sollte seine Leute schützen. Der Bauer ist dankbar – dem Kloster fehlt aber etwas.",fe:"Der Bauer ist dankbar. Dem Kloster fehlt etwas."},
+     {t:"Er muss alles bringen, genau so, wie es in unserer Liste steht. Regel ist Regel.",te:"Er muss alles bringen.",r:"bad",fx:{v:1,a:-2},fb:"Der Bauer hat dann selbst nichts mehr zu essen. Im Dorf ist man wütend auf das Kloster.",fe:"Der Bauer hat nichts mehr zu essen. Das Dorf ist wütend."},
+     {t:"Er verliert seinen Hof, und eine andere Familie bekommt ihn.",te:"Er verliert seinen Hof.",r:"bad",fx:{a:-3},fb:"Wer soll das Feld dann bestellen? Ohne Bauern bringt das Land dem Kloster gar nichts.",fe:"Ohne Bauer bringt das Feld gar nichts."}
+    ],
+    so:"Grundherren konnten streng oder nachsichtig sein. Klöster sollten nach der Lehre der Kirche barmherzig sein – trotzdem brauchten sie die Abgaben.",
+    woher:"Abgabenverzeichnisse nennen manchmal Ausnahmen und Nachlässe. Wie oft das vorkam, wissen wir nicht genau."},
+   {s:"Herbst 805",t:"Ein Bote meldet: Der Kaiser zieht mit seinem ganzen Hof durch die Gegend. Er will mit vielen Begleitern im Kloster übernachten.",e:"Der Kaiser kommt mit vielen Leuten. Sie wollen im Kloster schlafen und essen.",q:"Was tust du?",
+    o:[
+     {t:"Wir bewirten ihn mit allem, was wir haben.",te:"Wir geben ihm das Beste, was wir haben.",r:"ok",fx:{v:-2,a:3},fb:"Brot, Bier, Fleisch, Betten im Gästehaus: Das kostet viel. Aber die Äbtissin ist stolz, und der Kaiser ist zufrieden.",fe:"Das kostet viel. Aber der Kaiser ist zufrieden."},
+     {t:"Wir verstecken die besten Vorräte im Keller und geben den Gästen nur einfaches Brot.",te:"Wir verstecken das gute Essen.",r:"bad",fx:{a:-3},fb:"Das fällt auf. Den Kaiser schlecht zu bewirten, ist eine Schande für das Kloster.",fe:"Das merkt man. Das ist eine Schande."},
+     {t:"Wir sagen ab: Männer dürfen nicht in ein Frauenkloster, auch nicht der Kaiser.",te:"Wir sagen ab. Männer dürfen nicht ins Kloster.",r:"mid",fx:{a:-3},fb:"Strenge Regeln gab es: Männer durften nicht in den inneren Bereich des Klosters. Aber Gäste schliefen im Gästehaus – und dem Kaiser sagt man nicht ab!",fe:"Gäste schliefen im Gästehaus. Dem Kaiser sagt man nicht ab!"}
+    ],
+    so:"Der Kaiser hatte keine Hauptstadt. Er zog mit seinem Hof durchs Reich. Pfalzen, Klöster und Bischöfe mussten ihn und sein Gefolge versorgen. Das kostete die Gastgeber viel.",
+    woher:"Urkunden und Gesetze nennen die Pflicht von Klöstern, den König und sein Gefolge zu beherbergen."},
+   {s:"Winter 805/806",t:"Die Äbtissin sagt: „Die Mädchen, die bei uns leben, sollen lesen und schreiben lernen.“ Du sollst sie unterrichten.",e:"Die Äbtissin sagt: Die Mädchen im Kloster sollen lesen und schreiben lernen. Du sollst sie unterrichten.",q:"Was antwortest du?",
+    o:[
+     {t:"Gern. Ich bringe ihnen Lesen, Schreiben, Latein und Singen bei – so wie ich es selbst als Mädchen hier gelernt habe.",te:"Gern. Ich bringe es ihnen bei.",r:"ok",fx:{a:2},fb:"In Frauenklöstern lernten Mädchen und Frauen lesen, schreiben und Latein – außerhalb war das kaum möglich.",fe:"Im Kloster konnten Mädchen lernen. Draußen ging das kaum."},
+     {t:"Mädchen brauchen das nicht. Sie sollen lieber spinnen, weben und beten lernen.",te:"Mädchen brauchen das nicht.",r:"mid",fx:{a:-1},fb:"So dachten manche damals. Aber in Frauenklöstern war Bildung wichtig: Nonnen lasen, sangen und schrieben sogar Bücher ab.",fe:"So dachten manche. Aber im Kloster war Lernen wichtig."},
+     {t:"Alle Mädchen aus dem Dorf sollen kommen – Schule für alle!",te:"Alle Kinder sollen zur Schule kommen!",r:"ana",fx:{v:-1},fb:"Eine Schule für alle Kinder gab es noch lange nicht. Die Bauernfamilien brauchten ihre Kinder für die Arbeit.",fe:"Schule für alle gab es noch lange nicht."}
+    ],
+    so:"Frauenklöster waren wichtige Orte der Bildung für Frauen. Im Kloster Chelles bei Paris schrieben Nonnen kostbare Bücher ab. Äbtissin dort war Gisela, die Schwester Karls des Großen.",
+    woher:"Erhaltene Handschriften aus dem Kloster Chelles."},
+   {s:"Frühjahr 806",t:"Fieber im Kloster! Mehrere Schwestern und Kinder aus dem Dorf sind krank.",e:"Viele im Kloster haben Fieber.",q:"Was tust du?",
+    o:[
+     {t:"Ich pflege sie mit Kräutertee und Gebet.",te:"Ich pflege die Kranken.",r:"ok",fx:{g:-1,a:2},fb:"Kranke zu pflegen war Pflicht. Du steckst dich ein wenig an, aber die Kranken danken es dir.",fe:"Du steckst dich etwas an. Aber die Kranken danken dir."},
+     {t:"Ich halte mich von den Kranken fern. Wenn ich auch krank werde, hilft das niemandem.",te:"Ich bleibe weg von den Kranken.",r:"mid",fx:{a:-2},fb:"Verständlich. Aber im Kloster sollte man sich um Kranke kümmern – das verlangte die Regel.",fe:"Verständlich. Aber die Regel sagt: Kümmere dich um Kranke."},
+     {t:"Ich schicke die kranken Kinder zurück in ihr Dorf, damit sie niemanden anstecken.",te:"Ich schicke die kranken Kinder nach Hause.",r:"bad",fx:{a:-2,v:-1},fb:"So verbreitet sich das Fieber im Dorf. Die Bauern sind wütend, und bald fehlen auf den Feldern Arbeiter.",fe:"Jetzt ist das ganze Dorf krank. Die Bauern sind wütend."}
+    ],
+    so:"Klöster hatten Krankenstuben und Kräutergärten mit Salbei, Fenchel oder Minze. Medizin wie heute gab es nicht.",
+    woher:"Die Verordnung über die Landgüter (Capitulare de villis) zählt viele Heilkräuter auf, die angebaut werden sollten."},
+   {s:"Sommer 806",t:"Die Ernte war schlecht. Vor dem Klostertor stehen jeden Tag hungrige Menschen. Auch die Vorräte des Klosters werden knapp.",e:"Die Ernte war schlecht. Viele hungrige Menschen stehen vor dem Tor. Das Kloster hat selbst wenig.",q:"Was tust du?",
+    o:[
+     {t:"Jeder, der ans Tor kommt, bekommt ein Stück Brot – auch wenn es knapp wird.",te:"Jeder bekommt etwas Brot.",r:"ok",fx:{v:-1,a:3},fb:"Barmherzigkeit war Pflicht. Die Menschen erzählen überall von deinem Kloster – auch wenn es für euch selbst knapp wird.",fe:"Das war Pflicht. Alle loben dein Kloster."},
+     {t:"Nur die Bauern, die zu unserem Kloster gehören, bekommen etwas. Für Fremde reicht es nicht.",te:"Nur unsere eigenen Bauern bekommen Brot.",r:"mid",fx:{v:-1,a:1},fb:"Verständlich: Für sie war das Kloster als Grundherr zuständig. Fremde gehen leer aus.",fe:"Für sie war das Kloster zuständig. Fremde bekommen nichts."},
+     {t:"Wir lassen das Tor geschlossen und sparen alles für die Schwestern auf.",te:"Wir machen das Tor nicht auf.",r:"bad",fx:{a:-3},fb:"Ein Kloster, das Hungernde abweist? Das verstößt gegen die Regel und schadet dem Ruf.",fe:"Das verstößt gegen die Regel."}
+    ],
+    so:"In Hungerzeiten waren Klöster oft die einzige Hilfe. Für 805 und 806 berichten Quellen von einer Hungersnot.",
+    woher:"Jahrbücher und ein Gesetz Karls von 806 (Nimwegen), das Getreidepreise in der Not regelt."},
+   {s:"Herbst 806",ev:true,t:"Die alte Äbtissin ist gestorben. Die Schwestern wählen eine Nachfolgerin.",e:"Die alte Äbtissin ist gestorben. Die Schwestern wählen eine neue.",q:"",
+    o:[{t:"Weiter",r:"ok",fx:{},alt:{m:"a",min:8,w:"wenn Ansehen mindestens 8",fx:{a:1},fb:"Die Schwestern wählen dich zur Äbtissin!",fe:"Die Schwestern wählen dich zur Äbtissin!"},fb:"Die Schwestern wählen eine andere Schwester. Du bleibst Kellermeisterin.",fe:"Eine andere wird Äbtissin. Du bleibst Kellermeisterin."}],
+    so:"Nach der Benediktsregel wählten die Mitglieder eines Klosters ihre Leitung. Oft redeten aber auch adlige Familien oder der König mit.",
+    woher:"Benediktsregel (Kapitel 64) und Urkunden über Klöster."}
+  ],
+  rb:{q:"Adalind kam als junges Mädchen ins Kloster. Wollte sie Nonne werden?",
+   o:[{t:"Nein, ihre Familie hat sie gezwungen, weil sie nicht heiraten sollte.",r:"mid",fb:"Kann sein – manche Familien bestimmten einfach. Aber für Adalind haben wir keine Quelle."},
+      {t:"Ja, sie wollte es unbedingt, schon als kleines Kind.",r:"mid",fb:"Kann auch sein. Aber auch dafür fehlt ein Beleg."},
+      {t:"Das wissen wir für Adalind nicht. Manche Frauen gingen gern ins Kloster, andere wurden geschickt.",r:"ok",fb:"Genau! Manche Frauen gingen gern, andere wurden geschickt. Für manche bot das Kloster Möglichkeiten, die sie sonst kaum hatten: lesen, schreiben, ein Kloster leiten."}]},
+  diary:{q:"Schreib 2–3 Sätze als Schwester Adalind: Was war in diesem Jahr am schwersten? Was ist dir wichtig?",
+   chips:["Am schwersten war …","Wichtig ist mir …","Die Äbtissin …","Ich musste …, weil …","Das wissen wir nicht: …"],
+   words:["Kloster","Äbtissin","Vorräte","Abgaben","Gebet","Kranke","Hunger","Gäste","Bildung","Ansehen"]}
+ },
+
+ graf:{
+  col:"oben", name:"Der Graf", kurz:"Graf", color:"var(--graf)", who:"Graf Eberwin", rat:"Frag deinen Berater",
+  goal:"Überlebe Krieg, Gericht und Hungersnot – und bleib Graf des Königs.",
+  meters:[{k:"g",n:"Gesundheit",i:"❤️",c:"#b83b3b"},{k:"k",n:"Gunst des Königs",i:"👑",c:"#b8892c"},{k:"f",n:"Treue deiner Leute",i:"🛡️",c:"#4a6a9a"}],
+  start:{g:7,k:6,f:6},
+  ende:{
+   g:{tot:true,h:"Gefallen",t:"Viele Adlige starben im Krieg oder an ihren Wunden. 782 fielen am Süntel mehrere fränkische Grafen im Kampf gegen die Sachsen."},
+   k:{tot:false,h:"Abgesetzt",t:"Der König nimmt dir Grafschaft und Land. So erging es 788 sogar Herzog Tassilo von Bayern: Karl setzte ihn ab und schickte ihn ins Kloster."},
+   f:{tot:false,h:"Von allen verlassen",t:"Deine Leute folgen dir nicht mehr. Ohne treue Gefolgsleute kannst du keine Grafschaft führen. Der König setzt einen anderen Grafen ein."}
+  },
+  ends:[{c:m=>m.k>=9&&m.f>=8,h:"Neues Land vom König",t:"Der König belohnt deine Treue mit weiterem Land als Lehen. Deine Leute stehen fest zu dir."},
+        {c:m=>m.f>=7,h:"Beliebter Graf",t:"Deine Leute vertrauen dir. Beim König musst du dich noch beweisen."},
+        {c:()=>true,h:"Graf geblieben – gerade so",t:"Du bist noch Graf. Aber König und Leute schauen dir genau auf die Finger."}],
+  intro:"Du bist <b>Graf Eberwin</b>. König Karl hat dir eine {{Grafschaft|grafschaft}} anvertraut: ein Gebiet mit vielen Dörfern am Main. Du stammst aus einer adligen Familie und hast Land, Pferde und Waffen.<br><br>Du hast dem König einen {{Treueid|treueid}} geschworen. Lesen kannst du nicht – dafür hast du einen Geistlichen als Schreiber.",
+  ie:"Du bist <b>Graf Eberwin</b>. Der König hat dir ein Gebiet mit vielen Dörfern gegeben, eine {{Grafschaft|grafschaft}}. Du hast dem König {{Treue|treueid}} versprochen. Du musst für ihn kämpfen und Richter sein.",
+  fate:[{h:"Ein Verwandter vererbt dir Land",fx:{k:1,f:1},t:"Mehr Land bedeutet mehr Einnahmen und mehr Ansehen."},
+        {h:"Fieber im Heerlager",fx:{g:-2},t:"In Heerlagern brachen oft Krankheiten aus."},
+        {h:"Dein bestes Pferd stirbt",fx:{f:-1,g:-1},t:"Seuchen unter Pferden waren gefürchtet. 791 starben bei einem Feldzug fast alle Pferde des Heeres."},
+        {h:"Ein ruhiger Herbst",fx:{},t:"Nichts Besonderes passiert. Auch das war Glück."}],
+  sits:[
+   {s:"Frühjahr 782",t:"Ein Bote des Königs bringt einen Befehl: {{Heerfahrt|heerfahrt}}! Das Heer zieht gegen die {{Sachsen|sachsen}}.",e:"Der König befiehlt: Krieg gegen die Sachsen! Du sollst mit deinen Männern kommen.",q:"Was tust du?",
+    o:[
+     {t:"Ich rufe die freien Männer meiner Grafschaft zusammen, wie es der König befiehlt, und ziehe mit ihnen zum Heer.",te:"Ich ziehe mit meinen Männern zum Heer.",r:"ok",fx:{k:2,f:-1},fb:"Du erfüllst deine Pflicht. Aber deine Leute fehlen auf den Feldern – das gefällt ihnen nicht.",fe:"Du gehorchst dem König. Aber deine Leute fehlen auf den Feldern."},
+     {t:"Ich bleibe auf meiner Burg und lasse dem König ausrichten, ich sei schwer krank.",te:"Ich bleibe zu Hause. Ich sage, ich bin krank.",r:"bad",fx:{k:-4},fb:"Du hast dem König Treue geschworen. Wer nicht kam, musste hohe Strafe zahlen oder verlor sein Amt.",fe:"Du hast dem König Treue versprochen. Das gibt großen Ärger."},
+     {t:"Wir stimmen in der Grafschaft ab, ob wir mitwollen.",te:"Wir stimmen ab, ob wir mitwollen.",r:"ana",fx:{k:-2,f:-1},fb:"Heutiges Denken. Über Krieg entschied der König, nicht die Leute im Dorf.",fe:"So denken wir heute. Damals bestimmte der König."}
+    ],
+    so:"Karl führte fast jedes Jahr Krieg. Gegen die Sachsen kämpfte er von 772 bis 804. Freie Männer mussten mitziehen.",
+    woher:"Gesetze Karls ({{Kapitularien|kapitular}}) legen fest, wer ins Heer muss und welche Strafe droht."},
+   {s:"Frühjahr 782",t:"Deine Männer sammeln sich.",e:"Deine Männer sind bereit. Was nimmst du mit?",q:"Was nimmst du mit auf den Kriegszug?",
+    o:[
+     {t:"Volle Rüstung und Vorräte für drei Monate.",te:"Rüstung, Waffen und viel Essen.",r:"ok",fx:{g:1},set:{ruest:true},fb:"Pferd, Schwert, Lanze, Schild, Helm und {{Kettenhemd|kettenhemd}}: Genau so verlangte es der König. Gut geschützt ziehst du los.",fe:"So wollte es der König. Du bist gut geschützt."},
+     {t:"Nur mein Schwert und ein schnelles Pferd. Schwere Rüstung macht uns zu langsam.",te:"Nur mein Schwert. Wir wollen schnell sein.",r:"bad",fx:{},set:{ruest:false},fb:"Ohne Schutz und ohne Vorräte bist du im Krieg schlecht dran. Das kann sich rächen.",fe:"Ohne Rüstung ist es gefährlich. Das kann Folgen haben."},
+     {t:"Ein Gewehr mit genug Munition.",te:"Ein Gewehr.",r:"ana",fx:{k:-1},set:{ruest:false},fb:"Feuerwaffen gab es in Europa erst ab dem 14. Jahrhundert! Deine Männer lachen – und du ziehst ohne Rüstung los.",fe:"Gewehre gab es noch nicht! Du ziehst ohne Rüstung los."}
+    ],
+    so:"Jeder Krieger musste seine Ausrüstung selbst bezahlen. Kettenhemd, Helm und Pferd kosteten so viel wie eine ganze Herde Kühe. Darum kämpften vor allem reiche Adlige zu Pferd.",
+    woher:"Ein Brief Karls an Abt Fulrad (806) zählt auf, was man mitbringen musste. Preise für Waffen stehen im Gesetzbuch der ribuarischen Franken."},
+   {s:"Sommer 782, am Süntel",t:"Die Sachsen lagern am Süntel-Gebirge. Andere fränkische Anführer wollen sofort angreifen – ohne auf das ganze Heer zu warten. Sie wollen den Ruhm für sich allein.",e:"Die Sachsen sind am Berg Süntel. Andere Anführer wollen sofort angreifen, ohne auf die anderen zu warten.",q:"Was tust du?",
+    o:[
+     {t:"Ich warte auf das ganze Heer.",te:"Ich warte auf das ganze Heer.",r:"ok",fx:{k:1},fb:"Du überlebst. Die Anführer, die ohne Absprache angriffen, wurden von den Sachsen geschlagen.",fe:"Du überlebst. Die anderen verlieren den Kampf."},
+     {t:"Ich stürme mit ihnen voran. Ruhm und Ehre sind wichtiger als alles andere!",te:"Ich greife mit an. Ruhm ist wichtiger!",r:"bad",fx:{g:-5},alt:{f:"ruest",v:false,w:"ohne Rüstung",fx:{g:-8},fb:"Ohne Rüstung hast du keine Chance. Du wirst tödlich verwundet – wie mehrere Grafen an diesem Tag.",fe:"Ohne Rüstung hast du keine Chance."},fb:"Der Angriff endet in einer Niederlage. Deine Rüstung rettet dich, aber du bist schwer verwundet. Mehrere Grafen starben an diesem Tag.",fe:"Ihr verliert. Die Rüstung rettet dich, aber du bist schwer verletzt."},
+     {t:"Ich ziehe mich mit meinen Männern heimlich zurück, bevor es losgeht.",te:"Ich laufe mit meinen Männern weg.",r:"bad",fx:{k:-4,f:-2},fb:"Flucht galt als Schande und Verrat an deinem Herrn. Der König erfährt davon.",fe:"Weglaufen war eine Schande. Der König erfährt es."}
+    ],
+    so:"Ruhm und Ehre waren für Adlige sehr wichtig. 782 griffen fränkische Anführer am Süntel die Sachsen überstürzt an. Sie verloren, mehrere Grafen fielen.",
+    woher:"Die Reichsannalen berichten davon. Eine spätere Fassung erzählt, dass die Anführer den Ruhm nicht teilen wollten. Achtung: Alle Berichte stammen von Franken."},
+   {s:"Herbst 782, Gerichtstag",t:"Zurück in deiner Grafschaft. Zwei Bauern streiten um eine Wiese.",e:"Zwei Bauern streiten um eine Wiese. Du bist der Richter.",q:"Wie entscheidest du?",
+    o:[
+     {t:"Ich halte Gericht nach dem Recht der Franken: Die {{Schöffen|schoeffe}} hören beide Bauern an und finden gemeinsam das Urteil.",te:"Die Schöffen entscheiden mit.",r:"ok",fx:{f:2,k:1},fb:"So sollte es sein: Der Graf leitete das Gericht, die Schöffen fanden das Urteil nach dem Recht der Franken. Die Leute sehen: Bei dir geht es gerecht zu.",fe:"So war es richtig. Die Leute finden dich gerecht."},
+     {t:"Der Reichere bekommt die Wiese. Er hat mir gestern ein schönes Pferd geschenkt.",te:"Der Reiche bekommt die Wiese. Er hat mir ein Pferd geschenkt.",r:"bad",fx:{f:-2},set:{geschenk:true},fb:"Bestechung war verboten. Der arme Bauer ist wütend – und erzählt es überall herum.",fe:"Das ist Bestechung. Der arme Bauer ist wütend."},
+     {t:"Ich entscheide ganz allein, ohne Schöffen. Ich bin schließlich der Graf.",te:"Ich entscheide allein, ohne Schöffen.",r:"mid",fx:{f:-1},fb:"Das Urteil fanden die Schöffen, nicht der Graf allein. Die Leute murren über dich.",fe:"Die Schöffen sollten mitentscheiden. Die Leute murren."}
+    ],
+    so:"Karl ermahnte die Grafen immer wieder: gerecht richten, keine Geschenke annehmen, Witwen, Waisen und Arme schützen. Dass er das so oft schrieb, zeigt: Es lief nicht immer so.",
+    woher:"Gesetze Karls. Sie zeigen, was der König wollte – nicht, was überall wirklich geschah."},
+   {s:"Frühjahr 783",t:"Zwei {{Königsboten|koenigsbote}} reiten in deine Grafschaft: ein Bischof und ein Graf aus einer anderen Gegend. Sie prüfen deine Arbeit.",e:"Zwei Boten des Königs kommen. Sie prüfen, ob du gut arbeitest.",q:"Wie empfängst du sie?",
+    o:[
+     {t:"Ich beantworte ehrlich alle Fragen.",te:"Ich sage ehrlich alles.",r:"ok",fx:{k:2},alt:{f:"geschenk",v:true,w:"nach Bestechung",fx:{k:-3},fb:"Der arme Bauer beschwert sich bei den Boten über dein Urteil. Sie berichten dem König – er ist zornig.",fe:"Der arme Bauer beschwert sich. Der König ist zornig."},fb:"Die Boten finden nichts zu bemängeln und loben dich beim König.",fe:"Die Boten loben dich beim König."},
+     {t:"Ich lade sie zu einem großen Festmahl ein und hoffe, dass sie nicht so genau hinsehen.",te:"Ich mache ein großes Fest für sie.",r:"mid",fx:{k:-1},alt:{f:"geschenk",v:true,w:"nach Bestechung",fx:{k:-3},fb:"Das Festmahl hilft nichts. Die Boten passen aufeinander auf – und hören die Beschwerde des Bauern.",fe:"Das Fest hilft nichts. Die Boten hören den armen Bauern."},fb:"Die Boten essen gern mit. Aber sie reisen zu zweit, passen aufeinander auf und misstrauen dir ein wenig.",fe:"Die Boten essen mit. Aber sie trauen dir nicht ganz."},
+     {t:"Ich schicke sie weg. In meiner Grafschaft bestimme ich, nicht irgendwelche Boten.",te:"Ich schicke sie weg.",r:"bad",fx:{k:-6},fb:"Das ist Ungehorsam gegen den König selbst!",fe:"Das ist Ungehorsam gegen den König!"}
+    ],
+    so:"Ein Reich ohne Telefon und Zeitung zu regieren, war schwer. Karl schickte deshalb Königsboten. Sie prüften Grafen und Bischöfe, hörten Beschwerden an und berichteten dem König.",
+    woher:"Gesetze Karls nennen die Aufgaben der Königsboten. Sie reisten meist zu zweit: ein Geistlicher und ein Adliger."},
+   {s:"Zehn Jahre später: Winter 792/793",t:"Hungersnot! In deiner Grafschaft hungern die Menschen. In deinen Scheunen liegt noch Getreide.",e:"Hungersnot! Die Menschen hungern. Du hast noch Getreide.",q:"Was tust du?",
+    o:[
+     {t:"Ich öffne meine Scheunen und lasse jeden Morgen Getreide an alle Hungernden in meiner Grafschaft verteilen.",te:"Ich gebe den Hungernden Getreide.",r:"ok",fx:{f:3,k:1},fb:"Karl verlangte von den Mächtigen, in Hungerzeiten Arme zu ernähren. Deine Leute vergessen dir das nicht.",fe:"Das wollte der König. Deine Leute danken dir."},
+     {t:"Ich verkaufe mein Getreide jetzt sehr teuer. So viel kann ich nie wieder verdienen!",te:"Ich verkaufe das Getreide sehr teuer.",r:"bad",fx:{f:-3,k:-2},fb:"{{Wucher|wucher}} in der Not galt als Sünde. 794 legte Karl sogar Höchstpreise für Getreide fest.",fe:"Das war verboten. Der König legte Höchstpreise fest."},
+     {t:"Ich tue nichts. Für die Bauern sind ihre eigenen Grundherren zuständig, nicht ich.",te:"Ich tue nichts. Das ist nicht meine Sache.",r:"mid",fx:{f:-2},fb:"Viele Bauern hatten andere Grundherren. Aber als Graf solltest du Arme und Schwache schützen – so verlangte es der König.",fe:"Als Graf solltest du Arme schützen."}
+    ],
+    so:"In Notzeiten zeigte sich, ob ein Herr seine Leute schützte. Der König erwartete das von seinen Grafen.",
+    woher:"Gesetze Karls zur Hungersnot und das {{Kapitular|kapitular}} von Frankfurt (794)."},
+   {s:"Reichsversammlung",ev:true,t:"Bei der {{Reichsversammlung|reichsversammlung}} trittst du vor den König.",e:"Du triffst den König.",q:"",
+    o:[{t:"Weiter",r:"ok",fx:{k:1},fb:"Du hast überlebt und bist noch immer Graf! Ein Graf musste dem König treu dienen, gerecht richten und seine Leute schützen – ein gefährliches Leben.",fe:"Du hast überlebt und bist noch Graf!"}],
+    so:"Auf den Reichsversammlungen berieten die Großen des Reiches mit dem König. Dort wurden auch neue Gesetze verkündet.",
+    woher:"Reichsannalen und Kapitularien."}
+  ],
+  rb:{q:"Was dachten die Sachsen über die Franken und über Karl?",
+   o:[{t:"Sie hassten die Franken, weil die Franken ihr Land erobert hatten.",r:"mid",fb:"Kann sein – vor allem nach dem Krieg. Aber wir haben kaum Berichte von Sachsen."},
+      {t:"Sie freuten sich, endlich Christen werden zu dürfen.",r:"mid",fb:"Manche vielleicht. Aber viele wurden gezwungen."},
+      {t:"Das wissen wir kaum. Die Berichte schrieben die Franken.",r:"ok",fb:"Genau! Fast alle Berichte schrieben die Sieger. Wer schreibt, bestimmt, wie wir die Geschichte sehen."}]},
+  diary:{q:"Schreib 2–3 Sätze als Graf Eberwin: Was ist dir am wichtigsten? Wovor hast du Angst?",
+   chips:["Am wichtigsten ist für mich …","Ich habe Angst, dass …","Dem König …","Ich musste …, weil …","Das wissen wir kaum: …"],
+   words:["König","Treue","Krieg","Ehre","Gericht","gerecht","Königsboten","Hunger","Pflicht","Angst"]}
+ },
+
+ haendler:{
+  col:"oben", name:"Der Händler", kurz:"Händler", color:"#4f6b2f", who:"Odo aus Erfurt", rat:"Frag einen erfahrenen Händler",
+  goal:"Mach gute Geschäfte an der Ostgrenze des Reiches – und komm heil zurück.",
+  meters:[{k:"s",n:"Silber",i:"🪙",c:"#8a8f98"},{k:"g",n:"Gesundheit",i:"❤️",c:"#b83b3b"},{k:"r",n:"Ruf",i:"🤝",c:"#2f6b3a"}],
+  start:{s:5,g:7,r:6},
+  ende:{
+   s:{tot:false,h:"Pleite",t:"Du hast alles verloren. Ohne Silber kannst du keine Waren kaufen. Du musst bei einem anderen Händler als Knecht arbeiten."},
+   g:{tot:true,h:"Unterwegs gestorben",t:"Viele Händler starben unterwegs bei Überfällen, Unfällen oder an Krankheiten."},
+   r:{tot:false,h:"Niemand vertraut dir",t:"Händler brauchten Vertrauen. Ohne guten Ruf will niemand mehr mit dir handeln. Der Königsbote verbietet dir den Handel an der Grenze."}
+  },
+  ends:[{c:m=>m.s>=7,h:"Reicher Händler",t:"Du hast gut verdient und kaufst ein eigenes Haus in Erfurt."},
+        {c:()=>true,h:"Über die Runden gekommen",t:"Reich bist du nicht geworden – aber du bist heil zurück und kannst weiter handeln."}],
+  intro:"Du bist <b>Odo</b>, ein freier Händler aus Erfurt. Erfurt liegt an der Ostgrenze des {{Frankenreichs|frankenreich}}. Östlich der Saale leben {{Slawen|slawen}}, zum Beispiel die Sorben – auch im Gebiet des heutigen Bundeslandes Sachsen.<br><br>Du handelst mit Salz, Tuch und Eisenwaren. Die Slawen bieten Felle, Honig und Wachs.",
+  ie:"Du bist <b>Odo</b>, ein Händler aus Erfurt. Erfurt liegt an der Grenze des Reiches. Auf der anderen Seite der Saale wohnen {{Sorben|slawen}} – auch dort, wo heute Sachsen ist. Du verkaufst Salz und Stoff.",
+  fate:[{h:"Salz ist knapp – die Preise steigen!",fx:{s:2},t:"Wer jetzt Salz hat, verdient gut."},
+        {h:"Ein Rad bricht",fx:{s:-1},t:"Du musst einen Stellmacher bezahlen, der das Rad repariert."},
+        {h:"Diebe in der Nacht",fx:{s:-2},t:"Während du schläfst, stehlen Diebe einen Teil deiner Ware."},
+        {h:"Ein alter Freund lädt dich ein",fx:{g:1},t:"Endlich wieder ein warmes Bett und gutes Essen."}],
+  sits:[
+   {s:"Winter 805, Erfurt",t:"Ein {{Königsbote|koenigsbote}} verkündet ein neues Gesetz: Handel mit den Slawen ist nur noch an wenigen Orten erlaubt, zum Beispiel in Erfurt und Magdeburg. Waffen und Kettenhemden dürfen nicht verkauft werden. Kurz darauf will ein slawischer Händler bei dir Schwerter kaufen. Er bietet viel Silber.",e:"Ein neues Gesetz: Du darfst keine Waffen an die Slawen verkaufen. Ein slawischer Händler will aber Schwerter kaufen. Er bietet viel Silber.",q:"Was tust du?",
+    o:[
+     {t:"Keine Waffen. Das ist verboten.",te:"Ich verkaufe keine Waffen.",r:"ok",fx:{r:1},fb:"Du hältst dich an das Gesetz des Kaisers. Die Leute wissen: Auf dich ist Verlass – auch wenn dir Silber entgeht.",fe:"Du hältst dich an das Gesetz. Man kann dir vertrauen."},
+     {t:"Ich verkaufe sie ihm heimlich in der Nacht. So viel Silber bekomme ich nie wieder!",te:"Ich verkaufe die Schwerter heimlich.",r:"bad",fx:{s:-3,r:-3},fb:"Der Königsbote erwischt dich. Zur Strafe wird deine ganze Ware beschlagnahmt.",fe:"Du wirst erwischt. Deine ganze Ware wird weggenommen."},
+     {t:"Ich biete ihm stattdessen Salz und Tuch an, das ist erlaubt und auch gefragt.",te:"Ich biete ihm Salz und Stoff an.",r:"ok",fx:{s:1},fb:"Gutes Geschäft – ganz ohne Ärger. Salz war überall begehrt.",fe:"Gutes Geschäft ohne Ärger."}
+    ],
+    so:"Karl wollte nicht, dass Waffen zu den Nachbarvölkern kamen, mit denen es immer wieder Krieg gab. Darum ließ er den Handel an der Ostgrenze kontrollieren.",
+    woher:"Ein Gesetz Karls von 805 (Kapitular von Diedenhofen) nennt die erlaubten Handelsorte und verbietet den Waffenverkauf. Magdeburg wird darin zum ersten Mal erwähnt."},
+   {s:"Frühjahr 806, auf dem Markt",t:"Ein Kunde will mit fremden, sehr dünnen Silbermünzen bezahlen. Ein anderer zahlt mit den neuen Silberpfennigen des Kaisers.",e:"Ein Kunde zahlt mit fremden, dünnen Münzen. Ein anderer zahlt mit den neuen Münzen des Kaisers.",q:"Was machst du?",
+    o:[
+     {t:"Kaiser-Pfennige ja, fremde Münzen wiege ich.",te:"Ich nehme Kaiser-Münzen. Fremde Münzen wiege ich.",r:"ok",fx:{s:1,r:1},fb:"Die Münzen des Kaisers hatten überall den gleichen Wert. Bei fremden Münzen zählte das Gewicht des Silbers.",fe:"Die Kaiser-Münzen waren überall gleich viel wert."},
+     {t:"Die neuen Pfennige des Kaisers nehme ich nicht. Ich traue ihnen nicht, nur altem Silber.",te:"Ich nehme die Münzen des Kaisers nicht.",r:"bad",fx:{r:-3},fb:"Das war verboten! Karl befahl, dass seine neuen Münzen überall angenommen werden müssen. Wer sie ablehnte, wurde bestraft.",fe:"Das war verboten! Die Münzen des Kaisers musste man nehmen."},
+     {t:"Ich nehme heute nur Kartenzahlung.",te:"Ich nehme nur Bankkarten.",r:"ana",fx:{s:-1},fb:"Bankkarten gibt es erst seit etwa 70 Jahren. Der Kunde geht weg.",fe:"Bankkarten gab es noch nicht."}
+    ],
+    so:"Karl ließ überall gleiche Silbermünzen prägen: den {{Pfennig|denar}}. 240 Pfennige ergaben ein Pfund Silber. Viele Bauern hatten aber kaum Münzen – sie tauschten Waren.",
+    woher:"Viele Münzen Karls wurden bei Ausgrabungen gefunden. Im Gesetz von Frankfurt (794) steht, dass die neuen Pfennige überall angenommen werden müssen."},
+   {s:"Frühjahr 806, Aufbruch",t:"Du willst Salz und Tuch über die Saale zu den Sorben bringen. Der Weg führt durch dichten Wald.",e:"Du willst Waren zu den Sorben bringen. Der Weg geht durch einen dichten Wald.",q:"Wie reist du?",
+    o:[
+     {t:"Mit anderen Händlern zusammen und mit bewaffneten Knechten, auch wenn ich sie mit meinem Silber bezahlen muss.",te:"Mit anderen Händlern und Wächtern.",r:"ok",fx:{s:-1},set:{gruppe:true},fb:"Die Knechte kosten etwas Silber – aber zusammen seid ihr sicherer.",fe:"Das kostet etwas. Aber zusammen seid ihr sicherer."},
+     {t:"Allein mit meinem Ochsenkarren. So spare ich mir das Geld für Begleiter.",te:"Allein. So spare ich Geld.",r:"bad",fx:{s:1},set:{gruppe:false},fb:"Du sparst Silber. Aber allein bist du Räubern und Unfällen ausgeliefert. Das kann sich rächen.",fe:"Du sparst Geld. Aber allein ist es gefährlich."},
+     {t:"Ich warte, bis im Sommer ein großer Händlerzug losgeht, auch wenn ich Zeit verliere.",te:"Ich warte auf eine große Gruppe.",r:"mid",fx:{s:-2},set:{gruppe:true},fb:"Sicher – aber bis dahin haben andere ihr Salz schon verkauft. Du verdienst weniger.",fe:"Sicher. Aber andere verkaufen ihr Salz vor dir."}
+    ],
+    so:"Händler reisten oft in Gruppen. Wege waren schlecht, Brücken selten. Ochsenkarren schafften nur wenige Kilometer am Tag.",
+    woher:"Gesetze und Berichte erwähnen Händler, die gemeinsam reisten und sich bewaffneten."},
+   {s:"Bei den Sorben",t:"Du kommst in eine Siedlung der Sorben mit einem {{Burgwall|burgwall}} aus Holz und Erde. Die Menschen sprechen eine Sprache, die du kaum verstehst.",e:"Du bist bei den Sorben. Sie sprechen eine andere Sprache.",q:"Wie handelst du?",
+    o:[
+     {t:"Ich habe einen Dolmetscher dabei, zeige meine Waren und handle geduldig mit Händen, Zeichen und viel Lächeln.",te:"Mit Übersetzer und Geduld.",r:"ok",fx:{s:2,r:2},fb:"Ihr tauscht Salz gegen Felle, Honig und Wachs. Beide Seiten sind zufrieden.",fe:"Ihr tauscht Salz gegen Felle und Honig. Alle sind zufrieden."},
+     {t:"Ich verlange, dass sie meine Sprache sprechen. Schließlich bringe ich die Waren.",te:"Sie sollen meine Sprache sprechen.",r:"bad",fx:{r:-2},fb:"Die Sorben lassen dich stehen. Mit Hochmut macht man keine Geschäfte.",fe:"Die Sorben gehen weg. So macht man keine Geschäfte."},
+     {t:"Ich verlange einen sehr hohen Preis. Die kennen ja unsere Preise in Erfurt nicht.",te:"Ich verlange einen viel zu hohen Preis.",r:"bad",fx:{s:1,r:-3},fb:"Die Sorben merken den Betrug. Sie erzählen es weiter – bald will niemand mehr mit dir handeln.",fe:"Sie merken den Betrug. Niemand will mehr mit dir handeln."}
+    ],
+    so:"Zwischen Franken und Slawen gab es Krieg – aber auch Handel. Die Slawen bauten befestigte Siedlungen, sogenannte Burgwälle. Reste davon gibt es auch im heutigen Sachsen.",
+    woher:"Ausgrabungen slawischer Burgwälle und Siedlungen östlich der Saale zeigen Tauschwaren aus dem Frankenreich. Was die Sorben selbst dachten, wissen wir kaum – sie schrieben nichts auf."},
+   {s:"Sommer 806",t:"Ein Heer des Kaisers zieht gegen die Sorben. Angeführt wird es von Karls Sohn, der auch Karl heißt. An der Grenze wird es gefährlich.",e:"Ein Heer des Kaisers zieht gegen die Sorben. An der Grenze ist Krieg.",q:"Was tust du?",
+    o:[
+     {t:"Ich bleibe mit meinen Waren in Erfurt, bis es an der Grenze wieder ruhig ist.",te:"Ich bleibe in Erfurt.",r:"ok",fx:{s:-1},fb:"Ein paar Wochen ohne Geschäft – aber du bleibst am Leben.",fe:"Kein Geschäft – aber du bleibst am Leben."},
+     {t:"Jetzt erst recht hinüber! Im Krieg zahlen die Leute für Salz jeden Preis.",te:"Ich gehe trotzdem hinüber.",r:"bad",fx:{g:-5,s:-2},alt:{f:"gruppe",v:false,w:"wenn allein",fx:{g:-7,s:-3},fb:"Allein zwischen den Fronten hast du keine Chance. Bewaffnete überfallen dich, du wirst schwer verletzt und verlierst alles.",fe:"Allein hast du keine Chance. Du wirst schwer verletzt."},fb:"Zwischen den Fronten wirst du überfallen. Deine Begleiter retten dich, aber du bist verletzt und deine Ware ist weg.",fe:"Du wirst überfallen und verletzt. Die Ware ist weg."},
+     {t:"Ich verkaufe Getreide an das Heer des Kaisers. Die Krieger brauchen schließlich Essen.",te:"Ich verkaufe dem Heer Getreide.",r:"mid",fx:{s:2,r:-1},fb:"Möglich – auch wenn die Krieger ihre Vorräte selbst mitbringen sollten. Du verdienst gut, aber manche finden: Du machst Geschäfte mit dem Krieg.",fe:"Du verdienst gut. Aber manche finden das nicht gut."}
+    ],
+    so:"806 zog ein fränkisches Heer unter Karls Sohn gegen die Sorben. Ihr Anführer wurde getötet. Danach ließ der Kaiser Befestigungen an Elbe und Saale bauen.",
+    woher:"Die Reichsannalen berichten von diesem Kriegszug – aus fränkischer Sicht."},
+   {s:"Herbst 806",t:"An einer Brücke verlangt ein Mann {{Zoll|zoll}}. Hier musstest du noch nie Zoll zahlen.",e:"An einer Brücke will ein Mann Geld (Zoll). Das war hier früher nicht so.",q:"Was tust du?",
+    o:[
+     {t:"Ich zahle, ohne lange zu fragen. Ich will keinen Streit und schnell weiter.",te:"Ich zahle einfach.",r:"mid",fx:{s:-2},fb:"Du verlierst Silber. Vielleicht war der Zoll gar nicht erlaubt.",fe:"Du verlierst Silber. Vielleicht war das gar nicht erlaubt."},
+     {t:"Ich zahle nicht und melde den neuen Zoll beim nächsten Königsboten.",te:"Ich sage es dem Königsboten.",r:"ok",fx:{r:2,s:-1},fb:"Karl verbot neue, ungerechte Zölle. Der Bote hört dich an – und viele Händler danken es dir.",fe:"Neue Zölle waren verboten. Die anderen Händler danken dir."},
+     {t:"Ich fahre heimlich durch den Fluss neben der Brücke.",te:"Ich fahre heimlich durch den Fluss.",r:"bad",fx:{g:-2},fb:"Die Strömung ist stark. Dein Wagen kippt fast um, du wirst nass und krank.",fe:"Der Fluss ist gefährlich. Du wirst nass und krank."}
+    ],
+    so:"Zoll durfte nur verlangen, wer ein altes Recht dazu hatte. Neue Zölle waren verboten. Trotzdem versuchten manche Herren, Reisende abzukassieren.",
+    woher:"Mehrere Gesetze Karls verbieten ungerechte, neue Zölle."},
+   {s:"Winter 806",ev:true,t:"Das Jahr ist zu Ende. Du zählst dein Silber.",e:"Das Jahr ist vorbei. Du zählst dein Silber.",q:"",
+    o:[{t:"Weiter",r:"ok",fx:{r:1},fb:"Du bist heil zurück in Erfurt. Händler waren frei – aber ihr Leben war unsicher.",fe:"Du bist heil zurück in Erfurt."}],
+    so:"Wer als Händler Erfolg hatte, konnte reich werden. Wer Pech hatte, verlor alles.",
+    woher:"Gesetze über Händler und Märkte, Münzfunde."}
+  ],
+  rb:{q:"Was dachten die Sorben über die fränkischen Händler und den Kaiser?",
+   o:[{t:"Sie mochten die Franken, weil sie gute Waren mitbrachten.",r:"mid",fb:"Kann sein – man handelte ja miteinander. Aber es gab auch Krieg."},
+      {t:"Sie hassten die Franken, weil der Kaiser Krieg gegen sie führte.",r:"mid",fb:"Kann auch sein – vor allem nach dem Kriegszug. Aber Belege von Sorben haben wir nicht."},
+      {t:"Das wissen wir kaum. Die Sorben schrieben selbst nichts auf.",r:"ok",fb:"Genau! Fast alles, was wir wissen, haben Franken geschrieben – oder es stammt aus Ausgrabungen."}]},
+  diary:{q:"Schreib 2–3 Sätze als Odo: Was war in diesem Jahr am gefährlichsten? Was denkst du über die Sorben?",
+   chips:["Am gefährlichsten war …","Über die Sorben denke ich …","Das Gesetz des Kaisers …","Ich musste …, weil …","Das wissen wir kaum: …"],
+   words:["Grenze","Saale","Sorben","Silber","Salz","Zoll","Gesetz","Handel","Gefahr","Krieg"]}
+ }
+};
+const ORDER = ["bauer","magd","moench","nonne","graf","haendler"];
+
+const VERG = {
+ event:"<b>Hungerjahre:</b> 792/793 und noch einmal 805/806 gibt es im Frankenreich schlechte Ernten. Getreide wird knapp und teuer. Der König legt Höchstpreise fest und verlangt von den Mächtigen, Arme zu ernähren.",
+ eventE:"<b>Hungerjahre:</b> 792/793 und 805/806 gibt es schlechte Ernten. Getreide ist knapp und teuer. Der König sagt: Die Reichen sollen den Armen helfen.",
+ cards:[
+  {t:"Wir haben Angst, dass das Saatgut nicht reicht und wir im nächsten Jahr nichts ernten.",a:"land"},
+  {t:"Jeden Tag stehen Hungrige vor unserem Tor. Wir teilen, obwohl unsere eigenen Vorräte knapp sind.",a:"kloster"},
+  {t:"Der König erwartet, dass ich die Armen in meinem Gebiet schütze. Sonst bin ich mein Amt los.",a:"oben"},
+  {t:"Wir bekommen nur das Essen, das der Hof uns gibt – und es wird jede Woche weniger.",a:"land"},
+  {t:"Wir schreiben die Hungersnot in das Jahrbuch, damit man sich später daran erinnert.",a:"kloster"},
+  {t:"Getreide ist jetzt viel wert. Ich könnte gut verdienen – aber der Kaiser hat Höchstpreise festgelegt.",a:"oben"}
+ ],
+ note:"Achtung: Was Bauern und Mägde gedacht haben, vermuten wir nur – sie haben nichts aufgeschrieben. Die Jahrbücher schrieben Mönche.",
+ q1:"Wie sah die Hungersnot aus den drei Sichten unterschiedlich aus?",
+ c1:["Für Bauern und Mägde …","Für das Kloster …","Grafen und Händler dagegen …","Anders als …"],
+ m1:"Für Bauern und Unfreie ging es ums nackte Überleben: Sie hatten kaum Vorräte und waren auf ihren Grundherrn angewiesen. Klöster mussten helfen, kamen aber selbst in Not; Mönche schrieben die Hungersnot auf. Grafen und Händler hatten mehr Vorräte oder Silber: Sie sollten helfen – konnten aber auch an der Not verdienen. Der König versuchte, mit Höchstpreisen und Befehlen zu helfen.",
+ q2:"Was wissen wir nicht?",
+ c2:["Das wissen wir nicht: …","Von den Bauern gibt es keine …","Die meisten Berichte schrieben …"],
+ m2:"Wir wissen kaum, was Bauern und Unfreie selbst über die Hungersnot dachten, weil sie nichts aufgeschrieben haben. Unser Wissen stammt aus Jahrbüchern von Mönchen und aus Gesetzen des Königs. Wie viele Menschen starben, wissen wir auch nicht genau.",
+ q3:"Hatten die Menschen damals eine Wahl?",
+ c3:["Eine Bauernfamilie konnte kaum …","Ein Graf oder eine Äbtissin konnte eher …","Am wenigsten Wahl hatten …","„Klug“ hieß im Spiel oft …"],
+ m3:"Die Möglichkeiten hingen vom Stand ab. Unfreie und Bauern konnten kaum frei entscheiden: Sie durften nicht wegziehen und mussten gehorchen. Grafen, Äbtissinnen oder Händler hatten mehr Spielraum – aber auch sie waren an König, Regel oder Gesetz gebunden. „Klug“ hieß im Spiel oft: sich anpassen, um zu überleben. Gerecht war das nicht immer."
+};
+
+const MERK = [
+ "Im Frankenreich um 800 lebten die meisten Menschen als Bauern in der Grundherrschaft. Sie bekamen Land und Schutz und mussten dafür Abgaben und Frondienste leisten.",
+ "Mönche und Nonnen lebten nach einer festen Regel (Benediktsregel). Klöster waren Orte des Gebets, der Arbeit, der Bildung und des Schreibens.",
+ "Grafen verwalteten im Auftrag des Königs eine Grafschaft. Sie sprachen Recht und führten die freien Männer in den Krieg. Königsboten kontrollierten sie.",
+ "Unfreie Mägde und Knechte hatten kaum Rechte. Händler waren frei, aber ihr Leben war unsicher – an der Ostgrenze trafen sie auf Slawen wie die Sorben.",
+ "Hunger traf alle – aber nicht alle gleich. Wie viel Wahl jemand hatte, hing vom Stand ab.",
+ "Wer sich in Menschen von damals hineinversetzt, muss ihre Werte und ihr Wissen beachten. Wo es keine Quellen gibt, sagen wir: Das wissen wir nicht."
+];
+
+const IMG = {
+ magd:`<svg viewBox="0 0 300 150" role="img" aria-label="Magd am Webstuhl">
+  <rect width="300" height="150" rx="12" fill="#efe2d6"/><rect x="0" y="118" width="300" height="32" fill="#bcae94"/>
+  <g transform="translate(150,20)"><rect x="0" y="0" width="8" height="100" fill="#8a6a40"/><rect x="92" y="0" width="8" height="100" fill="#8a6a40"/><rect x="0" y="4" width="100" height="6" fill="#8a6a40"/>
+  <g stroke="#c9b99a" stroke-width="2">${[14,24,34,44,54,64,74,84].map(x=>`<line x1="${x}" y1="10" x2="${x}" y2="80"/>`).join("")}</g>
+  <rect x="10" y="44" width="80" height="34" fill="#d9c7a3"/><path d="M10 52 h80 M10 60 h80 M10 68 h80" stroke="#b58b5a" stroke-width="2"/><rect x="0" y="78" width="100" height="6" fill="#8a6a40"/></g>
+  <g transform="translate(95,48)"><circle r="12" fill="#e9c4a0"/><path d="M-13 -2 Q-13 -16 0 -16 Q13 -16 13 -2 L13 4 L-13 4Z" fill="#a0522d"/><path d="M-18 14 L18 14 L24 70 L-24 70Z" fill="#8b6b4a"/><path d="M14 24 L52 34" stroke="#e9c4a0" stroke-width="6" stroke-linecap="round"/></g>
+  <g transform="translate(40,96)"><ellipse rx="14" ry="10" fill="#f2ead8"/><path d="M-6 -12 L0 -28 L6 -12" stroke="#8a6a40" stroke-width="3" fill="none"/></g></svg>`,
+ nonne:`<svg viewBox="0 0 300 150" role="img" aria-label="Nonne mit Schlüsselbund vor Vorratsfässern">
+  <rect width="300" height="150" rx="12" fill="#e2eeee"/><rect x="0" y="118" width="300" height="32" fill="#bcae94"/>
+  <path d="M30 30 Q30 8 60 8 Q90 8 90 30 V100 H30Z" fill="#cddede"/>
+  <g transform="translate(140,44)"><path d="M-20 -6 Q-20 -26 0 -26 Q20 -26 20 -6 L26 74 L-26 74Z" fill="#2b2b2b"/><path d="M-12 -6 Q-12 -18 0 -18 Q12 -18 12 -6 Q12 8 0 8 Q-12 8 -12 -6Z" fill="#fff"/><circle cy="-6" r="9" fill="#e9c4a0"/>
+  <path d="M-22 14 L22 14 L28 74 L-28 74Z" fill="#2f4f52"/><circle cx="14" cy="44" r="5" fill="none" stroke="#b8892c" stroke-width="2"/><path d="M14 49 v12 M14 56 h5 M14 60 h4" stroke="#b8892c" stroke-width="2"/></g>
+  <g fill="#8a6a40" stroke="#5b3d22" stroke-width="2"><ellipse cx="215" cy="96" rx="22" ry="24"/><ellipse cx="260" cy="96" rx="22" ry="24"/><ellipse cx="238" cy="56" rx="20" ry="22"/></g>
+  <g stroke="#5b3d22" stroke-width="2"><path d="M195 88 h40 M195 104 h40 M240 88 h40 M240 104 h40 M220 50 h36 M220 64 h36"/></g></svg>`,
+ haendler:`<svg viewBox="0 0 300 150" role="img" aria-label="Händler mit Ochsenkarren an einem Fluss">
+  <rect width="300" height="150" rx="12" fill="#e4ecd6"/><path d="M0 108 H300 V150 H0Z" fill="#9fbf6f"/><path d="M210 108 Q240 120 300 112 V150 H190Z" fill="#7aa6c4"/>
+  <g transform="translate(70,60)"><rect x="0" y="10" width="80" height="30" fill="#8a6a40" stroke="#5b3d22" stroke-width="2"/><rect x="6" y="-6" width="26" height="18" fill="#efe7d4" stroke="#b8a888"/><rect x="36" y="-4" width="20" height="16" fill="#c9a24a"/><rect x="58" y="-2" width="18" height="14" fill="#7a5a3a"/>
+  <circle cx="16" cy="44" r="12" fill="none" stroke="#5b3d22" stroke-width="4"/><circle cx="64" cy="44" r="12" fill="none" stroke="#5b3d22" stroke-width="4"/><path d="M80 24 H112" stroke="#5b3d22" stroke-width="4"/></g>
+  <g transform="translate(200,74)"><ellipse rx="24" ry="14" fill="#8b6b4a"/><circle cx="26" cy="-6" r="9" fill="#8b6b4a"/><path d="M30 -14 l6 -6 M22 -14 l-4 -7" stroke="#e8dcbc" stroke-width="3"/><path d="M-14 10 v18 M14 10 v18 M-6 10 v18 M6 10 v18" stroke="#8b6b4a" stroke-width="5"/></g>
+  <g transform="translate(40,58)"><circle r="11" fill="#e9c4a0"/><path d="M-12 -4 Q0 -16 12 -4" fill="#4f6b2f"/><path d="M-16 12 L16 12 L20 60 L-20 60Z" fill="#4f6b2f"/><path d="M14 24 L28 36" stroke="#e9c4a0" stroke-width="5" stroke-linecap="round"/></g></svg>`,
+
+ hero:`<svg viewBox="0 0 320 190" width="320" height="190" role="img" aria-label="Landschaft um 800 mit Dorf, Kloster und Pfalz">
+  <rect width="320" height="190" rx="16" fill="#cfe3ea"/><circle cx="270" cy="38" r="20" fill="#f3d27a"/>
+  <path d="M0 120 Q80 90 160 115 T320 105 V190 H0Z" fill="#9fbf6f"/><path d="M0 150 Q100 130 200 150 T320 145 V190 H0Z" fill="#7fa552"/>
+  <path d="M0 175 Q140 160 320 178" stroke="#7aa6c4" stroke-width="8" fill="none"/>
+  <g transform="translate(22,118)"><rect width="34" height="20" fill="#b58b5a"/><path d="M-4 0 L17 -16 L38 0Z" fill="#d9b55c"/><rect x="13" y="8" width="8" height="12" fill="#5b3d22"/></g>
+  <g transform="translate(66,126)"><rect width="26" height="16" fill="#b58b5a"/><path d="M-3 0 L13 -12 L29 0Z" fill="#d9b55c"/></g>
+  <g transform="translate(130,78)"><rect width="60" height="40" fill="#e8e1d1" stroke="#6b5a48"/><rect x="44" y="-26" width="16" height="26" fill="#e8e1d1" stroke="#6b5a48"/><path d="M42 -26 L52 -40 L62 -26Z" fill="#8a2b1d"/><path d="M-4 0 L30 -18 L64 0Z" fill="#8a2b1d"/><path d="M50 -50 v10 M45 -46 h10" stroke="#2b2118" stroke-width="2"/><rect x="24" y="20" width="12" height="20" fill="#5b3d22"/></g>
+  <g transform="translate(232,84)"><rect width="56" height="34" fill="#d8cfbd" stroke="#6b5a48"/><rect x="-6" y="-14" width="16" height="48" fill="#d8cfbd" stroke="#6b5a48"/><rect x="46" y="-14" width="16" height="48" fill="#d8cfbd" stroke="#6b5a48"/><path d="M-6 -14 h4 v-5 h4 v5 h4 v-5 h4 v5" stroke="#6b5a48" fill="none"/><path d="M46 -14 h4 v-5 h4 v5 h4 v-5 h4 v5" stroke="#6b5a48" fill="none"/><rect x="22" y="14" width="12" height="20" fill="#5b3d22"/><path d="M28 -6 v-16" stroke="#2b2118" stroke-width="2"/><path d="M28 -22 l14 4 l-14 4Z" fill="#b8892c"/></g>
+  <text x="38" y="164" font-size="12" font-family="Comic Sans MS, Comic Neue, sans-serif" fill="#2b2118" text-anchor="middle">Dorf</text>
+  <text x="160" y="140" font-size="12" font-family="Comic Sans MS, Comic Neue, sans-serif" fill="#2b2118" text-anchor="middle">Kloster</text>
+  <text x="260" y="140" font-size="12" font-family="Comic Sans MS, Comic Neue, sans-serif" fill="#2b2118" text-anchor="middle">Pfalz</text></svg>`,
+ bauer:`<svg viewBox="0 0 300 150" role="img" aria-label="Bauernpaar auf dem Feld">
+  <rect width="300" height="150" rx="12" fill="#e7efd6"/><path d="M0 105 H300 V150 H0Z" fill="#a98a5a"/>
+  <path d="M0 115 H300 M0 125 H300 M0 135 H300" stroke="#8d6f45" stroke-width="2"/>
+  <g transform="translate(95,40)"><circle cx="0" cy="0" r="12" fill="#e9c4a0"/><path d="M-12 -2 Q0 -18 12 -2" fill="#7a4f2a"/><path d="M-14 14 L14 14 L18 62 L-18 62Z" fill="#8a7a55"/><path d="M14 20 L40 60" stroke="#5b3d22" stroke-width="4"/><path d="M36 58 L48 64" stroke="#555" stroke-width="5"/></g>
+  <g transform="translate(180,42)"><circle cx="0" cy="0" r="12" fill="#e9c4a0"/><path d="M-14 -4 Q0 -20 14 -4 L14 6 L-14 6Z" fill="#f2ead8"/><path d="M-14 14 L14 14 L20 62 L-20 62Z" fill="#a15c3a"/><ellipse cx="26" cy="40" rx="12" ry="8" fill="#c9a24a"/></g>
+  <g transform="translate(250,92)"><ellipse rx="12" ry="8" fill="#fff"/><circle cx="10" cy="-8" r="5" fill="#fff"/><path d="M14 -8 l5 1 l-5 2Z" fill="#e8a33a"/></g></svg>`,
+ moench:`<svg viewBox="0 0 300 150" role="img" aria-label="Mönch am Schreibpult">
+  <rect width="300" height="150" rx="12" fill="#e6e1ee"/><path d="M40 20 Q40 0 70 0 Q100 0 100 20 V80 H40Z" fill="#cfc7de"/><path d="M200 20 Q200 0 230 0 Q260 0 260 20 V80 H200Z" fill="#cfc7de"/>
+  <rect x="0" y="118" width="300" height="32" fill="#bcae94"/>
+  <g transform="translate(120,46)"><circle cx="0" cy="0" r="13" fill="#e9c4a0"/><path d="M-13 -2 Q-13 -14 0 -14 Q13 -14 13 -2 Q8 -8 0 -8 Q-8 -8 -13 -2Z" fill="#6b4a2a"/><path d="M-20 14 Q0 6 20 14 L26 72 L-26 72Z" fill="#5a4a8a"/><path d="M-6 14 L0 30 L6 14" fill="#4a3c74"/></g>
+  <g transform="translate(170,70)"><path d="M0 0 L60 -12 L60 0 L0 12Z" fill="#8a6a40"/><rect x="28" y="12" width="6" height="40" fill="#8a6a40"/><path d="M6 0 L54 -10 L54 -6 L6 4Z" fill="#fbf4e2"/><path d="M14 -2 h30 M14 1 h26" stroke="#2b2118" stroke-width="1"/></g>
+  <path d="M138 80 L172 64" stroke="#e9c4a0" stroke-width="6" stroke-linecap="round"/><path d="M170 64 L182 50" stroke="#fff" stroke-width="2"/></svg>`,
+ graf:`<svg viewBox="0 0 300 150" role="img" aria-label="Graf mit Schwert vor einer Burg">
+  <rect width="300" height="150" rx="12" fill="#f0e2d8"/><path d="M0 112 H300 V150 H0Z" fill="#9fbf6f"/>
+  <g transform="translate(190,30)"><rect width="80" height="82" fill="#d8cfbd" stroke="#6b5a48"/><path d="M0 0 h8 v-8 h8 v8 h8 v-8 h8 v8 h8 v-8 h8 v8 h8 v-8 h8 v8 h8 v-8 h8 v8" stroke="#6b5a48" fill="#d8cfbd"/><rect x="30" y="50" width="20" height="32" fill="#5b3d22"/><path d="M40 -8 v-18" stroke="#2b2118" stroke-width="2"/><path d="M40 -26 l16 5 l-16 5Z" fill="#8a2b1d"/></g>
+  <g transform="translate(100,40)"><circle cx="0" cy="0" r="13" fill="#e9c4a0"/><path d="M-13 -4 Q0 -18 13 -4" fill="#5b3d22"/><path d="M-6 10 Q0 18 6 10" fill="#5b3d22"/><path d="M-22 14 L22 14 L28 72 L-28 72Z" fill="#8a2b1d"/><path d="M-22 14 L-34 72 L-26 72 L-14 18Z" fill="#b8892c"/><path d="M22 30 L22 76" stroke="#777" stroke-width="5"/><path d="M14 32 h16" stroke="#5b3d22" stroke-width="4"/></g></svg>`
+};
+
+/* =========================================================
+   Zustand
+   ========================================================= */
+const PARAMS = new URLSearchParams(location.search);
+const ALLOWED = PARAMS.get("rollen") ? PARAMS.get("rollen").split(",").map(s=>s.trim()).filter(k=>ROLES[k]) : ORDER.slice();
+const LEVELS = {
+ leicht:{n:"Leicht",d:"Höhere Startwerte, 2× Rat holen, letzte Entscheidung änderbar",add:2,jok:2,undo:true},
+ normal:{n:"Normal",d:"1× Rat holen, letzte Entscheidung änderbar",add:0,jok:1,undo:true},
+ schwer:{n:"Schwer",d:"Niedrigere Startwerte, kein Rat, nach dem Scheitern nur Neustart",add:-1,jok:0,undo:false}
+};
+const FORCED_LEVEL = LEVELS[PARAMS.get("stufe")] ? PARAMS.get("stufe") : null;
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function ordOf(R,i,n){if(!R.ord)R.ord={};if(!R.ord[i]||R.ord[i].length!==n){R.ord[i]=shuf([...Array(n).keys()]);try{save();}catch(e){}}return R.ord[i];}
+function curLevel(){return FORCED_LEVEL||(S&&S.level)||"normal";}
+function freshRole(k,deaths){const L=LEVELS[curLevel()];const m={};for(const key in ROLES[k].start)m[key]=Math.max(1,Math.min(10,ROLES[k].start[key]+L.add));
+  return {i:0,ans:[],fbs:[],dl:[],hist:[],flags:{},m,dead:null,deadAt:null,deaths:deaths||0,rb:null,diary:"",done:false,intro:false,lv:curLevel(),jok:L.jok,jk:{},ord:Object.assign({},ROLES[k].sits.map(x=>shuf(x.o.map((_,j)=>j)))),fate:{k:Math.floor(Math.random()*ROLES[k].fate.length),done:false,rolled:false,dl:null},end:null};}
+function fresh(){const r={};ORDER.forEach(k=>r[k]=freshRole(k));return {names:["",""],level:"normal",screen:"start",cur:null,bgOpen:[],roles:r,verg:{assign:{},checked:false,a1:"",a2:"",shown1:false,shown2:false},unlocked:false,best:{},fs:1,einfach:false,clevel:null};}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.roles){ORDER.forEach(k=>{if(!s.roles[k])s.roles[k]=freshRole(k);});return s;}}catch(e){}return null;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var S = null;
+S = load() || fresh();
+
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function g(text){return String(text).replace(/\{\{([^}|]+)(?:\|([^}]+))?\}\}/g,(m,w,k)=>{k=k||w.toLowerCase();return GL[k]?`<span class="gl" data-k="${k}" tabindex="0">${w}</span>`:w;});}
+function plain(html){const d=document.createElement("div");d.innerHTML=g(html).replace(/<br>/g," ");return d.textContent;}
+function team(){const n=S.names.filter(x=>x.trim());return n.length?n.join(" & "):"";}
+function pname(i){return S.names[i]&&S.names[i].trim()?S.names[i].trim():"Spieler "+(i+1);}
+function rolesIn(col){return ALLOWED.filter(k=>ROLES[k].col===col);}
+function usedCols(){return Object.keys(COLS).filter(c=>rolesIn(c).length);}
+function vergOpen(){return usedCols().every(c=>rolesIn(c).some(k=>S.roles[k].done));}
+function starN(k){const R=S.roles[k];if(!R.done)return 0;const P=ROLES[k];const avg=P.meters.reduce((s,m)=>s+R.m[m.k],0)/P.meters.length;return R.deaths===0&&avg>=5?3:R.deaths<=1?2:1;}
+function starsFor(k){const n=starN(k);return "★".repeat(n)+"☆".repeat(3-n);}
+function endOf(k){const R=S.roles[k],P=ROLES[k];if(R.end===null||R.end===undefined)return null;return P.ends[R.end];}
+function go(scr,k){stopCup();try{speechSynthesis.cancel();}catch(e){}S.screen=scr;if(k)S.cur=k;save();render();window.scrollTo(0,0);}
+
+/* ---------- Differenzierung: Schrift, einfache Sprache, Vorlesen ---------- */
+function fontStep(d){S.fs=Math.max(0.85,Math.min(1.45,Math.round((S.fs+d*0.15)*100)/100));save();applyUi();}
+function toggleEinfach(){S.einfach=!S.einfach;save();render();}
+function applyUi(){$("#app").style.zoom=S.fs;$("#einfBtn").classList.toggle("on",!!S.einfach);$("#einfBtn").textContent=S.einfach?"Einfache Sprache: an":"Einfache Sprache";}
+function readScreen(){try{if(speechSynthesis.speaking){speechSynthesis.cancel();return;}}catch(e){}
+  const parts=[...document.querySelectorAll("#app [data-read]")].filter(el=>el.offsetParent!==null).map(el=>el.textContent.replace(/\s+/g," ").trim()).filter(Boolean);
+  speak(parts.join(". "));}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=S.einfach?0.85:0.95;speechSynthesis.speak(u);}catch(e){}}
+
+/* =========================================================
+   Anzeige
+   ========================================================= */
+function render(){
+  $("#teamLbl").textContent=team()?"Team: "+team():"";
+  $("#hdrOverview").style.display=(S.screen==="start")?"none":"";
+  const f={start:vStart,hintergrund:vBg,uebersicht:vOverview,rolle:vIntro,sit:vSit,schicksal:vFate,tod:vTod,rueckblick:vRb,diary:vDiary,vergleich:vVerg,ende:vEnde,spiel:vCup,lehrkraft:vTeacher}[S.screen]||vStart;
+  const a=$("#app");a.innerHTML=f();bindGl(a);applyUi();
+  if(S.screen==="vergleich")bindVerg();
+  if(S.screen==="diary")bindDiary();
+  if(S.screen==="spiel")afterCupRender();
+}
+function lvlPicker(cur,fn){return `<div class="lvl">${Object.keys(LEVELS).map(l=>`<button class="${cur===l?"on":""}" onclick="${fn}('${l}')"><span>${LEVELS[l].n}</span></button>`).join("")}</div><p class="small mute" style="margin-top:6px">${LEVELS[cur].d}</p>`;}
+function setLevel(l){const n1=$("#n1"),n2=$("#n2");if(n1)S.names=[n1.value.trim(),n2.value.trim()];S.level=l;save();render();}
+
+function vStart(){
+  return `<div class="card"><div class="hero">${IMG.hero}<div style="flex:1 1 300px">
+   <h1 data-read>Überleben im Frankenreich</h1>
+   <p data-read>Reist zu zweit in die Zeit um 800. Versucht, als Bauernfamilie, Magd, Mönch, Nonne, Graf oder Händler zu überleben.</p>
+   <p data-read>Jede Entscheidung verändert eure Werte. Fällt ein Wert auf null, ist die Rolle vorbei. Wer wie ein Mensch von damals denkt, hat bessere Chancen!</p>
+   <p class="mute small">Dauer: etwa 45 Minuten · Wechselt euch ab: Einer liest vor, der andere tippt.</p></div></div>
+   <h3>Wie heißt ihr?</h3>
+   <div class="names"><input id="n1" placeholder="Name 1" value="${esc(S.names[0])}" maxlength="20"><input id="n2" placeholder="Name 2" value="${esc(S.names[1])}" maxlength="20"></div>
+   ${FORCED_LEVEL?`<p class="small">Schwierigkeit: <b>${LEVELS[FORCED_LEVEL].n}</b> (von der Lehrkraft eingestellt)</p>`:`<h3>Wie schwer soll es sein?</h3>${lvlPicker(curLevel(),"setLevel")}`}
+   <div class="right"><button class="btn" onclick="startGo()">Los geht's →</button></div></div>
+   <div class="card small mute">Hilfen oben: <b>A− / A+</b> Schriftgröße · <b>Einfache Sprache</b> · <b>🔊 Vorlesen</b> · <b>Wörterbuch</b>. Wörter mit <span class="gl" data-k="frankenreich">gepunkteter Linie</span> könnt ihr antippen.</div>`;
+}
+function startGo(){S.names=[$("#n1").value.trim(),$("#n2").value.trim()];if(!S.names[0]&&!S.names[1]){$("#n1").focus();$("#n1").placeholder="Bitte Namen eintragen";return;}
+  ORDER.forEach(k=>{const R=S.roles[k];if(!R.intro&&!R.done&&R.i===0)S.roles[k]=freshRole(k);});
+  go(S.bgOpen.length>=BG.length?"uebersicht":"hintergrund");}
+
+function vBg(){const n=S.bgOpen.length;
+  return `<h2 data-read>Schritt 1: Bevor ihr reist</h2><p data-read>Deckt alle fünf Karten auf und lest sie euch gegenseitig vor. Das Wissen hilft euch beim Überleben!</p>
+  <div class="bg-grid">${BG.map((c,i)=>`<div class="flip ${S.bgOpen.includes(i)?"open":""}" onclick="flipBg(event,${i})"><span class="num">${i+1}/5</span><div class="front" data-read>${c.f}<small>${c.s}</small></div><div class="back" data-read>${g(S.einfach&&c.be?c.be:c.b)}</div></div>`).join("")}</div>
+  <p class="right" style="margin-top:14px"><span class="mute small">${n} von ${BG.length} aufgedeckt</span> &nbsp; <button class="btn" ${n<BG.length?"disabled":""} onclick="go('uebersicht')">Weiter zu den Rollen →</button></p>`;
+}
+function flipBg(e,i){if(e.target.closest(".gl"))return;if(!S.bgOpen.includes(i))S.bgOpen.push(i);save();render();}
+
+function roleCard(k){const R=S.roles[k],P=ROLES[k];
+  const tode=R.deaths?` · ${R.deaths}× gescheitert`:"";const E=endOf(k);
+  const st=R.done?`<span class="st" style="color:var(--ok)">Überlebt <span class="stars">${starsFor(k)}</span>${tode}${E?`<br>Ende: ${esc(E.h)}`:""}</span>`:(R.i>0||R.intro)?`<span class="st" style="color:var(--mid)">Unterwegs (${R.i}/${P.sits.length})${tode}</span>`:`<span class="st mute">Noch offen</span>`;
+  return `<button class="role ${R.done?"done":""}" onclick="openRole('${k}')">${IMG[k]}<h3 style="color:${P.color}" data-read>${P.name}: ${P.who}</h3><span class="small" data-read>${P.goal}</span>${st}</button>`;}
+function vOverview(){
+  const cols=usedCols();const vd=vergOpen();
+  return `<h2 data-read>Schritt 2 und 3: Überleben</h2>
+  <p data-read>Spielt <b>aus jeder Spalte eine Rolle</b>. Ihr seid schnell fertig? Dann spielt auch die zweite Rolle einer Spalte. Fragt euch immer: <i>Was hätte ein Mensch um 800 getan?</i></p>
+  <div class="cols">${cols.map(c=>{const done=rolesIn(c).some(k=>S.roles[k].done);return `<div class="col"><h3 class="colh">${COLS[c]} ${done?"✓":""}</h3><div class="roles">${rolesIn(c).map(roleCard).join("")}</div></div>`;}).join("")}</div>
+  <div class="row" style="margin-top:16px">
+   <div class="card"><h3>Schritt 4: Vergleichen</h3><p class="small">Ein Ereignis – mehrere Sichten.</p><button class="btn ${vd?"":"sec"}" ${vd?"":"disabled"} onclick="go('vergleich')">${vd?"Zum Vergleich →":"Erst aus jeder Spalte eine Rolle"}</button></div>
+   <div class="card"><h3>Abschluss & Wettkampf</h3><p class="small">Merksätze, Reisepass und der Wettkampf am Königshof.</p><button class="btn ${S.verg.checked?"gold":"sec"}" ${S.verg.checked?"":"disabled"} onclick="go('ende')">${S.verg.checked?"Zum Abschluss →":"Erst vergleichen"}</button></div>
+  </div>
+  <p class="small"><button class="mehrbtn" onclick="go('hintergrund')">Hintergrund-Karten nochmal ansehen</button></p>`;
+}
+function openRole(k){const R=S.roles[k];S.cur=k;
+  if(R.done){go("rueckblick",k);return;}
+  if(!R.intro){S.roles[k]=freshRole(k,R.deaths);go("rolle",k);return;}
+  if(R.dead){go("tod",k);return;}
+  if(R.i===FATE_AT&&!R.fate.done){go("schicksal",k);return;}
+  if(R.i>=ROLES[k].sits.length){go("rueckblick",k);return;}
+  go("sit",k);}
+
+function meterHTML(k,dl){const P=ROLES[k],R=S.roles[k];
+  return `<div class="meters">${P.meters.map(m=>{const v=R.m[m.k],d=dl&&dl[m.k];
+    return `<div class="meter ${v<=2?"low":""}"><div class="ml"><span>${m.i} ${m.n}${d?`<span class="dl ${d>0?"p":"m"}">${d>0?"+":""}${d}</span>`:""}</span><span>${v}/10</span></div><div class="mb"><i style="width:${v*10}%;background:${m.c}"></i></div></div>`;}).join("")}</div>`;}
+function chgHTML(k,dl){const P=ROLES[k];return P.meters.filter(m=>dl&&dl[m.k]).map(m=>`<span class="chg ${dl[m.k]>0?"p":"m"}">${m.i} ${m.n} ${dl[m.k]>0?"+":""}${dl[m.k]}</span>`).join("")||`<span class="chg">keine Änderung</span>`;}
+
+function vIntro(){const k=S.cur,P=ROLES[k],R=S.roles[k],L=LEVELS[R.lv];
+  return `<div class="card"><div class="row"><div style="flex:1 1 280px">${IMG[k]}</div><div style="flex:2 1 320px"><span class="tag" style="background:${P.color};color:#fff">Rolle: ${P.name}</span><h2 style="color:${P.color}" data-read>Das seid ihr</h2><p data-read>${g(S.einfach?P.ie:P.intro)}</p></div></div>
+  <div class="sowar"><p data-read><b>Euer Ziel:</b> ${P.goal}</p><p data-read><b>So geht's:</b> Ihr habt drei Werte. Jede Entscheidung kann sie erhöhen oder senken. Manchmal wirkt eine Entscheidung erst später! Unterwegs würfelt ihr einmal: Das Schicksal kann helfen oder schaden. Fällt ein Wert auf 0, ist die Rolle vorbei.</p><p data-read><b>Achtung:</b> „Klug“ heißt hier: Es hilft, in der Welt von damals zu überleben. Gerecht war es nicht immer!</p>
+  <p class="small">Stufe <b>${L.n}</b>: ${L.d}.</p>
+  ${meterHTML(k)}
+  <div class="legend"><span class="badge ok">klug</span><span class="badge mid">geht so</span><span class="badge bad">gefährlich</span><span class="badge ana">gab es nicht / heutiges Denken</span></div></div>
+  <p class="right" style="margin-top:14px"><button class="btn" style="background:${P.color}" onclick="S.roles.${k}.intro=true;go('sit')">Los geht's →</button></p></div>`;
+}
+
+function effect(R,o){
+  if(o.alt){const a=o.alt;let hit=false;
+    if(a.m!==undefined)hit=R.m[a.m]>=a.min;
+    if(a.f!==undefined)hit=R.flags[a.f]===a.v;
+    if(hit)return {fx:a.fx,fb:a.fb,hit:true};}
+  return {fx:o.fx||{},fb:o.fb};
+}
+function applyFx(R,fx){const dl={};for(const key in fx){const b=R.m[key];R.m[key]=Math.max(0,Math.min(10,b+fx[key]));dl[key]=R.m[key]-b;}return dl;}
+function deadKey(k){const R=S.roles[k];const d=ROLES[k].meters.find(m=>R.m[m.k]<=0);return d?d.k:null;}
+
+function vSit(){const k=S.cur,P=ROLES[k],R=S.roles[k],i=Math.min(R.i,P.sits.length-1),s=P.sits[i];const a=R.ans[i];const answered=a!==undefined;
+  const reader=pname(i%2),tapper=pname((i+1)%2);const showRat=!answered&&R.jk[i];
+  const prog=P.sits.map((_,j)=>`<span class="${j<i?"d":j===i?"c":""}"></span>`).join("");
+  let opts;
+  if(s.ev&&!answered) opts=`<button class="btn" style="background:${P.color}" onclick="choose(0)">Was passiert? →</button>`;
+  else if(s.ev) opts="";
+  else opts=ordOf(R,i,s.o.length).map((j,pos)=>{const o=s.o[j];
+    if(!answered)return `<button class="opt ${showRat?o.r:""}" onclick="choose(${j})"><span class="k">${"ABC"[pos]}</span><span data-read>${g(ot(o))}${showRat?`<span class="fb"><span class="badge ${o.r}">${RLAB[o.r]}</span></span>`:""}</span></button>`;
+    if(j!==a)return `<div class="opt"><span class="k">${"ABC"[pos]}</span><span>${g(ot(o))}</span></div>`;
+    return `<div class="opt chosen ${o.r}"><span class="k">${"ABC"[pos]}</span><span>${g(ot(o))}<span class="fb" data-read><span class="badge ${o.r}">${RLAB[o.r]}</span> ${g(fbOf(k,i))}</span></span></div>`;}).join("");
+  const joker=(!answered&&!s.ev&&!R.jk[i]&&R.jok>0)?`<p><button class="joker" onclick="useJoker()">💡 ${P.rat} (noch ${R.jok}×)</button></p>`:"";
+  const sowar=`<b>So war es:</b> ${g(s.so)}<div class="woher"><b>Woher wissen wir das?</b> ${g(s.woher)}</div>`;
+  return `<div class="who"><span class="tag" style="background:${P.color};color:#fff">${P.name}</span><span class="season">${s.s}</span> Vorlesen: <b>${esc(reader)}</b> · Tippen: <b>${esc(tapper)}</b></div>
+  <div class="prog">${prog}</div>
+  ${meterHTML(k,answered?R.dl[i]:null)}
+  <div class="card"><p class="sit" data-read>${g(S.einfach&&s.e?s.e:s.t)}</p>${s.ev?"":`<p class="q" data-read>${s.q}</p>`}${joker}<div class="opts">${opts}</div>
+  ${answered?`${s.ev?`<p class="sit" data-read><b>${g(fbOf(k,i))}</b></p>`:""}<div>${chgHTML(k,R.dl[i])}</div>
+  ${S.einfach?`<p style="margin-top:10px"><button class="btn sec" onclick="this.parentNode.nextElementSibling.classList.add('show');this.parentNode.remove()">Mehr erfahren: So war es</button></p><div class="sowar mehrwrap">${sowar}</div>`:`<div class="sowar" data-read>${sowar}</div>`}
+  <p class="right" style="margin-top:14px"><button class="btn" style="background:${R.dead?"#2b2118":P.color}" id="nextBtn" onclick="nextSit()">${R.dead?"Was ist passiert? →":i+1<P.sits.length?"Weiter →":"Geschafft! →"}</button></p>`:""}</div>`;
+}
+function useJoker(){const R=S.roles[S.cur];if(R.jok<=0)return;R.jok--;R.jk[R.i]=true;save();render();}
+function choose(j){const k=S.cur,R=S.roles[k],P=ROLES[k],s=P.sits[R.i];if(R.ans[R.i]!==undefined)return;
+  R.hist[R.i]={m:{...R.m},flags:{...R.flags},jok:R.jok};
+  const o=s.o[j],e=effect(R,o);const dl=applyFx(R,e.fx);
+  if(o.set)Object.assign(R.flags,o.set);
+  R.ans[R.i]=j;R.fbs[R.i]=e.fb;R.dl[R.i]=dl;if(!R.hit)R.hit={};R.hit[R.i]=!!e.hit;
+  R.dead=deadKey(k);R.deadAt=R.dead?"sit":null;
+  save();render();setTimeout(()=>{const b=$("#nextBtn");if(b)b.scrollIntoView({behavior:"smooth",block:"center"});},60);}
+function nextSit(){const k=S.cur,R=S.roles[k];if(R.dead){go("tod");return;}R.i++;
+  if(R.i===FATE_AT&&!R.fate.done){save();go("schicksal");return;}
+  if(R.i>=ROLES[k].sits.length){finishRole(k);return;}
+  save();go("sit");}
+function finishRole(k){const R=S.roles[k],P=ROLES[k];R.end=P.ends.findIndex(e=>e.c(R.m));save();go("rueckblick",k);}
+
+/* ---------- Schicksal (Würfel) ---------- */
+function vFate(){const k=S.cur,P=ROLES[k],R=S.roles[k],F=P.fate[R.fate.k];
+  if(!R.fate.rolled)return `<div class="who"><span class="tag" style="background:${P.color};color:#fff">${P.name}</span></div>${meterHTML(k)}
+   <div class="card" style="text-align:center"><h2 data-read>Das Schicksal entscheidet!</h2><p data-read>Nicht alles hatten die Menschen damals selbst in der Hand. Würfelt, was passiert.</p>
+   <div class="dice" id="dice">🎲</div><p style="margin-top:12px"><button class="btn gold" id="rollBtn" onclick="rollFate()">Würfeln</button></p></div>`;
+  return `<div class="who"><span class="tag" style="background:${P.color};color:#fff">${P.name}</span></div>${meterHTML(k,R.fate.dl)}
+   <div class="card" style="text-align:center"><div class="dice">🎲</div><h2 data-read>${esc(F.h)}</h2><p class="sit" data-read>${esc(F.t)}</p><div>${chgHTML(k,R.fate.dl)}</div>
+   <p class="small mute" style="margin-top:10px" data-read>Wetter, Krankheit, Unfälle: Ob jemand überlebte, hing damals auch von Glück ab.</p>
+   <p style="margin-top:12px"><button class="btn" style="background:${R.dead?"#2b2118":P.color}" onclick="${R.dead?"go('tod')":"go('sit')"}">${R.dead?"Was ist passiert? →":"Weiter →"}</button></p></div>`;}
+function rollFate(){const b=$("#rollBtn");if(b)b.disabled=true;const d=$("#dice");if(d)d.classList.add("roll");
+  setTimeout(()=>{const k=S.cur,R=S.roles[k],F=ROLES[k].fate[R.fate.k];R.fate.rolled=true;R.fate.done=true;R.fate.dl=applyFx(R,F.fx);R.dead=deadKey(k);R.deadAt=R.dead?"fate":null;save();render();},900);}
+
+function vTod(){const k=S.cur,P=ROLES[k],R=S.roles[k];const E=P.ende[R.dead]||{tot:true,h:"Vorbei",t:""};const m=P.meters.find(x=>x.k===R.dead);const canUndo=LEVELS[R.lv].undo;
+  return `<div class="tod"><div class="big">${E.tot?"☠":"✖"}</div><h2 data-read>${E.tot?"Gestorben":"Spiel vorbei"}: ${E.h}</h2><p data-read>${m?m.i+" "+m.n+" ist auf 0 gefallen.":""}</p><p data-read>${esc(E.t)}</p>
+  <p class="small" style="opacity:.8">So erging es damals vielen Menschen. Ihr dürft es noch einmal versuchen.</p>
+  <p style="margin-top:14px">${canUndo?`<button class="btn gold" onclick="undoLast()">Letzte Entscheidung ändern</button> `:""}<button class="btn sec" onclick="restartRole()">Rolle neu beginnen</button></p>
+  ${canUndo?"":`<p class="small" style="opacity:.8">Stufe „Schwer“: Ändern ist nicht möglich.</p>`}</div>`;}
+function undoLast(){const k=S.cur,R=S.roles[k];if(!LEVELS[R.lv].undo)return;
+  const j=R.deadAt==="fate"?FATE_AT-1:R.i;const h=R.hist[j];
+  if(h){R.m={...h.m};R.flags={...h.flags};R.jok=h.jok;}
+  R.i=j;R.ans.length=j;R.fbs.length=j;R.dl.length=j;
+  if(j<FATE_AT){R.fate.done=false;R.fate.rolled=false;R.fate.dl=null;}
+  R.dead=null;R.deadAt=null;R.deaths++;save();go("sit");}
+function restartRole(){const k=S.cur,R=S.roles[k];S.roles[k]=freshRole(k,R.deaths+1);S.roles[k].intro=true;save();go("sit");}
+
+/* ---------- Ende der Rolle: Urkunde, Nachdenken ---------- */
+function urkundeHTML(k){const P=ROLES[k],R=S.roles[k],E=endOf(k)||{h:"",t:""};
+  return `<div class="urk"><p class="small mute">Urkunde</p><h2 style="color:${P.color}" data-read>${esc(E.h)}</h2>
+  <p data-read>${esc(team()||"Ihr")} ${S.names.filter(x=>x.trim()).length>1?"haben":"hat"} als <b>${esc(P.who)}</b> (${P.name}) im Frankenreich überlebt.</p>
+  <p data-read>${esc(E.t)}</p><p class="stars" style="font-size:30px">${"★".repeat(Math.max(1,starNow(k)))}${"☆".repeat(3-Math.max(1,starNow(k)))}</p>
+  <p class="small mute">Stufe: ${LEVELS[R.lv].n} · ${R.deaths?R.deaths+"× gescheitert":"ohne zu scheitern"}${R.done&&roleScore(k)?` · <b>${roleScore(k).pkt} Punkte</b>`:""}</p></div>`;}
+function starNow(k){const R=S.roles[k],P=ROLES[k];const avg=P.meters.reduce((s,m)=>s+R.m[m.k],0)/P.meters.length;return R.deaths===0&&avg>=5?3:R.deaths<=1?2:1;}
+function vRb(){const k=S.cur,P=ROLES[k],R=S.roles[k],Q=P.rb;const a=R.rb;
+  return `<div class="card"><span class="tag" style="background:${P.color};color:#fff">${P.name}</span>
+  <h2 style="color:${P.color}" data-read>Geschafft – ihr habt überlebt!</h2>${meterHTML(k)}
+  ${urkundeHTML(k)}<p class="right" style="margin-top:8px"><button class="btn sec" onclick="printUrkunde('${k}')">Urkunde drucken</button></p>
+  <h3 style="margin-top:14px">Zum Nachdenken</h3><p class="q" data-read>${esc(Q.q)}</p><div class="opts">${ordOf(R,"rb",Q.o.length).map((j,pos)=>{const o=Q.o[j];return a===null||a===undefined?`<button class="opt" onclick="pickRb(${j})"><span class="k">${"ABC"[pos]}</span><span data-read>${esc(o.t)}</span></button>`:`<div class="opt ${j===a?"chosen":""} ${o.r}" style="opacity:1"><span class="k">${"ABC"[pos]}</span><span>${esc(o.t)}<span class="fb" data-read><b>${o.r==="ok"?"Stimmt!":"Vorsicht:"}</b> ${esc(o.fb)}</span></span></div>`;}).join("")}</div>
+  ${a!==null&&a!==undefined?`<p class="right" style="margin-top:14px"><button class="btn" style="background:${P.color}" onclick="go('diary')">${R.done?"Tagebuch ansehen →":"Zum Tagebuch →"}</button></p>`:""}</div>`;}
+function pickRb(j){S.roles[S.cur].rb=j;save();render();}
+
+function vDiary(){const k=S.cur,P=ROLES[k],R=S.roles[k];
+  return `<div class="card"><span class="tag" style="background:${P.color};color:#fff">${P.name}</span>
+  <h2 style="color:${P.color}" data-read>Tagebuch: ${P.who}</h2>
+  <p data-read><b>${P.diary.q}</b></p>
+  <p class="small mute">Schreibt, wie die Person damals dachte – nicht, wie ihr heute denkt.</p>
+  <p class="small"><b>Satzanfänge</b> (antippen):</p><div class="chips">${P.diary.chips.map(c=>`<button class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  <p class="small"><b>Wortspeicher</b> (antippen):</p><div class="words">${P.diary.words.map(w=>`<button class="word" data-c="${esc(w)}">${esc(w)}</button>`).join("")}</div>
+  <textarea id="diaryTx" placeholder="Hier schreiben …" style="margin-top:10px">${esc(R.diary)}</textarea>
+  <p class="small" id="diaryHint"></p>
+  <p class="right"><button class="btn" style="background:${P.color}" onclick="finishDiary()">${R.done?"Speichern & zurück":"Rolle abschließen ✓"}</button></p></div>`;}
+function bindDiary(){const ta=$("#diaryTx");document.querySelectorAll(".chip,.word").forEach(b=>b.onclick=()=>insertAt(ta,b.dataset.c+" "));ta.oninput=()=>{S.roles[S.cur].diary=ta.value;save();};}
+function insertAt(ta,txt){const s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??ta.value.length;const pre=ta.value.slice(0,s);const sep=pre&&!/\s$/.test(pre)?" ":"";ta.value=pre+sep+txt+ta.value.slice(e);const p=(pre+sep+txt).length;ta.focus();ta.setSelectionRange(p,p);ta.dispatchEvent(new Event("input"));}
+function finishDiary(){const k=S.cur,R=S.roles[k];R.diary=$("#diaryTx").value;if(R.diary.trim().length<25){$("#diaryHint").innerHTML="<b style='color:var(--no)'>Schreibt mindestens zwei kurze Sätze.</b>";return;}R.done=true;save();go("uebersicht");}
+
+/* ---------- Vergleich ---------- */
+const VLAB={land:"Bauer/Magd",kloster:"Mönch/Nonne",oben:"Graf/Händler"};
+function vVerg(){const V=S.verg;
+  const cards=VERG.cards.map((c,i)=>{const sel=V.assign[i];const cl=V.checked?(sel===c.a?"vok":"vbad"):"";
+    return `<div class="vcard ${cl}"><div class="txt" data-read>„${esc(c.t)}“${V.checked&&sel!==c.a?`<br><span class="small"><b>Richtig: ${VLAB[c.a]}</b></span>`:""}</div><div class="pick">${Object.keys(VLAB).map(k=>`<button class="${sel===k?"on":""}" ${V.checked?"disabled":""} data-i="${i}" data-k="${k}">${VLAB[k]}</button>`).join("")}</div></div>`;}).join("");
+  const all=VERG.cards.every((_,i)=>V.assign[i]);const right=VERG.cards.filter((c,i)=>V.assign[i]===c.a).length;
+  return `<h2 data-read>Schritt 4: Ein Ereignis – drei Sichten</h2><p data-read>Ihr habt Menschen aus verschiedenen Ständen gespielt. Wie erlebten sie dasselbe Ereignis?</p>
+  <div class="card"><p class="sit" data-read>${g(S.einfach&&VERG.eventE?VERG.eventE:VERG.event)}</p></div>
+  <div class="card"><h3 data-read>a) Wer sagt was? Ordnet zu.</h3>${cards}
+   ${V.checked?`<p data-read><b>${right} von ${VERG.cards.length} richtig.</b> ${esc(VERG.note)}</p>`:`<p class="right"><button class="btn" ${all?"":"disabled"} onclick="S.verg.checked=true;save();render()">Prüfen</button></p>`}</div>
+  ${V.checked?`<div class="card"><h3 data-read>b) ${VERG.q1}</h3><div class="chips">${VERG.c1.map(c=>`<button class="chip" data-t="v1" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+   <textarea id="v1" placeholder="Schreibt 2–3 Sätze …">${esc(V.a1)}</textarea>
+   <p><button class="btn sec" id="m1b" onclick="showM(1)">Mit Musterantwort vergleichen</button></p><div class="muster ${V.shown1?"show":""}" id="m1">${esc(VERG.m1)}</div></div>
+  <div class="card"><h3 data-read>c) ${VERG.q2}</h3><div class="chips">${VERG.c2.map(c=>`<button class="chip" data-t="v2" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+   <textarea id="v2" placeholder="Schreibt 1–2 Sätze …">${esc(V.a2)}</textarea>
+   <p><button class="btn sec" id="m2b" onclick="showM(2)">Mit Musterantwort vergleichen</button></p><div class="muster ${V.shown2?"show":""}" id="m2">${esc(VERG.m2)}</div></div>
+  <div class="card"><h3 data-read>d) ${VERG.q3}</h3><div class="chips">${VERG.c3.map(c=>`<button class="chip" data-t="v3" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+   <textarea id="v3" placeholder="Schreibt 2–3 Sätze …">${esc(V.a3||"")}</textarea>
+   <p><button class="btn sec" id="m3b" onclick="showM(3)">Mit Musterantwort vergleichen</button></p><div class="muster ${V.shown3?"show":""}" id="m3">${esc(VERG.m3)}</div></div>
+  <p class="right"><button class="btn gold" onclick="go('ende')">Zum Abschluss →</button></p>`:""}`;}
+function bindVerg(){document.querySelectorAll(".vcard .pick button").forEach(b=>b.onclick=()=>{S.verg.assign[b.dataset.i]=b.dataset.k;save();render();});
+  document.querySelectorAll(".chip[data-t]").forEach(b=>b.onclick=()=>insertAt($("#"+b.dataset.t),b.dataset.c+" "));
+  const v1=$("#v1"),v2=$("#v2");if(v1){v1.oninput=()=>{S.verg.a1=v1.value;save();};v2.oninput=()=>{S.verg.a2=v2.value;save();};const v3=$("#v3");if(v3)v3.oninput=()=>{S.verg.a3=v3.value;save();};}}
+function showM(n){const v=S.verg["a"+n]||"";if(v.trim().length<20){const b=$("#m"+n+"b");b.textContent="Erst selbst 1–2 Sätze schreiben!";setTimeout(()=>b.textContent="Mit Musterantwort vergleichen",1800);return;}S.verg["shown"+n]=true;save();$("#m"+n).classList.add("show");}
+
+
+/* ---------- Einfache Sprache für Antworten ---------- */
+function ot(o){return S.einfach&&o.te?o.te:o.t;}
+function fbOf(k,i){const R=S.roles[k],s=ROLES[k].sits[i],o=s.o[R.ans[i]];if(!o)return R.fbs[i]||"";
+  const hit=R.hit&&R.hit[i]!==undefined?R.hit[i]:(o.alt&&R.fbs[i]===o.alt.fb);
+  if(hit&&o.alt)return S.einfach&&o.alt.fe?o.alt.fe:o.alt.fb;return S.einfach&&o.fe?o.fe:o.fb;}
+
+/* ---------- Gesamtergebnis ---------- */
+const MULT={leicht:1,normal:1.2,schwer:1.5};
+function roleScore(k){const R=S.roles[k],P=ROLES[k];if(R.end===null||R.end===undefined)return null;
+  const werte=P.meters.reduce((s,m)=>s+R.m[m.k],0)*10;
+  const klug=P.sits.reduce((s,x,i)=>s+(!x.ev&&R.ans[i]!==undefined&&x.o[R.ans[i]].r==="ok"?20:0),0);
+  const n=P.ends.length;const endeB=n>1?Math.round((n-1-(R.end||0))*50/(n-1)):0;
+  const minus=R.deaths*30;const roh=Math.max(0,werte+klug+endeB-minus);const mult=MULT[R.lv]||1;
+  return {werte,klug,endeB,minus,roh,mult,pkt:Math.round(roh*mult)};}
+function totalScore(){const done=ORDER.filter(k=>S.roles[k].done);const rows=done.map(k=>({k,...roleScore(k)}));
+  const vb=S.verg.checked?VERG.cards.filter((c,i)=>S.verg.assign[i]===c.a).length*10:0;
+  const sum=rows.reduce((s,r)=>s+r.pkt,0)+vb;const avg=done.length?(sum-vb)/done.length:0;
+  const titel=avg>=420?"Ratgeber des Kaisers":avg>=330?"Weise Stimme am Königshof":avg>=240?"Erfahrene Überlebende":avg>=150?"Zähe Wanderer":"Lehrlinge des Lebens";
+  return {rows,vb,sum,titel};}
+function multTxt(m){return "×"+String(m).replace(".",",");}
+function scoreCard(){const T=totalScore();if(!T.rows.length)return "";
+  return `<div class="card"><h3 data-read>Gesamtergebnis</h3>
+   <div style="overflow-x:auto"><table class="sc"><tr><th style="text-align:left">Rolle</th><th>Werte</th><th>kluge Wahl</th><th>Ende</th><th>Scheitern</th><th>Stufe</th><th>Punkte</th></tr>
+   ${T.rows.map(r=>`<tr><td style="text-align:left"><b style="color:${ROLES[r.k].color}">${ROLES[r.k].name}</b></td><td>${r.werte}</td><td>+${r.klug}</td><td>+${r.endeB}</td><td>${r.minus?"−"+r.minus:"0"}</td><td>${LEVELS[S.roles[r.k].lv].n} ${multTxt(r.mult)}</td><td><b>${r.pkt}</b></td></tr>`).join("")}
+   ${T.vb?`<tr><td style="text-align:left">Vergleich richtig zugeordnet</td><td colspan="5"></td><td><b>${T.vb}</b></td></tr>`:""}
+   <tr><th style="text-align:left">Gesamt</th><th colspan="5"></th><th style="font-size:22px">${T.sum}</th></tr></table></div>
+   <p style="margin-top:10px;font-size:22px" data-read>Euer Titel: <b>${T.titel}</b> (${T.sum} Punkte)</p>
+   <p class="small mute">Punkte je Rolle: Endwerte × 10 · jede kluge Entscheidung +20 · bestes Ende +50 · jedes Scheitern −30 – dann mal ${multTxt(1)} (Leicht), ${multTxt(1.2)} (Normal) oder ${multTxt(1.5)} (Schwer). Dazu 10 Punkte für jede richtig zugeordnete Aussage im Vergleich.</p></div>`;}
+function scorePrint(){const T=totalScore();if(!T.rows.length)return "";
+  return `<h2>Gesamtergebnis: ${T.sum} Punkte – ${esc(T.titel)}</h2><p>${T.rows.map(r=>`${ROLES[r.k].name}: ${r.pkt} (${LEVELS[S.roles[r.k].lv].n} ${multTxt(r.mult)})`).join(" · ")}${T.vb?" · Vergleich: "+T.vb:""}</p>`;}
+
+/* ---------- Abschluss ---------- */
+function vEnde(){const done=ORDER.filter(k=>S.roles[k].done);
+  return `<h2 data-read>Abschluss: Das nehmt ihr mit</h2>
+  <div class="card"><h3 data-read>Merksätze</h3><ol class="merk">${MERK.map(m=>`<li data-read>${esc(m)}</li>`).join("")}</ol></div>
+  ${scoreCard()}
+  <div class="card"><h3>Euer Reisepass</h3>
+   <p>${done.map(k=>`<b style="color:${ROLES[k].color}">${ROLES[k].name}:</b> <span class="stars">${starsFor(k)}</span> ${endOf(k)?"– "+esc(endOf(k).h):""}`).join("<br>")}</p>
+   <p class="small mute">Im Reisepass stehen eure Urkunden, Tagebücher, eure Antworten aus dem Vergleich und die Merksätze.</p>
+   <button class="btn sec" onclick="printPass()">Reisepass drucken</button></div>
+  <div class="card">${S.unlocked?`<h3>Wettkampf am Königshof</h3><p>Freigeschaltet! Fünf Geschicklichkeits-Disziplinen – wer von euch ist besser?</p><button class="btn gold" onclick="go('spiel')">Zum Wettkampf →</button>`:
+   `<div class="lockbox"><div class="lk">🔒</div><h3>Wettkampf am Königshof</h3><p>Den Wettkampf schaltet eure Lehrkraft frei. Meldet euch, wenn ihr fertig seid!</p>
+   <div class="codein"><input id="spCode" placeholder="Code" autocomplete="off" onkeydown="if(event.key==='Enter')tryUnlock()"><button class="btn" onclick="tryUnlock()">Freischalten</button></div><div class="err" id="spErr"></div></div>`}</div>`;}
+function tryUnlock(){const v=($("#spCode").value||"").trim().toUpperCase();if(v===SPIEL_CODE||v===LEHRER_CODE){S.unlocked=true;save();render();}else{$("#spErr").textContent="Falscher Code. Fragt eure Lehrkraft.";}}
+function urkPrint(k){const P=ROLES[k],R=S.roles[k],E=endOf(k)||{h:"",t:""};
+  return `<div class="purk"><p>Urkunde</p><h1>${esc(E.h)}</h1><p>${esc(team()||"__________________")} – als <b>${esc(P.who)}</b> (${P.name}) im Frankenreich um 800</p><p>${esc(E.t)}</p><p style="font-size:20pt">${starsFor(k)}</p><p>Stufe: ${LEVELS[R.lv].n} · ${R.deaths?R.deaths+"× gescheitert":"ohne zu scheitern"}</p></div>`;}
+function printUrkunde(k){$("#print").innerHTML=urkPrint(k);try{window.print();}catch(e){}}
+function printPass(){const done=ORDER.filter(k=>S.roles[k].done);
+  $("#print").innerHTML=`<h1>Reisepass: Überleben im Frankenreich (um 800)</h1><p>Team: ${esc(team()||"__________________")} &nbsp;&nbsp; Datum: ____________</p>`+
+   done.map(k=>`<h2>${ROLES[k].name} (${ROLES[k].who}) – ${starsFor(k)} – ${esc((endOf(k)||{}).h||"")}${S.roles[k].deaths?" – "+S.roles[k].deaths+"× gescheitert":""}</h2><div class="pbox">${esc(S.roles[k].diary||" ")}</div>`).join("")+
+   `<h2>Hungerjahre – drei Sichten: Was sah unterschiedlich aus?</h2><div class="pbox">${esc(S.verg.a1||" ")}</div><h2>Was wissen wir nicht?</h2><div class="pbox">${esc(S.verg.a2||" ")}</div><h2>Hatten die Menschen damals eine Wahl?</h2><div class="pbox">${esc(S.verg.a3||" ")}</div>`+scorePrint()+
+   `<h2>Merksätze</h2><ol>${MERK.map(m=>`<li>${esc(m)}</li>`).join("")}</ol>`;
+  try{window.print();}catch(e){}}
+
+/* =========================================================
+   Wettkampf am Königshof (Geschicklichkeit, ohne Wissen)
+   ========================================================= */
+const DISC=[
+ {k:"eier",n:"Eier sammeln",i:"🥚",tip:"Reaktion",d:"Bewegt den Korb mit dem Finger oder der Maus. Fangt Eier (+10) und goldene Eier (+30). Achtung vor Steinen (−20)! 30 Sekunden."},
+ {k:"feder",n:"Ruhige Feder",i:"🪶",tip:"Feinmotorik",d:"Zieht die Feder vom A bis zum Stern durch die Tintenbahn, ohne den Rand zu berühren. Jeder Klecks kostet Punkte, Schnelligkeit bringt Bonus. Der Weg wird immer schmaler!"},
+ {k:"ring",n:"Ringstechen",i:"🏇",tip:"Timing",d:"Die Lanze saust hin und her. Tippt (oder Leertaste), wenn der Pfeil im goldenen Feld unter dem Ring ist. 8 Versuche – es wird immer schneller und enger."},
+ {k:"bogen",n:"Bogenschießen",i:"🏹",tip:"Gefühl & Zielen",d:"Zieht den Pfeil nach hinten-unten und lasst los. Je weiter ihr zieht, desto kräftiger der Schuss. Achtet auf den Wind! 6 Pfeile."},
+ {k:"saecke",n:"Säcke stapeln",i:"🌾",tip:"Timing & Ruhe",d:"Ein Getreidesack schwebt hin und her. Tippt, um ihn fallen zu lassen. Was übersteht, fällt herunter – der nächste Sack wird kleiner. Ihr habt 3 Versuche. Wie hoch kommt ihr?"}
+];
+const CLEV={leicht:{n:"Leicht",f:0.8},normal:{n:"Normal",f:1},schwer:{n:"Schwer",f:1.25}};
+function DF(){return (CLEV[S.clevel]||CLEV[S.level]||CLEV.normal).f;}
+let C=null, RAF=0;
+function stopCup(){if(RAF)cancelAnimationFrame(RAF);RAF=0;if(C&&C.cleanup){C.cleanup();C.cleanup=null;}}
+function newCup(mode,only){const seed=Math.random()*1000;
+  const players=mode!=="train"?[0,1].filter(i=>S.names[i]&&S.names[i].trim()):[0];if(!players.length)players.push(0);
+  let list=only!==undefined?[only]:mode==="all"?[0,1,2,3,4]:[0,1,2,3,4].sort(()=>Math.random()-0.5).slice(0,3).sort();
+  C={mode,players,list,pi:0,di:0,phase:"ready",scores:players.map(()=>[null,null,null,null,null]),seed,last:0};}
+function setCLevel(l){S.clevel=l;save();render();}
+function vCup(){
+  if(!S.unlocked)return vEnde();
+  const cl=S.clevel||curLevel();
+  if(!C)return `<h2 data-read>Wettkampf am Königshof</h2>
+   <div class="card"><p data-read>Am Hof des Königs messen sich alle in fünf Disziplinen. Hier braucht ihr kein Wissen – nur ruhige Hände, schnelle Augen und gutes Timing!</p>
+   <h3>Schwierigkeit</h3><div class="lvl">${Object.keys(CLEV).map(l=>`<button class="${cl===l?"on":""}" onclick="setCLevel('${l}')">${CLEV[l].n}</button>`).join("")}</div>
+   <div class="disc">${DISC.map((d,i)=>`<div class="card"><h3 data-read>${d.i} ${d.n}</h3><p class="small mute">${d.tip}</p><p class="small" data-read>${d.d}</p><button class="btn sec" onclick="newCup('train',${i});render()">Üben</button>${S.best[d.k]?`<p class="small mute" style="margin-top:6px">Rekord: ${S.best[d.k]}</p>`:""}</div>`).join("")}</div>
+   <p class="right"><button class="btn sec" onclick="newCup('cup');render()">Wettkampf: 3 zufällige Disziplinen</button> <button class="btn gold" onclick="newCup('all');render()">Wettkampf: alle 5</button></p>
+   <p class="small mute right">Es spielen: ${esc(team()||"Spieler 1")} – nacheinander am selben Gerät.</p></div>`;
+  const d=DISC[C.list[C.di]],who=pname(C.players[C.pi]);
+  if(C.phase==="ready")return `<div class="card" style="text-align:center"><p class="mute">${C.mode==="train"?"Üben":`Disziplin ${C.di+1} von ${C.list.length}`} · ${CLEV[cl].n}</p><h2 data-read>${d.i} ${d.n}</h2><h3>${esc(who)} ist dran!</h3><p data-read>${d.d}</p><button class="btn gold" onclick="C.phase='play';render()">Bereit? Los! →</button> <button class="btn sec" onclick="C=null;render()">Abbrechen</button></div>`;
+  if(C.phase==="play")return `<div class="who"><b>${esc(who)}</b> · ${d.i} ${d.n}</div><div class="stage" id="stage"><canvas id="cv" width="800" height="500"></canvas></div><p class="small mute" style="margin-top:6px"><button class="mehrbtn" onclick="stopCup();C.phase='ready';render()">Neu starten</button></p>`;
+  if(C.phase==="done"){const lastP=C.pi>=C.players.length-1,lastD=C.di>=C.list.length-1;
+    const rec=C.last>(S.best[d.k]||0);if(rec){S.best[d.k]=C.last;save();}
+    let next;
+    if(C.mode==="train")next=`<button class="btn gold" onclick="C.phase='ready';render()">Nochmal</button> <button class="btn sec" onclick="C=null;render()">Zurück</button>`;
+    else if(!lastP)next=`<button class="btn gold" onclick="C.pi++;C.phase='ready';render()">Jetzt ist ${esc(pname(C.players[C.pi+1]))} dran →</button>`;
+    else if(!lastD)next=`<button class="btn gold" onclick="C.pi=0;C.di++;C.phase='ready';render()">Nächste Disziplin →</button>`;
+    else next=`<button class="btn gold" onclick="C.phase='result';render()">Zur Siegerehrung →</button>`;
+    return `<div class="card" style="text-align:center"><h2>${d.i} ${d.n}</h2><p style="font-size:24px" data-read><b>${esc(who)}: ${C.last} Punkte</b>${rec?" · Neuer Rekord!":""}</p><p class="mute" data-read>${esc(C.info||"")}</p>${next}</div>`;}
+  if(C.phase==="result"){const tot=C.players.map((p,i)=>({p,n:pname(p),s:C.scores[i].reduce((a,b)=>a+(b||0),0)})).sort((a,b)=>b.s-a.s);
+    return `<div class="card" style="text-align:center"><h2 data-read>Siegerehrung am Königshof</h2>
+     <div class="podium">${tot.map((t,i)=>`<div style="height:${i===0?150:110}px;${i?"background:#9a8a70":""}" data-read>${i===0?"👑<br>":""}${esc(t.n)}<br>${t.s} Punkte</div>`).join("")}</div>
+     <table class="sc"><tr><th></th>${C.players.map(p=>`<th>${esc(pname(p))}</th>`).join("")}</tr>${C.list.map(j=>`<tr><td>${DISC[j].i} ${DISC[j].n}</td>${C.players.map((p,i)=>`<td>${C.scores[i][j]??"–"}</td>`).join("")}</tr>`).join("")}</table>
+     <p style="margin-top:14px"><button class="btn gold" onclick="newCup('${C.mode}');render()">Revanche!</button> <button class="btn sec" onclick="C=null;render()">Zurück</button></p></div>`;}
+  return "";
+}
+function afterCupRender(){if(C&&C.phase==="play")startDisc(DISC[C.list[C.di]].k);}
+function finishDisc(score,info){stopCup();score=Math.max(0,Math.round(score));C.last=score;C.info=info;C.scores[C.pi][C.list[C.di]]=score;C.phase="done";render();}
+
+/* --- Zeichenhilfen --- */
+const FONT="'Comic Sans MS','Comic Neue',sans-serif";
+function setupCanvas(){const cv=$("#cv");const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=800*dpr;cv.height=500*dpr;const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  const pos=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*800,y:(e.clientY-r.top)/r.height*500};};
+  return {cv,ctx,pos};}
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function hud(ctx,left,right){ctx.fillStyle="rgba(43,33,24,.85)";rrect(ctx,10,10,780,40,12);ctx.fill();ctx.fillStyle="#f7efd9";ctx.font="bold 22px "+FONT;ctx.textBaseline="middle";ctx.textAlign="left";ctx.fillText(left,24,31);ctx.textAlign="right";ctx.fillText(right,776,31);ctx.textAlign="left";ctx.textBaseline="alphabetic";}
+function rng(seed){let s=Math.floor(seed)%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647;}
+function keyHandler(fn){const h=e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;fn(e);};document.addEventListener("keydown",h);C.cleanup=()=>document.removeEventListener("keydown",h);}
+function startDisc(k){stopCup();({eier:discEier,feder:discFeder,ring:discRing,bogen:discBogen,saecke:discSaecke})[k]();}
+
+/* --- 1: Eier sammeln --- */
+function discEier(){const {cv,ctx,pos}=setupCanvas();const f=DF();
+  const st={t:30,el:0,bx:400,items:[],score:0,spawn:0.4,fl:[],shake:0,caught:0};
+  const rnd=rng(C.seed*1000+1);
+  const mv=e=>{st.bx=Math.max(60,Math.min(740,pos(e).x));};
+  cv.addEventListener("pointermove",mv);cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);mv(e);});
+  keyHandler(e=>{if(e.key==="ArrowLeft")st.bx=Math.max(60,st.bx-40);if(e.key==="ArrowRight")st.bx=Math.min(740,st.bx+40);});
+  let last=performance.now();
+  function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;st.t-=dt;st.el+=dt;
+    st.spawn-=dt;if(st.spawn<=0){st.spawn=Math.max(0.28,0.85-st.el*0.02)/f*(0.7+rnd()*0.6);const r=rnd();st.items.push({x:40+rnd()*720,y:-20,vy:(170+st.el*9+rnd()*80)*f,ty:r<0.1?"gold":r<0.2+0.13*f?"stone":"egg",rot:rnd()*6});}
+    const bw=62/Math.sqrt(f);
+    for(const it of st.items){it.y+=it.vy*dt;it.rot+=dt*3;
+      if(!it.done&&it.y>405&&it.y<445&&Math.abs(it.x-st.bx)<bw){it.done=true;const p=it.ty==="gold"?30:it.ty==="stone"?-20:10;st.score=Math.max(0,st.score+p);if(p>0)st.caught++;else st.shake=0.3;st.fl.push({x:it.x,y:400,t:1,s:(p>0?"+":"")+p,c:p>0?"#2f6b3a":"#9b2c2c"});}}
+    st.items=st.items.filter(it=>!it.done&&it.y<540);st.fl.forEach(q=>{q.t-=dt;q.y-=40*dt;});st.fl=st.fl.filter(q=>q.t>0);st.shake=Math.max(0,st.shake-dt);
+    ctx.fillStyle="#cfe3ea";ctx.fillRect(0,0,800,500);ctx.fillStyle="#fff";for(const c of[[150,110],[470,80],[690,140]]){ctx.beginPath();ctx.arc(c[0],c[1],26,0,7);ctx.arc(c[0]+30,c[1]-10,30,0,7);ctx.arc(c[0]+60,c[1],24,0,7);ctx.fill();}
+    ctx.fillStyle="#9fbf6f";ctx.fillRect(0,440,800,60);
+    ctx.fillStyle="#b58b5a";ctx.fillRect(560,330,200,110);ctx.fillStyle="#d9b55c";ctx.beginPath();ctx.moveTo(545,330);ctx.lineTo(660,260);ctx.lineTo(775,330);ctx.fill();ctx.fillStyle="#5b3d22";ctx.fillRect(640,380,40,60);
+    for(const it of st.items){ctx.save();ctx.translate(it.x,it.y);
+      if(it.ty==="stone"){ctx.rotate(it.rot);ctx.fillStyle="#7a7a7a";ctx.beginPath();ctx.moveTo(-16,-6);ctx.lineTo(-6,-15);ctx.lineTo(12,-12);ctx.lineTo(17,4);ctx.lineTo(4,15);ctx.lineTo(-13,10);ctx.closePath();ctx.fill();ctx.strokeStyle="#555";ctx.lineWidth=2;ctx.stroke();}
+      else{ctx.fillStyle=it.ty==="gold"?"#f2c230":"#fffdf4";ctx.strokeStyle=it.ty==="gold"?"#b8892c":"#c9b99a";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,0,13,17,0,0,7);ctx.fill();ctx.stroke();}
+      ctx.restore();}
+    const sx=st.shake?Math.sin(st.shake*80)*6:0;ctx.save();ctx.translate(st.bx+sx,430);const w=bw;
+    ctx.fillStyle="#8a6a40";ctx.beginPath();ctx.moveTo(-w,-20);ctx.lineTo(w,-20);ctx.lineTo(w-14,22);ctx.lineTo(-w+14,22);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#5b3d22";ctx.lineWidth=3;for(let y=-10;y<20;y+=10){ctx.beginPath();ctx.moveTo(-w+5,y);ctx.lineTo(w-5,y);ctx.stroke();}
+    ctx.beginPath();ctx.ellipse(0,-20,w,8,0,0,7);ctx.stroke();ctx.restore();
+    ctx.font="bold 26px "+FONT;ctx.textAlign="center";st.fl.forEach(q=>{ctx.globalAlpha=Math.max(0,q.t);ctx.fillStyle=q.c;ctx.fillText(q.s,q.x,q.y);});ctx.globalAlpha=1;ctx.textAlign="left";
+    hud(ctx,"Zeit: "+Math.max(0,Math.ceil(st.t))+" s","Punkte: "+st.score);
+    if(st.t<=0){finishDisc(st.score,st.caught+" Eier gefangen");return;}
+    RAF=requestAnimationFrame(frame);}
+  RAF=requestAnimationFrame(frame);}
+
+/* --- 2: Ruhige Feder (heißer Draht) --- */
+function discFeder(){const {cv,ctx,pos}=setupCanvas();const f=DF();
+  const r=rng(C.seed*1000+7);const p1=r()*6,p2=r()*6,a1=70+r()*40,a2=30+r()*30;
+  const P=[];for(let x=70;x<=730;x+=3){const q=(x-70)/660;P.push({x,y:270+a1*Math.sin(x*0.011+p1)+a2*Math.sin(x*0.029+p2),w:(74-48*q)/f});}
+  const st={prog:0,qx:P[0].x,qy:P[0].y,drag:false,started:false,t0:0,time:0,kl:0,splats:[],trail:[[P[0].x,P[0].y]],flash:0,limit:45};
+  window._fd={P,st};
+  function nearest(x,y){let best=1e9,bi=-1;for(let i=Math.max(0,st.prog-40);i<Math.min(P.length,st.prog+25);i++){const d=Math.hypot(P[i].x-x,P[i].y-y)-P[i].w/2;if(d<best){best=d;bi=i;}}return {d:best,i:bi};}
+  cv.addEventListener("pointerdown",e=>{const p=pos(e);if(Math.hypot(p.x-st.qx,p.y-st.qy)<38){st.drag=true;cv.setPointerCapture(e.pointerId);if(!st.started){st.started=true;st.t0=performance.now();}}});
+  cv.addEventListener("pointermove",e=>{if(!st.drag)return;const p=pos(e);const n=nearest(p.x,p.y);
+    if(n.d>0){st.drag=false;st.kl++;st.flash=0.35;st.splats.push({x:p.x,y:p.y,r:7+Math.random()*6});return;}
+    st.qx=p.x;st.qy=p.y;if(n.i>st.prog)st.prog=n.i;st.trail.push([p.x,p.y]);if(st.trail.length>1500)st.trail.shift();});
+  const up=()=>{st.drag=false;};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  function frame(now){if(st.started)st.time=(now-st.t0)/1000;st.flash=Math.max(0,st.flash-0.016);
+    ctx.fillStyle="#f6ecd2";ctx.fillRect(0,0,800,500);
+    ctx.strokeStyle="#e8dcbc";ctx.lineWidth=1;for(let y=70;y<500;y+=28){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke();}
+    ctx.fillStyle="#fffdf6";for(const q of P){ctx.beginPath();ctx.arc(q.x,q.y,q.w/2,0,7);ctx.fill();}
+    ctx.strokeStyle="#c9a24a";ctx.lineWidth=2;ctx.setLineDash([6,8]);ctx.beginPath();P.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle="#8a6a40";ctx.lineWidth=3;for(const side of[-1,1]){ctx.beginPath();P.forEach((q,i)=>{const j=Math.min(P.length-1,i+1),k2=Math.max(0,i-1);const dx=P[j].x-P[k2].x,dy=P[j].y-P[k2].y,l=Math.hypot(dx,dy)||1;const nx=-dy/l*side*q.w/2,ny=dx/l*side*q.w/2;i?ctx.lineTo(q.x+nx,q.y+ny):ctx.moveTo(q.x+nx,q.y+ny);});ctx.stroke();}
+    ctx.strokeStyle="#1d2a5a";ctx.lineWidth=4;ctx.lineCap="round";ctx.beginPath();st.trail.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+    ctx.fillStyle="#111";for(const s of st.splats){ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();for(let a=0;a<5;a++){ctx.beginPath();ctx.arc(s.x+Math.cos(a*1.3)*s.r*1.3,s.y+Math.sin(a*1.3)*s.r*1.3,s.r*0.3,0,7);ctx.fill();}}
+    ctx.fillStyle="#8a2b1d";ctx.font="bold 40px "+FONT;ctx.textAlign="center";ctx.fillText("A",P[0].x,P[0].y-50);
+    const E=P[P.length-1];ctx.fillStyle="#b8892c";ctx.beginPath();for(let a=0;a<10;a++){const rr=a%2?8:18;ctx.lineTo(E.x+Math.cos(a*Math.PI/5-1.57)*rr,E.y+Math.sin(a*Math.PI/5-1.57)*rr);}ctx.fill();
+    ctx.save();ctx.translate(st.qx,st.qy);ctx.fillStyle=st.drag?"#1d2a5a":"#8a2b1d";ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();
+    ctx.rotate(-0.7);ctx.fillStyle="#fff";ctx.strokeStyle="#6b5a48";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-8);ctx.quadraticCurveTo(14,-40,4,-70);ctx.quadraticCurveTo(-10,-40,0,-8);ctx.fill();ctx.stroke();ctx.restore();
+    if(!st.drag){ctx.strokeStyle="rgba(184,137,44,"+(0.5+0.5*Math.sin(now/200))+")";ctx.lineWidth=4;ctx.beginPath();ctx.arc(st.qx,st.qy,26,0,7);ctx.stroke();
+      ctx.fillStyle="#2b2118";ctx.font="bold 18px "+FONT;ctx.fillText(st.started?"Feder wieder anfassen!":"Feder antippen und ziehen",st.qx<600?st.qx+130:st.qx-130,st.qy+50);}
+    ctx.textAlign="left";
+    if(st.flash){ctx.fillStyle="rgba(155,44,44,"+st.flash+")";ctx.fillRect(0,0,800,500);}
+    hud(ctx,"Zeit: "+st.time.toFixed(1)+" s  ·  Kleckse: "+st.kl,Math.round(st.prog/(P.length-1)*100)+" %");
+    if(st.prog>=P.length-3){finishDisc(1000-st.time*15-st.kl*80,`Ziel erreicht in ${st.time.toFixed(1)} s mit ${st.kl} Klecksen`);return;}
+    if(st.time>=st.limit){finishDisc(st.prog/(P.length-1)*400-st.kl*80,`Zeit um – ${Math.round(st.prog/(P.length-1)*100)} % geschafft, ${st.kl} Kleckse`);return;}
+    RAF=requestAnimationFrame(frame);}
+  RAF=requestAnimationFrame(frame);}
+
+/* --- 3: Ringstechen --- */
+function discRing(){const {cv,ctx}=setupCanvas();const f=DF();
+  const r=rng(C.seed*1000+13);
+  const st={round:0,max:8,x:100,dir:1,score:0,pause:0,msg:"",hits:0,zx:0,zw:0,speed:0};
+  function setup(){st.zw=(110-st.round*10)/f;st.zx=170+r()*460;st.speed=(360+st.round*70)*f;st.x=100;st.dir=1;}
+  setup();
+  function hit(){if(st.pause>0||st.round>=st.max)return;const d=Math.abs(st.x-st.zx);let p=0;
+    if(d<=st.zw/2){p=Math.round(50+100*(1-d/(st.zw/2)));st.hits++;st.msg=d<st.zw/8?"Volltreffer! +"+p:"Treffer! +"+p;}else st.msg="Daneben!";
+    st.score+=p;st.pause=0.9;st.lastHit={x:st.x,ok:p>0};}
+  cv.addEventListener("pointerdown",e=>{e.preventDefault();hit();});
+  keyHandler(e=>{if(e.code==="Space"||e.key==="Enter"){e.preventDefault();hit();}});
+  let last=performance.now();
+  function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+    if(st.pause>0){st.pause-=dt;if(st.pause<=0){st.round++;st.lastHit=null;if(st.round>=st.max){finishDisc(st.score,`${st.hits} von ${st.max} Ringen getroffen`);return;}setup();}}
+    else{st.x+=st.dir*st.speed*dt;if(st.x>720){st.x=720;st.dir=-1;}if(st.x<80){st.x=80;st.dir=1;}}
+    ctx.fillStyle="#e7efd6";ctx.fillRect(0,0,800,500);ctx.fillStyle="#9fbf6f";ctx.fillRect(0,380,800,120);
+    ctx.strokeStyle="#5b3d22";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(st.zx+90,380);ctx.lineTo(st.zx+90,120);ctx.lineTo(st.zx,120);ctx.stroke();
+    ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(st.zx,120);ctx.lineTo(st.zx,200-st.zw/4);ctx.stroke();
+    ctx.strokeStyle="#b8892c";ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(st.zx,200,st.zw/2,st.zw/4+6,0,0,7);ctx.stroke();
+    ctx.fillStyle="#d8cfbd";ctx.fillRect(60,300,680,26);ctx.fillStyle="rgba(184,137,44,.45)";ctx.fillRect(st.zx-st.zw/2,300,st.zw,26);ctx.fillStyle="rgba(47,107,58,.6)";ctx.fillRect(st.zx-st.zw/8,300,st.zw/4,26);
+    const x=st.lastHit?st.lastHit.x:st.x;ctx.save();ctx.translate(x,250);
+    ctx.fillStyle="#6b4a2a";rrect(ctx,-70,40,90,40,18);ctx.fill();ctx.fillRect(-60,75,10,50);ctx.fillRect(0,75,10,50);ctx.beginPath();ctx.ellipse(28,40,16,22,0.5,0,7);ctx.fill();
+    ctx.fillStyle="#8a2b1d";ctx.fillRect(-35,0,26,45);ctx.fillStyle="#e9c4a0";ctx.beginPath();ctx.arc(-22,-10,12,0,7);ctx.fill();ctx.fillStyle="#777";ctx.beginPath();ctx.arc(-22,-14,12,Math.PI,0);ctx.fill();
+    ctx.strokeStyle="#5b3d22";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-40,20);ctx.lineTo(0,-50);ctx.stroke();ctx.fillStyle="#555";ctx.beginPath();ctx.moveTo(0,-50);ctx.lineTo(-8,-38);ctx.lineTo(6,-40);ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle="#2b2118";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,290);ctx.lineTo(x,336);ctx.stroke();ctx.fillStyle="#2b2118";ctx.beginPath();ctx.moveTo(x-9,288);ctx.lineTo(x+9,288);ctx.lineTo(x,300);ctx.fill();
+    ctx.textAlign="center";
+    if(st.pause>0){ctx.font="bold 40px "+FONT;ctx.fillStyle=st.lastHit&&st.lastHit.ok?"#2f6b3a":"#9b2c2c";ctx.fillText(st.msg,400,440);}
+    else{ctx.font="bold 20px "+FONT;ctx.fillStyle="#2b2118";ctx.fillText("Tippen, wenn der Pfeil im goldenen Feld ist!",400,450);}
+    ctx.textAlign="left";hud(ctx,"Ring "+Math.min(st.round+1,st.max)+" von "+st.max,"Punkte: "+st.score);
+    RAF=requestAnimationFrame(frame);}
+  RAF=requestAnimationFrame(frame);}
+
+/* --- 4: Bogenschießen mit Wind --- */
+function discBogen(){const {cv,ctx,pos}=setupCanvas();const f=DF();
+  const r=rng(C.seed*1000+21);
+  const AX=110,AY=360,TX=690,G=430;
+  const st={shot:0,max:6,score:0,aim:null,arrow:null,pause:0,msg:"",ty:0,wind:0,hits:[],last:null};
+  function setup(){st.ty=170+r()*190;st.wind=Math.round((r()*2-1)*(f<1?4:f>1?8:6));st.arrow=null;st.aim=null;}
+  setup();
+  cv.addEventListener("pointerdown",e=>{if(st.arrow||st.pause>0)return;const p=pos(e);st.aim={sx:p.x,sy:p.y,x:p.x,y:p.y};cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener("pointermove",e=>{if(!st.aim)return;const p=pos(e);st.aim.x=p.x;st.aim.y=p.y;});
+  const rel=()=>{if(!st.aim)return;const v=pull();st.aim=null;if(Math.hypot(v.x,v.y)<20)return;st.arrow={x:AX,y:AY,vx:v.x*4.4,vy:v.y*4.4,trail:[]};};
+  cv.addEventListener("pointerup",rel);cv.addEventListener("pointercancel",()=>{st.aim=null;});
+  function pull(){let dx=st.aim.sx-st.aim.x,dy=st.aim.sy-st.aim.y;const l=Math.hypot(dx,dy),m=170;if(l>m){dx*=m/l;dy*=m/l;}return {x:dx,y:dy};}
+  function scoreHit(y){const d=Math.abs(y-st.ty);const ring=Math.floor(d/8);return ring<10?(10-ring)*10:0;}
+  let last=performance.now();
+  function frame(now){const dt=Math.min(0.03,(now-last)/1000);last=now;
+    if(st.arrow){const a=st.arrow;a.vx+=st.wind*12*dt;a.vy+=G*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.trail.push([a.x,a.y]);
+      if(a.x>=TX-4){const ok=Math.abs(a.y-st.ty)<80;const p=ok?scoreHit(a.y):0;st.score+=p;st.msg=p>=90?"Ins Schwarze! +"+p:p>0?"Treffer! +"+p:"Daneben!";st.last={y:a.y,ok:p>0};st.hits.push(p);st.arrow=null;st.pause=1.2;}
+      else if(a.y>470||a.x<0||a.y<-300){st.msg="Daneben!";st.last=null;st.hits.push(0);st.arrow=null;st.pause=1.0;}}
+    if(st.pause>0){st.pause-=dt;if(st.pause<=0){st.shot++;if(st.shot>=st.max){finishDisc(st.score,`${st.hits.filter(h=>h>0).length} von ${st.max} Pfeilen getroffen`);return;}setup();}}
+    ctx.fillStyle="#dfeaf0";ctx.fillRect(0,0,800,500);ctx.fillStyle="#9fbf6f";ctx.fillRect(0,430,800,70);
+    ctx.strokeStyle="#5b3d22";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(TX+6,st.ty+60);ctx.lineTo(TX+30,430);ctx.moveTo(TX+6,st.ty+60);ctx.lineTo(TX-14,430);ctx.stroke();
+    const cols=["#fff","#fff","#222","#222","#3d6fb6","#3d6fb6","#c0392b","#c0392b","#f2c230","#f2c230"];
+    for(let i=0;i<10;i++){ctx.fillStyle=cols[i];ctx.beginPath();ctx.ellipse(TX,st.ty,16-i*0.6,80-i*8,0,0,7);ctx.fill();ctx.strokeStyle="#888";ctx.lineWidth=1;ctx.stroke();}
+    if(st.last&&st.pause>0){ctx.strokeStyle="#5b3d22";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(TX-40,st.last.y-6);ctx.lineTo(TX,st.last.y);ctx.stroke();}
+    // Wind
+    const wl=Math.abs(st.wind);ctx.fillStyle="#2b2118";ctx.font="bold 18px "+FONT;ctx.textAlign="center";ctx.fillText(st.wind===0?"Windstill":"Wind: "+(wl<=2?"schwach":wl<=5?"mittel":"stark"),400,82);
+    if(st.wind){ctx.strokeStyle="#4a6a9a";ctx.fillStyle="#4a6a9a";ctx.lineWidth=5;const L=12*wl,d=Math.sign(st.wind);ctx.beginPath();ctx.moveTo(400-L*d,100);ctx.lineTo(400+L*d,100);ctx.stroke();ctx.beginPath();ctx.moveTo(400+L*d+12*d,100);ctx.lineTo(400+L*d,92);ctx.lineTo(400+L*d,108);ctx.fill();}
+    // Fahne
+    ctx.strokeStyle="#5b3d22";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(400,430);ctx.lineTo(400,330);ctx.stroke();ctx.fillStyle="#8a2b1d";ctx.beginPath();ctx.moveTo(400,330);ctx.lineTo(400+st.wind*6+(st.wind?0:4),340);ctx.lineTo(400,350);ctx.fill();
+    // Schütze
+    ctx.save();ctx.translate(AX-30,AY);ctx.fillStyle="#4f6b2f";ctx.fillRect(-12,0,24,50);ctx.fillRect(-12,50,8,30);ctx.fillRect(4,50,8,30);ctx.fillStyle="#e9c4a0";ctx.beginPath();ctx.arc(0,-12,12,0,7);ctx.fill();ctx.fillStyle="#5b3d22";ctx.beginPath();ctx.arc(0,-16,12,Math.PI,0);ctx.fill();ctx.restore();
+    let ang=-0.3;if(st.aim){const v=pull();ang=Math.atan2(v.y,v.x);}else if(st.arrow)ang=Math.atan2(st.arrow.vy,st.arrow.vx);
+    ctx.save();ctx.translate(AX,AY);ctx.rotate(ang);ctx.strokeStyle="#6b4a2a";ctx.lineWidth=5;ctx.beginPath();ctx.arc(-6,0,38,-1.2,1.2);ctx.stroke();
+    const pl=st.aim?Math.min(40,Math.hypot(pull().x,pull().y)/4):0;ctx.strokeStyle="#ddd";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-6+38*Math.cos(-1.2),38*Math.sin(-1.2));ctx.lineTo(-6-pl,0);ctx.lineTo(-6+38*Math.cos(1.2),38*Math.sin(1.2));ctx.stroke();
+    if(!st.arrow&&st.pause<=0){ctx.strokeStyle="#3a2a1a";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-6-pl,0);ctx.lineTo(50-pl,0);ctx.stroke();ctx.fillStyle="#555";ctx.beginPath();ctx.moveTo(56-pl,0);ctx.lineTo(46-pl,-5);ctx.lineTo(46-pl,5);ctx.fill();}
+    ctx.restore();
+    // Hilfslinie
+    if(st.aim){const v=pull();let x=AX,y=AY,vx=v.x*4.4,vy=v.y*4.4;const steps=f<1?80:f>1?0:22;ctx.fillStyle="rgba(43,33,24,.5)";for(let i=0;i<steps;i++){for(let s=0;s<3;s++){vy+=G*0.01;x+=vx*0.01;y+=vy*0.01;}ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fill();}}
+    if(st.arrow){const a=st.arrow;ctx.save();ctx.translate(a.x,a.y);ctx.rotate(Math.atan2(a.vy,a.vx));ctx.strokeStyle="#3a2a1a";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-40,0);ctx.lineTo(0,0);ctx.stroke();ctx.fillStyle="#555";ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-5);ctx.lineTo(-4,5);ctx.fill();ctx.fillStyle="#b83b3b";ctx.fillRect(-42,-4,8,8);ctx.restore();}
+    if(st.pause>0){ctx.font="bold 36px "+FONT;ctx.fillStyle=st.last&&st.last.ok?"#2f6b3a":"#9b2c2c";ctx.fillText(st.msg,400,250);}
+    else if(!st.arrow&&!st.aim&&st.shot===0){ctx.font="bold 20px "+FONT;ctx.fillStyle="#2b2118";ctx.fillText("Irgendwo drücken, nach hinten-unten ziehen, loslassen!",400,470);}
+    ctx.textAlign="left";hud(ctx,"Pfeil "+Math.min(st.shot+1,st.max)+" von "+st.max,"Punkte: "+st.score);
+    RAF=requestAnimationFrame(frame);}
+  RAF=requestAnimationFrame(frame);}
+
+/* --- 5: Säcke stapeln --- */
+function discSaecke(){const {cv,ctx}=setupCanvas();const f=DF();
+  const H=34,BASEY=450;
+  const st={stack:[{x:300,w:200}],cur:null,dir:1,speed:0,score:0,perf:0,cam:0,fall:null,over:false,msg:"",msgT:0,drop:null,max:15,lives:3};
+  window._sk=st;function spawn(){const top=st.stack[st.stack.length-1];st.speed=(170+st.stack.length*18)*f;st.cur={x:st.dir>0?20:780-top.w,w:top.w};}
+  spawn();
+  function drop(){if(!st.cur||st.drop||st.over)return;st.drop={x:st.cur.x,w:st.cur.w,y:levelY(st.stack.length)-90};st.cur=null;}
+  function levelY(n){return BASEY-n*H;}
+  function land(){const top=st.stack[st.stack.length-1],d=st.drop;const l=Math.max(d.x,top.x),rr=Math.min(d.x+d.w,top.x+top.w);
+    if(rr-l<=4){st.lives--;st.fall={x:d.x,w:d.w,y:levelY(st.stack.length),vy:0,rot:0};st.drop=null;
+      if(st.lives<=0){st.over=true;st.msg="Daneben – der Turm ist fertig!";st.msgT=1.6;return;}
+      st.msg="Daneben! Noch "+st.lives+(st.lives===1?" Versuch":" Versuche");st.msgT=1.2;st.dir*=-1;spawn();return;}
+    let nx=l,nw=rr-l;
+    if(Math.abs(d.x-top.x)<=6){nx=top.x;nw=top.w;st.perf++;st.score+=100;st.msg="Perfekt! +100";}else{st.score+=40;st.msg="+40";
+      const cutX=d.x<top.x?d.x:rr,cutW=d.w-nw;st.fall={x:cutX,w:cutW,y:levelY(st.stack.length),vy:0,rot:0};}
+    st.msgT=0.8;st.stack.push({x:nx,w:nw});st.drop=null;st.dir*=-1;
+    if(st.stack.length-1>=st.max){st.over=true;st.msg="Ganz oben! Bonus +200";st.score+=200;st.msgT=1.6;return;}
+    spawn();}
+  cv.addEventListener("pointerdown",e=>{e.preventDefault();drop();});
+  keyHandler(e=>{if(e.code==="Space"||e.key==="Enter"){e.preventDefault();drop();}});
+  let last=performance.now();
+  function sack(x,y,w,c){ctx.fillStyle=c||"#c9a26a";rrect(ctx,x,y-H+2,w,H-3,10);ctx.fill();ctx.strokeStyle="#8a6a40";ctx.lineWidth=2;ctx.stroke();
+    if(w>30){ctx.strokeStyle="#a5814d";ctx.beginPath();ctx.moveTo(x+w*0.5-8,y-H+8);ctx.lineTo(x+w*0.5+8,y-H+8);ctx.stroke();ctx.fillStyle="#8a6a40";ctx.font="bold 14px "+FONT;ctx.textAlign="center";ctx.fillText("🌾",x+w/2,y-10);ctx.textAlign="left";}}
+  function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+    if(st.cur){st.cur.x+=st.dir*st.speed*dt;if(st.cur.x+st.cur.w>790){st.cur.x=790-st.cur.w;st.dir=-1;}if(st.cur.x<10){st.cur.x=10;st.dir=1;}}
+    if(st.drop){st.drop.y+=700*dt;if(st.drop.y>=levelY(st.stack.length)){land();}}
+    if(st.fall){st.fall.vy+=900*dt;st.fall.y+=st.fall.vy*dt;st.fall.rot+=dt*2;if(st.fall.y>900)st.fall=null;}
+    const target=Math.max(0,(st.stack.length-7)*H);st.cam+=(target-st.cam)*Math.min(1,dt*4);
+    if(st.msgT>0)st.msgT-=dt;
+    ctx.fillStyle="#e6eef2";ctx.fillRect(0,0,800,500);
+    ctx.save();ctx.translate(0,st.cam);
+    ctx.fillStyle="#9fbf6f";ctx.fillRect(0,BASEY,800,400);ctx.fillStyle="#8a6a40";ctx.fillRect(st.stack[0].x-10,BASEY-6,st.stack[0].w+20,10);
+    st.stack.forEach((b,i)=>{if(i>0)sack(b.x,levelY(i),b.w);});
+    ctx.fillStyle="#5b3d22";ctx.fillRect(st.stack[0].x,BASEY-H+4,st.stack[0].w,H-4);ctx.fillStyle="#7a5a3a";ctx.font="bold 16px "+FONT;ctx.textAlign="center";ctx.fillText("Wagen",st.stack[0].x+st.stack[0].w/2,BASEY-10);ctx.textAlign="left";
+    if(st.drop)sack(st.drop.x,st.drop.y,st.drop.w,"#d9b27a");
+    if(st.fall){ctx.save();ctx.translate(st.fall.x+st.fall.w/2,st.fall.y-H/2);ctx.rotate(st.fall.rot);sack(-st.fall.w/2,H/2,st.fall.w,"#d9b27a");ctx.restore();}
+    if(st.cur){const y=levelY(st.stack.length)-90;ctx.strokeStyle="#5b3d22";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(st.cur.x+st.cur.w/2,y-H-60-st.cam);ctx.lineTo(st.cur.x+st.cur.w/2,y-H+2);ctx.stroke();sack(st.cur.x,y,st.cur.w,"#d9b27a");}
+    ctx.restore();
+    ctx.textAlign="center";
+    if(st.msgT>0){ctx.font="bold 32px "+FONT;ctx.fillStyle=st.msg.startsWith("Daneben")?"#9b2c2c":"#2f6b3a";ctx.fillText(st.msg,400,110);}
+    else if(st.stack.length===1&&!st.drop){ctx.font="bold 20px "+FONT;ctx.fillStyle="#2b2118";ctx.fillText("Tippen, um den Sack fallen zu lassen!",400,110);}
+    ctx.textAlign="left";hud(ctx,"Säcke: "+(st.stack.length-1)+" von "+st.max+"  ·  "+"❤".repeat(st.lives),"Punkte: "+st.score);
+    if(st.over&&st.msgT<=0&&!st.fall){finishDisc(st.score,`${st.stack.length-1} Säcke gestapelt, ${st.perf}× perfekt`);return;}
+    RAF=requestAnimationFrame(frame);}
+  RAF=requestAnimationFrame(frame);}
+
+/* =========================================================
+   Lehrkraft
+   ========================================================= */
+function askTeacher(){
+  $("#modalC").innerHTML=`<h3>Lehrkraft-Bereich</h3><p class="small">Code eingeben:</p><div class="codein"><input id="lkCode" type="password" autocomplete="off" onkeydown="if(event.key==='Enter')tryTeacher()"><button class="btn" onclick="tryTeacher()">OK</button></div><div class="err" id="lkErr"></div><p><button class="mehrbtn" onclick="closeModal()">Abbrechen</button></p>`;
+  $("#modal").classList.add("open");setTimeout(()=>$("#lkCode").focus(),50);}
+function tryTeacher(){if(($("#lkCode").value||"").trim().toUpperCase()===LEHRER_CODE){closeModal();S._back=S.screen==="lehrkraft"?"uebersicht":S.screen;go("lehrkraft");}else $("#lkErr").textContent="Falscher Code.";}
+function closeModal(){$("#modal").classList.remove("open");}
+function fxTxt(k,fx){const P=ROLES[k];const s=P.meters.filter(m=>fx&&fx[m.k]).map(m=>`${m.i}${fx[m.k]>0?"+":""}${fx[m.k]}`).join(" ");return s||"±0";}
+function vTeacher(){
+  const tbl=ORDER.map(k=>{const P=ROLES[k];return `<h3 style="color:${P.color};margin-top:16px">${P.name} (${P.who}) · ${COLS[P.col]}</h3>
+   <p class="small">Werte: ${P.meters.map(m=>`${m.i} ${m.n} (Start ${P.start[m.k]})`).join(" · ")}</p>
+   <table class="lt"><tr><th>Lage</th><th colspan="3">Antworten (die Reihenfolge wird auf jedem Gerät gemischt)</th></tr>${P.sits.map((s,i)=>`${i===FATE_AT?`<tr><td><b>🎲 Schicksal</b></td><td colspan="3">${P.fate.map(F=>`${esc(F.h)}: ${fxTxt(k,F.fx)}`).join(" · ")}</td></tr>`:""}<tr><td>${i+1}. ${esc(s.s)}${s.ev?" (Ereignis)":""}</td>${s.o.map(o=>`<td>${s.ev?"":`<span class="small">${esc(plain(o.t).slice(0,60))}${plain(o.t).length>60?" …":""}</span><br>`}<span class="r-${o.r}">${RLAB[o.r]}</span><br>${fxTxt(k,o.fx)}${o.alt?`<br><i>${esc(o.alt.w)}: ${fxTxt(k,o.alt.fx)}</i>`:""}</td>`).join("")}${s.o.length<3?"<td></td>".repeat(3-s.o.length):""}</tr>`).join("")}</table>
+   <p class="small"><b>Enden:</b> ${P.ends.map(e=>esc(e.h)).join(" · ")} · <b>Scheitern:</b> ${Object.keys(P.ende).map(m=>`${P.meters.find(x=>x.k===m).i} = ${esc(P.ende[m].h)}`).join(" · ")}</p>`;}).join("");
+  return `<h2>Lehrkraft-Bereich</h2>
+  <div class="card"><h3>Ablauf (ca. 45 Min., Partnerarbeit)</h3><ol class="small">
+   <li>Hintergrund: 5 Karten aufdecken (ca. 4 Min.)</li>
+   <li>Aus jeder Spalte eine Rolle als Überlebensspiel (ca. 3 × 8 Min.): <b>Auf dem Land</b> (Bauernfamilie oder Magd), <b>Im Kloster</b> (Mönch oder Nonne), <b>Herrschaft & Handel</b> (Graf oder Händler). Schnelle Paare spielen die zweite Rolle einer Spalte. Je 6 Entscheidungen, ein Schicksalswurf und ein Schlussereignis, danach Urkunde, Nachdenk-Frage („Das wissen wir nicht“) und Tagebuch.</li>
+   <li>Vergleich „Hungerjahre – drei Sichten“: 6 Aussagen zuordnen, drei Schreibfragen (Unterschiede, Was wissen wir nicht?, Hatten die Menschen eine Wahl?) (ca. 8 Min.)</li>
+   <li>Abschluss: Merksätze, Reisepass – dann Wettkampf freischalten (ca. 5–8 Min.)</li></ol></div>
+  <div class="card"><h3>Einstellungen über die Adresse</h3><ul class="small">
+   <li><code>?rollen=bauer,moench,graf</code> – nur diese Rollen zeigen (möglich: bauer, magd, moench, nonne, graf, haendler). Der Vergleich öffnet, wenn aus jeder gezeigten Spalte eine Rolle fertig ist.</li>
+   <li><code>?stufe=leicht</code> / <code>normal</code> / <code>schwer</code> – Schwierigkeit für alle festlegen (sonst wählen die Paare beim Start).</li>
+   <li>Kombinieren mit &amp;: <code>?rollen=magd,nonne,haendler&amp;stufe=leicht</code></li></ul>
+   <p class="small">Stufen: Leicht = Startwerte +2, zweimal „Rat holen“ (zeigt vor der Wahl, welche Antworten klug sind). Normal = einmal Rat. Schwer = Startwerte −1, kein Rat, nach dem Scheitern nur Neustart der Rolle.</p></div>
+  <div class="card"><h3>Gesamtergebnis</h3><p class="small">Punkte je Rolle: Endwerte × 10, jede kluge Entscheidung +20, bestes Ende +50 (mittleres Ende +25), jedes Scheitern −30; danach × 1 (Leicht), × 1,2 (Normal) oder × 1,5 (Schwer) – die Stufe zählt, mit der die Rolle gespielt wurde. Dazu 10 Punkte je richtig zugeordneter Aussage im Vergleich. Titel nach Durchschnitt je Rolle: unter 150 „Lehrlinge des Lebens“, ab 150 „Zähe Wanderer“, ab 240 „Erfahrene Überlebende“, ab 330 „Weise Stimme am Königshof“, ab 420 „Ratgeber des Kaisers“. Der Wettkampf zählt nicht mit (eigene Siegerehrung).</p></div>
+  <div class="card"><h3>Hilfen für die Schüler (oben in der Leiste)</h3><p class="small">A− / A+ (Schriftgröße) · Einfache Sprache (kürzere Lage-Texte, Antworten, Rückmeldungen, Rollenbeschreibungen, Hintergrund-Karten und Vergleich; „So war es“ eingeklappt) · 🔊 Vorlesen (liest den ganzen Bildschirm vor, nochmal tippen = stopp) · Wörterbuch · im Tagebuch Satzanfänge und Wortspeicher.</p></div>
+  <div class="card"><h3>Wettkampf freischalten</h3><p>Code für die Schüler: <b style="font-size:24px;letter-spacing:2px">${SPIEL_CODE}</b> (unter „Abschluss“ eingeben oder ansagen). Der Lehrkraft-Code funktioniert dort auch.</p>
+   <p><button class="btn gold" onclick="S.unlocked=true;save();this.textContent='Freigeschaltet ✓'">Auf diesem Gerät freischalten</button></p>
+   <p class="small">Fünf Disziplinen ohne Wissensfragen: Eier sammeln (Reaktion), Ruhige Feder (Feinmotorik), Ringstechen (Timing), Bogenschießen mit Wind (Gefühl & Zielen), Säcke stapeln (Timing & Ruhe). Wettkampf mit 3 zufälligen oder allen 5 Disziplinen, beide Partner nacheinander, Siegerehrung. Schwierigkeit leicht/normal/schwer im Wettkampf-Menü. Codes ändern: ganz oben im Quelltext.</p></div>
+  <div class="card"><h3>Folgen aller Entscheidungen</h3>${tbl}</div>
+  <div class="card"><h3>Vergleich – Lösung</h3><ul class="small">${VERG.cards.map(c=>`<li>„${esc(c.t)}“ → <b>${VLAB[c.a]}</b></li>`).join("")}</ul><p class="small"><b>Musterantwort b):</b> ${esc(VERG.m1)}</p><p class="small"><b>Musterantwort c):</b> ${esc(VERG.m2)}</p>
+   <p class="small mute">Bewertet werden Belege, Einordnung in die Zeit und das Benennen von Unsicherheit – nicht, wie viel Mitgefühl gezeigt wird.</p></div>
+  <div class="card"><h3>Hinweise zu Vereinfachungen</h3><ul class="small">
+   <li>Alle Figuren sind ausgedacht. Die Lagen folgen den genannten Quellenarten (u. a. Abgabenverzeichnis Prüm 893, Benediktsregel, Capitulare de villis, Admonitio generalis 789, Kapitularien von Frankfurt 794, 802, Diedenhofen 805 und Nimwegen 806, Brief an Abt Fulrad 806, Reichsannalen zu 782 und 806, Lex Salica, Lex Ribuaria, Handschriften aus Chelles, Lorscher Arzneibuch).</li>
+   <li>Keine wörtlichen Quellenzitate; alles ist Verfassertext mit „Woher wissen wir das?“.</li>
+   <li>Werte, Würfelereignisse und Folgen sind Spielmechanik, keine historischen Messwerte. Im Gespräch klären: Überleben hing auch von Glück, Wetter und Stand ab – genau dafür steht der Schicksalswurf.</li>
+   <li>„Drei Tage Frondienst“ war häufig, aber nicht überall gleich. Grafen waren vor allem Amtsträger des Königs; das Lehnswesen entstand erst.</li>
+   <li>Krieg (Süntel 782, Sorbenfeldzug 806) nur aus Sicht von Pflicht und Gefahr, ohne Gewaltdarstellung. Die Hinrichtungen von Verden (782) und der Sklavenhandel an der Ostgrenze sind belegt, aber bewusst nicht Teil des Spiels.</li>
+   <li>Magd: „Ich verrate sie“ ist ein Dilemma als Gesprächsanlass und bringt bewusst keine Punkte.</li><li>„Klug“ heißt im Spiel: hilft, in der Welt von damals zu überleben – nicht: ist gerecht. Das steht in der Rolleneinführung und auf Hintergrund-Karte 3; Frage d) im Vergleich greift es auf.</li><li>Die Reihenfolge der Antworten wird auf jedem Gerät gemischt; die kluge Antwort ist nicht mehr die längste.</li>
+   <li>Regionalbezug: Rolle „Händler“ (Erfurt, Saale, Sorben im Gebiet des heutigen Sachsen, Magdeburg 805 erstmals erwähnt) und Hintergrund-Karte 5.</li>
+   <li>Einfache Sprache gilt für Lagen, Antworten, Rückmeldungen, Rollen, Hintergrund-Karten und das Vergleichs-Ereignis. „So war es“, „Woher wissen wir das?“, die Nachdenk-Fragen und die Musterantworten gibt es nur in einer Fassung.</li></ul></div>
+  <div class="card"><h3>Dieses Gerät</h3><button class="btn sec" onclick="if(this.dataset.sure){S=fresh();save();go('start');}else{this.dataset.sure=1;this.textContent='Wirklich alles löschen? Nochmal tippen';}">Fortschritt auf diesem Gerät löschen</button></div>
+  <p><button class="btn" onclick="go(S._back&&S._back!=='lehrkraft'?S._back:'uebersicht')">← Zurück</button></p>`;}
+
+/* =========================================================
+   Wörterbuch-Anzeige
+   ========================================================= */
+function bindGl(root){root.querySelectorAll(".gl").forEach(el=>{el.onclick=e=>{e.stopPropagation();showPop(el.dataset.k);};el.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();showPop(el.dataset.k);}};});}
+function showPop(k){const e=GL[k];if(!e)return;
+  $("#popC").innerHTML=`<h3>${e.w} <button class="speak" onclick="speak(GL['${k}'].w+'. '+GL['${k}'].e)">🔊</button></h3><p>${esc(e.e)}</p>${e.m?`<button class="mehrbtn" onclick="this.nextElementSibling.style.display='block';this.remove()">Mehr wissen</button><p class="mehr" style="display:none">${esc(e.m)}</p>`:""}<p class="right" style="margin-top:12px"><button class="btn sec" onclick="closePop()">Schließen</button></p>`;
+  $("#pop").classList.add("open");}
+function closePop(){$("#pop").classList.remove("open");}
+function openGl(){$("#glPanel").classList.add("open");renderGlList();setTimeout(()=>$("#glSearch").focus(),100);}
+function closeGl(){$("#glPanel").classList.remove("open");}
+function renderGlList(){const q=($("#glSearch").value||"").toLowerCase().trim();
+  const keys=Object.keys(GL).sort((a,b)=>GL[a].w.localeCompare(GL[b].w,"de")).filter(k=>!q||(GL[k].w+" "+GL[k].e).toLowerCase().includes(q));
+  $("#glList").innerHTML=keys.length?keys.map(k=>`<div class="ge"><div class="gw" onclick="this.parentNode.classList.toggle('open')"><span>${GL[k].w}</span><span class="mute">▾</span></div><div class="gd">${esc(GL[k].e)} <button class="speak" onclick="speak(GL['${k}'].w+'. '+GL['${k}'].e)">🔊</button>${GL[k].m?`<div class="mehr"><b>Mehr wissen:</b> ${esc(GL[k].m)}</div>`:""}</div></div>`).join(""):`<p class="mute">Nichts gefunden.</p>`;}
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){closePop();closeGl();closeModal();return;}
+  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(S.screen==="sit"){const R=S.roles[S.cur],s=ROLES[S.cur].sits[R.i];if(!s)return;const m={a:0,b:1,c:2,"1":0,"2":1,"3":2}[e.key.toLowerCase()];
+    if(R.ans[R.i]===undefined){if(s.ev&&e.key==="Enter"){e.preventDefault();choose(0);}else if(!s.ev&&m!==undefined&&m<s.o.length)choose(ordOf(R,R.i,s.o.length)[m]);}
+    else if(e.key==="Enter"){e.preventDefault();nextSit();}}
+});
+
+if(S.screen==="spiel"||S.screen==="lehrkraft")S.screen=S.unlocked&&S.screen==="spiel"?"spiel":"uebersicht";
+if(!team()&&S.screen!=="start")S.screen="start";
+render();
+
+</script>
+</body>
+</html>
